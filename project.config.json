@@ -1,9 +1,9 @@
 {
-  "description": "制衣招工网微信小程序",
+  "description": "衣衣服装圈微信小程序",
   "compileType": "miniprogram",
   "libVersion": "3.8.8",
-  "appid": "touristappid",
-  "projectname": "garment-recruit-miniapp",
+  "appid": "wx2b9bf1886c514bb0",
+  "projectname": "衣衣服装圈",
   "miniprogramRoot": "./",
   "setting": {
     "urlCheck": false,

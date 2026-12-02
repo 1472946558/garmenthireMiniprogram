@@ -39,4 +39,4 @@
 ## 当前阻塞
 
 - 本机 Homebrew MySQL 无法启动：缺少 `libprotobuf-lite.33.0.0.dylib`。
-- 微信开发者工具使用 `touristappid`，真实 AppID、支付商户号、支付证书和内容安全配置待客户提供；本地开发环境接口已改为 18085，真机仍需使用局域网地址配置。
+- 小程序正式名称为“衣衣服装圈”，AppID 已写入 `project.config.json`；AppSecret 仅保存在本机 `.env.local`，未提交 Git。支付商户号、支付证书和内容安全配置仍待提供；本地开发环境接口已改为 18085，真机仍需使用局域网地址配置。

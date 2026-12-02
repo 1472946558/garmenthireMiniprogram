@@ -16,4 +16,7 @@ management:
   endpoint.health.show-details: never
 app:
   payment-mode: WECHAT
+  wechat:
+    app-id: ${WECHAT_APP_ID:}
+    app-secret: ${WECHAT_APP_SECRET:}
 
