@@ -1,0 +1,37 @@
+openapi: 3.0.3
+info:
+  title: Garment Recruit T01.2 API
+  version: 0.2.0
+servers:
+  - url: http://localhost:8080
+paths:
+  /api/v1/posts:
+    get:
+      operationId: listPosts
+      parameters:
+        - {name: siteId, in: query, schema: {type: string}}
+        - {name: categoryId, in: query, schema: {type: string}}
+        - {name: categoryCode, in: query, schema: {type: string}}
+        - {name: keyword, in: query, schema: {type: string}}
+        - {name: page, in: query, schema: {type: integer, default: 1}}
+        - {name: pageSize, in: query, schema: {type: integer, default: 20, maximum: 50}}
+      responses: {'200': {description: feed page}}
+    post:
+      operationId: createPost
+      responses: {'200': {description: pending post}}
+  /api/v1/config/public:
+    get:
+      operationId: publicConfig
+      responses: {'200': {description: public configuration}}
+  /api/v1/pin/config:
+    get:
+      operationId: pinConfig
+      responses: {'200': {description: pin pricing}}
+  /api/v1/orders/pin:
+    post:
+      operationId: createPinOrder
+      responses: {'200': {description: idempotent order}}
+  /api/v1/payment/notify:
+    post:
+      operationId: paymentNotify
+      responses: {'200': {description: confirmed payment}}

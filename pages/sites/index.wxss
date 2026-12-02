@@ -1,0 +1,1 @@
+.sites-page { padding: 28rpx; }.title { margin-bottom: 18rpx; color: #101828; font-size: 38rpx; font-weight: 700; }.site-row { display: flex; justify-content: space-between; padding: 28rpx 6rpx; border-bottom: 1rpx solid #eaecf0; font-size: 29rpx; }.site-row text { color: #98a2b3; font-size: 40rpx; }

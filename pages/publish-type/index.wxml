@@ -1,0 +1,1 @@
+<view class="simple-page"><text class="heading">发布你的行业信息</text><text class="hint">选择分类后填写标题、正文、站点和联系方式</text><button wx:for="{{categories}}" wx:key="code" class="publish-item" bindtap="chooseCategory" data-id="{{item.id}}" data-code="{{item.code}}">{{item.name}}<text>›</text></button></view>

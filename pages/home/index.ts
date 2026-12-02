@@ -1,0 +1,65 @@
+import { api, Category, PostSummary, Site } from '../../services/api'
+
+Page({
+  data: { siteName: '海珠区', siteId: '', tempSiteId: '', keyword: '', categories: [] as Category[], categoryTop: [] as Category[], categoryBottom: [] as Category[], siteGroups: [] as Array<{ id: string; name: string; children: Site[] }>, showSitePicker: false, activeCategory: '', activeCategoryId: '', posts: [] as (PostSummary & { timeLabel: string })[], total: 0, page: 1, hasMore: true, loading: false, loadingMore: false, error: '' },
+  requestSeq: 0,
+  onLoad() { this.syncSite(); this.loadCategories(); this.loadSites(); this.resetAndLoad() },
+  onShow() { this.syncSite() },
+  onPullDownRefresh() { this.resetAndLoad().finally(() => wx.stopPullDownRefresh()) },
+  onReachBottom() { if (this.data.hasMore) this.loadPosts(false) },
+  syncSite() { const app = getApp<IAppOption>(); this.setData({ siteId: app.globalData.selectedSiteId, siteName: app.globalData.selectedSiteName || '海珠区' }) },
+  loadCategories() { api.categories().then(categories => { const order = ['RECRUIT', 'RENT_TRANSFER', 'OUTSOURCE', 'SOURCE', 'RESUME', 'PROMOTION']; const sorted = order.map(code => categories.find(item => item.code === code)).filter(Boolean) as Category[]; this.setData({ categories: sorted, categoryTop: sorted.filter(item => ['RECRUIT', 'RENT_TRANSFER'].includes(item.code)), categoryBottom: sorted.filter(item => ['OUTSOURCE', 'SOURCE', 'RESUME', 'PROMOTION'].includes(item.code)) }) }).catch(() => this.setData({ error: '分类加载失败' })) },
+  loadSites() {
+    api.sites().then(sites => {
+      const roots = sites.filter(site => site.level === 1)
+      const siteGroups = roots.map(root => ({ id: String(root.id), name: root.name, children: sites.filter(site => site.parentId === root.id && site.level === 2) }))
+      this.setData({ siteGroups })
+    }).catch(() => this.setData({ error: '站点加载失败' }))
+  },
+  resetAndLoad() { this.requestSeq += 1; this.setData({ page: 1, posts: [], total: 0, hasMore: true, error: '' }); return this.loadPosts(true) },
+  loadPosts(reset = false) {
+    if (reset ? this.data.loading : (this.data.loading || this.data.loadingMore)) return Promise.resolve()
+    const seq = this.requestSeq
+    const page = reset ? 1 : this.data.page
+    this.setData(reset ? { loading: true, error: '' } : { loadingMore: true, error: '' })
+    return api.posts({ siteId: this.data.siteId, categoryId: this.data.activeCategoryId, categoryCode: this.data.activeCategory, keyword: this.data.keyword.trim(), userId: '1', page, pageSize: 20 }).then(result => {
+      if (seq !== this.requestSeq) return
+      const current = reset ? [] : this.data.posts
+      const known = new Set(current.map(item => String(item.id)))
+      const incoming = result.list.filter(item => !known.has(String(item.id))).map(item => ({ ...item, timeLabel: this.formatTime(item.publishedAt || item.createdAt) }))
+      const posts = [...current, ...incoming]
+      this.setData({ posts, total: result.total, page: page + 1, hasMore: result.hasMore && incoming.length > 0 })
+    }).catch(() => { if (seq === this.requestSeq) this.setData({ error: '信息加载失败' }) }).finally(() => { if (seq === this.requestSeq) this.setData(reset ? { loading: false } : { loadingMore: false }) })
+  },
+  onKeywordInput(e: WechatMiniprogram.Input) { this.setData({ keyword: e.detail.value }) },
+  search() { this.resetAndLoad() },
+  selectCategory(e: WechatMiniprogram.TouchEvent) { const code = String(e.currentTarget.dataset.code || ''); const category = this.data.categories.find(item => item.code === code); this.setData({ activeCategory: code, activeCategoryId: category?.id || '' }); this.resetAndLoad() },
+  chooseSite() { this.setData({ showSitePicker: true, tempSiteId: this.data.siteId }) },
+  stopPickerTap() {},
+  closeSitePicker() { this.setData({ showSitePicker: false }) },
+  selectSite(e: WechatMiniprogram.TouchEvent) { this.setData({ tempSiteId: String(e.currentTarget.dataset.site.id) }) },
+  confirmSite() {
+    const selected = this.data.siteGroups.flatMap(group => group.children).find(site => String(site.id) === this.data.tempSiteId)
+    if (!selected) return this.closeSitePicker()
+    const app = getApp<IAppOption>(); app.globalData.selectedSiteId = String(selected.id); app.globalData.selectedSiteName = selected.name
+    wx.setStorageSync('selectedSite', { id: String(selected.id), name: selected.name })
+    this.requestSeq += 1; this.setData({ siteId: String(selected.id), siteName: selected.name, showSitePicker: false, page: 1, posts: [], total: 0, hasMore: true }); this.loadPosts(true)
+  },
+  openPost(e: WechatMiniprogram.TouchEvent) { wx.navigateTo({ url: `/pages/detail/index?id=${e.currentTarget.dataset.id}` }) },
+  callPhone(e: WechatMiniprogram.TouchEvent) { const phone = e.currentTarget.dataset.phone; if (phone) wx.makePhoneCall({ phoneNumber: phone }) },
+  toggleFavorite(e: WechatMiniprogram.TouchEvent) {
+    const id = String(e.currentTarget.dataset.id)
+    const post = this.data.posts.find(item => String(item.id) === id)
+    if (!post) return
+    const request = post.isFavorited ? api.unfavorite(id) : api.favorite(id)
+    request.then(result => this.setData({ posts: this.data.posts.map(item => String(item.id) === id ? { ...item, isFavorited: result.favorited } : item) })).catch(() => wx.showToast({ title: '收藏失败', icon: 'none' }))
+  },
+  reportPost(e: WechatMiniprogram.TouchEvent) {
+    const id = String(e.currentTarget.dataset.id)
+    wx.showActionSheet({ itemList: ['虚假招聘', '违法违规', '广告骚扰', '其他'], success: result => {
+      const reasons = ['虚假招聘', '违法违规', '广告骚扰', '其他']
+      api.report({ postId: id, reason: reasons[result.tapIndex], clientRequestId: `report-${id}-${Date.now()}` }).then(() => wx.showToast({ title: '举报已提交', icon: 'success' })).catch(() => wx.showToast({ title: '举报失败', icon: 'none' }))
+    } })
+  },
+  formatTime(value: string) { const date = new Date(value); if (Number.isNaN(date.valueOf())) return '刚刚'; const diff = Date.now() - date.valueOf(); if (diff < 3600000) return `${Math.max(1, Math.floor(diff / 60000))}分钟前`; if (diff < 86400000) return `${Math.floor(diff / 3600000)}小时前`; return `${date.getMonth() + 1}月${date.getDate()}日` }
+})

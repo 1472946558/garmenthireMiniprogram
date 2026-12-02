@@ -1,0 +1,2 @@
+import { api, Site } from '../../services/api'
+Page({ data: { sites: [] as Site[] }, onLoad() { api.sites().then(sites => this.setData({ sites: sites.flatMap(site => site.children || [site]) })) }, select(e: WechatMiniprogram.TouchEvent) { const site = e.currentTarget.dataset.site as Site; const app = getApp<IAppOption>(); app.globalData.selectedSiteId = site.id; app.globalData.selectedSiteName = site.name; wx.setStorageSync('selectedSite', { id: site.id, name: site.name }); wx.navigateBack() } })

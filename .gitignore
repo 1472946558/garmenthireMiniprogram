@@ -1,0 +1,24 @@
+# Local/editor files
+.DS_Store
+.idea/
+.vscode/
+project.private.config.json
+
+# Build output
+server/target/
+target/
+node_modules/
+*.log
+
+# Local secrets and runtime configuration
+.env
+.env.*
+*.pem
+*.key
+*.p12
+
+# Customer source documents are kept outside the code repository
+contract_final_v3.docx
+
+# Local acceptance scratch output
+/tmp/

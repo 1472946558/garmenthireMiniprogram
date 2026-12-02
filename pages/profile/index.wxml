@@ -1,0 +1,1 @@
+<view class="simple-page"><view class="profile-card"><view class="avatar">衣</view><view><text class="name">我的制衣账号</text><text class="hint">登录后管理发布和订单</text></view></view><view class="menu">我的发布<text>›</text></view><view class="menu">我的订单<text>›</text></view><view class="menu">联系客服<text>›</text></view></view>

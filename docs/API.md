@@ -1,0 +1,29 @@
+# API 更新说明
+
+T01.2 继续使用 `/api/v1` 和 `{code,message,data,requestId}` 响应。
+
+## 首页信息流
+
+`GET /api/v1/posts?siteId=2&categoryId=1&keyword=平车&page=1&pageSize=20`
+
+`data` 返回 `list,total,page,pageSize,hasMore`。服务端只查询 `PUBLISHED`、公开时间存在、站点和分类启用的信息；有效置顶由权益表实时判断，排序为置顶组刷新时间倒序，再按普通信息公开时间倒序，最后按 ID 稳定排序。
+
+## 发布与审核
+
+- `POST /api/v1/posts`：写入 user/site/category 及内容，初始 `PENDING`。
+- `POST /api/v1/admin/posts/{id}/review`：`approved=true` 才设置 `PUBLISHED` 和 `published_at`。
+- `POST /api/v1/admin/posts/{id}/offline`：停止公开并取消有效置顶。
+
+## 置顶与支付
+
+- `GET /api/v1/pin/config`：默认 `priceFen=1000`、`dayHours=24`、刷新间隔 10 分钟。
+- `POST /api/v1/orders/pin`：测试环境使用 `paymentMode=TEST_SUCCESS`；生产由 `WechatPaymentGateway` 严禁模拟成功。
+- `POST /api/v1/payment/notify`：服务端确认支付成功后创建 PAID 权益，通知以订单状态幂等处理。
+- 管理员免费置顶、撤销和手动刷新接口见 `API_IMPLEMENTATION_MATRIX.md`。
+
+## 收藏与举报
+
+- `POST /api/v1/favorites`：收藏信息。
+- `DELETE /api/v1/favorites/{postId}?userId=1`：取消收藏。
+- `GET /api/v1/posts` 带 `userId` 时返回 `isFavorited`。
+- `POST /api/v1/reports`：提交 `reason`、`description` 和 `clientRequestId`；重复请求号返回原举报记录，不重复入库。

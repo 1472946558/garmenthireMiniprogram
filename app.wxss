@@ -1,0 +1,10 @@
+page {
+  background: #f6f8fc;
+  color: #1f2937;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 28rpx;
+}
+
+button { margin: 0; padding: 0; border: 0; background: transparent; }
+button::after { border: 0; }
+.safe-bottom { padding-bottom: env(safe-area-inset-bottom); }

@@ -1,0 +1,46 @@
+<view class="page-shell">
+  <view class="hero">
+    <view class="topline">
+      <view class="site-picker" bindtap="chooseSite"><text class="location-dot">●</text>{{siteName}}<text class="chevron">⌄</text></view>
+    </view>
+    <view class="entry-row">
+      <view class="search-box"><text class="search-icon">⌕</text><input value="{{keyword}}" bindinput="onKeywordInput" confirm-type="search" bindconfirm="search" placeholder="请输入搜索内容" /></view>
+      <button wx:for="{{categoryTop}}" wx:key="code" class="category-button {{activeCategory === item.code ? 'active' : ''}}" data-code="{{item.code}}" bindtap="selectCategory">{{item.name}}</button>
+    </view>
+    <view class="entry-row bottom-row">
+      <button wx:for="{{categoryBottom}}" wx:key="code" class="category-button {{activeCategory === item.code ? 'active' : ''}}" data-code="{{item.code}}" bindtap="selectCategory">{{item.name}}</button>
+    </view>
+  </view>
+
+  <view class="accent-line"></view>
+  <view class="feed-head"><text>附近信息</text><text class="feed-count">{{total}} 条</text></view>
+  <view wx:if="{{loading && posts.length === 0}}" class="state-card">正在加载附近信息…</view>
+  <view wx:elif="{{error}}" class="state-card error" bindtap="loadPosts">{{error}}，点击重试</view>
+  <view wx:elif="{{posts.length === 0}}" class="state-card">暂时没有匹配信息</view>
+  <view wx:else class="post-list">
+    <view wx:for="{{posts}}" wx:key="id" class="post-card" data-id="{{item.id}}" bindtap="openPost">
+      <view class="post-top"><text class="post-category">{{item.categoryName}}</text><text wx:if="{{item.isPinned}}" class="pin-tag">置顶</text><text class="post-time">{{item.timeLabel}}</text></view>
+      <text class="post-title">{{item.title}}</text>
+      <text class="post-content">{{item.content}}</text>
+      <view wx:if="{{item.addressText}}" class="post-line"><text class="line-icon">⌖</text>{{item.addressText}}</view>
+      <view class="post-line"><text class="line-icon">☎</text>{{item.contactName}}<button class="phone-button" catchtap="callPhone" data-phone="{{item.contactPhone}}">拨打电话</button></view>
+      <view class="post-footer"><button class="footer-action {{item.isFavorited ? 'favorited' : ''}}" catchtap="toggleFavorite" data-id="{{item.id}}">{{item.isFavorited ? '♥ 已收藏' : '♡ 收藏'}}</button><button class="footer-action" catchtap="reportPost" data-id="{{item.id}}">♧ 举报</button><text>{{item.timeLabel}}</text></view>
+    </view>
+    <view class="feed-footer" wx:if="{{loadingMore}}">正在加载更多信息…</view>
+    <view class="feed-footer" wx:elif="{{!hasMore}}">已加载全部信息</view>
+    <view class="feed-footer more" wx:else>上拉加载更多</view>
+  </view>
+  <view wx:if="{{showSitePicker}}" class="site-mask" bindtap="closeSitePicker">
+    <view class="site-sheet" catchtap="stopPickerTap">
+      <view class="sheet-title">区域选择</view>
+      <view wx:for="{{siteGroups}}" wx:key="id" class="site-group">
+        <text class="group-title">{{item.name}}</text>
+        <view class="site-options">
+          <button wx:for="{{item.children}}" wx:key="id" class="site-option {{tempSiteId === item.id ? 'selected' : ''}}" data-site="{{item}}" bindtap="selectSite">{{item.name}}<text wx:if="{{tempSiteId === item.id}}" class="check">✓</text></button>
+        </view>
+      </view>
+      <view class="sheet-actions"><button bindtap="closeSitePicker">取消</button><button class="confirm" bindtap="confirmSite">确定</button></view>
+    </view>
+  </view>
+  <view class="bottom-space"></view>
+</view>

@@ -1,0 +1,14 @@
+<view class="publish-page">
+  <view class="publish-card">
+    <view class="section-title">发布信息</view>
+    <view class="field-row"><text class="label">分类</text><text class="value">{{categoryName || '未选择分类'}}</text></view>
+    <picker mode="selector" range="{{sites}}" range-key="name" value="{{siteIndex}}" bindchange="onSiteChange"><view class="field-row"><text class="label">站点</text><text class="value">{{siteName}}⌄</text></view></picker>
+    <input class="input" value="{{title}}" data-field="title" bindinput="onInput" maxlength="60" placeholder="请输入标题" />
+    <textarea class="textarea" value="{{content}}" data-field="content" bindinput="onInput" maxlength="4000" placeholder="请输入正文内容" />
+    <input class="input" value="{{addressText}}" data-field="addressText" bindinput="onInput" placeholder="请输入地址（选填）" />
+    <input class="input" value="{{contactName}}" data-field="contactName" bindinput="onInput" placeholder="请输入联系人" />
+    <input class="input" value="{{contactPhone}}" data-field="contactPhone" bindinput="onInput" type="number" placeholder="请输入联系电话（选填）" />
+    <text wx:if="{{error}}" class="error">{{error}}</text>
+    <button class="submit" loading="{{submitting}}" bindtap="submit">提交审核</button>
+  </view>
+</view>

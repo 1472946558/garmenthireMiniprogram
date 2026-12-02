@@ -1,0 +1,53 @@
+{
+  "pages": [
+    "pages/home/index",
+    "pages/sites/index",
+    "pages/list/index",
+    "pages/detail/index",
+    "pages/publish-type/index",
+    "pages/publish/index",
+    "pages/wechat/index",
+    "pages/profile/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "制衣招工网",
+    "navigationBarBackgroundColor": "#F6F8FC",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#F6F8FC",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#7B8493",
+    "selectedColor": "#1745ED",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/home/index",
+        "text": "首页",
+        "iconPath": "assets/tabbar/home-normal.png",
+        "selectedIconPath": "assets/tabbar/home-active.png"
+      },
+      {
+        "pagePath": "pages/publish-type/index",
+        "text": "发布",
+        "iconPath": "assets/tabbar/add-normal.png",
+        "selectedIconPath": "assets/tabbar/add-active.png"
+      },
+      {
+        "pagePath": "pages/wechat/index",
+        "text": "客服微信",
+        "iconPath": "assets/tabbar/wechat-normal.png",
+        "selectedIconPath": "assets/tabbar/wechat-active.png"
+      },
+      {
+        "pagePath": "pages/profile/index",
+        "text": "我的",
+        "iconPath": "assets/tabbar/profile-normal.png",
+        "selectedIconPath": "assets/tabbar/profile-active.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

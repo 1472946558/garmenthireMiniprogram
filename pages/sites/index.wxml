@@ -1,0 +1,1 @@
+<view class="sites-page"><view class="title">选择所在站点</view><view wx:for="{{sites}}" wx:key="id" class="site-row" data-site="{{item}}" bindtap="select">{{item.name}}<text>›</text></view></view>

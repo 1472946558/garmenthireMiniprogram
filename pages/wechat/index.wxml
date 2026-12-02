@@ -1,0 +1,22 @@
+<view class="wechat-page">
+  <view class="wechat-hero">
+    <view class="wechat-mark">微</view>
+    <text class="hero-title">客服微信</text>
+    <text class="hero-subtitle">有问题欢迎添加客服咨询</text>
+  </view>
+
+  <view class="wechat-card">
+    <text class="card-label">客服微信号</text>
+    <view class="wechat-row">
+      <text class="wechat-id">{{wechatId}}</text>
+      <button class="copy-button" bindtap="copyWechat">复制</button>
+    </view>
+    <view class="divider"></view>
+    <text class="card-tip">可咨询发布信息、站点选择、审核进度及置顶服务等问题。</text>
+  </view>
+
+  <view class="service-note">
+    <text class="note-title">联系客服</text>
+    <text class="note-text">添加后请说明您的站点和需要咨询的问题，客服会尽快回复。</text>
+  </view>
+</view>

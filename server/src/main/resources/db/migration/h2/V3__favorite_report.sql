@@ -1,0 +1,3 @@
+CREATE TABLE IF NOT EXISTS favorites (id BIGINT AUTO_INCREMENT PRIMARY KEY, user_id BIGINT NOT NULL, post_id BIGINT NOT NULL, created_at TIMESTAMP NOT NULL, CONSTRAINT uk_favorite_user_post UNIQUE(user_id,post_id));
+CREATE TABLE IF NOT EXISTS reports (id BIGINT AUTO_INCREMENT PRIMARY KEY, post_id BIGINT NOT NULL, user_id BIGINT NOT NULL, reason VARCHAR(32) NOT NULL, description VARCHAR(500), status VARCHAR(24) NOT NULL, client_request_id VARCHAR(96), created_at TIMESTAMP NOT NULL, handled_at TIMESTAMP NULL, CONSTRAINT uk_report_request UNIQUE(user_id,client_request_id));
+CREATE INDEX IF NOT EXISTS idx_report_status ON reports(status,id);

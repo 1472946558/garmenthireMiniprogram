@@ -1,0 +1,29 @@
+# 项目验收总览
+
+## 当前版本
+
+- 版本：`v0.1.0`
+- 分支：`main`
+- 状态：`WAITING_ACCEPTANCE`
+
+## 用户端页面状态
+
+| 编号 | 路由 | 状态 | 说明 |
+|---|---|---|---|
+| P01 | `pages/home/index` | WAITING_ACCEPTANCE | 动态 Feed、站点/分类/关键词、分页、刷新、收藏、举报、置顶 |
+| P02 | `pages/sites/index` | WAITING_ACCEPTANCE | 启用站点选择 |
+| P03 | `pages/list/index` | WAITING_ACCEPTANCE | 真实筛选和分页列表 |
+| P04 | `pages/detail/index` | WAITING_ACCEPTANCE | 详情、联系、收藏、举报 |
+| P05 | `pages/publish-type/index` | WAITING_ACCEPTANCE | 六类发布入口 |
+| P06 | `pages/publish/index` | WAITING_ACCEPTANCE | 统一表单，提交后进入 PENDING |
+| P07–P12 | — | TODO | 登录、我的、订单和独立举报页待开发 |
+
+## 管理端页面状态
+
+A01–A09 管理后台尚未完成，当前只提供部分后端审核、置顶、订单和举报业务接口，不能视为后台验收通过。
+
+## 验收入口
+
+- 人工步骤：[ACCEPTANCE_GUIDE.md](../ACCEPTANCE_GUIDE.md)
+- 自动检查：`bash scripts/acceptance-t01.sh`
+- T01.2 逐项报告：[ACCEPTANCE_T01_2.md](../ACCEPTANCE_T01_2.md)

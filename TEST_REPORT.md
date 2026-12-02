@@ -1,0 +1,34 @@
+# TEST_REPORT
+
+更新时间：2026-12-02
+
+## 环境
+
+- Java 21 + Spring Boot 3.5.7
+- `dev` profile + H2 内存数据库
+- API：`http://127.0.0.1:8080`
+- 小程序 API Base URL：`http://localhost:8080/api/v1`
+
+## 已执行证据
+
+| 检查 | 结果 |
+|---|---|
+| Maven 打包 | PASS |
+| Flyway H2 V1/V2 | PASS |
+| 首页分页 pageSize=20 | PASS，海珠区 total=49，page 1/2 返回不同 ID |
+| 站点隔离 | PASS，海珠区 49 条，番禺区 6 条，无混入 |
+| 分类筛选 | PASS，海珠区招工返回 8 条 |
+| 审核闭环 | PASS，发布后 PENDING 不公开，审核通过后可查询 |
+| 置顶排序 | PASS，PAID/FREE 有效权益在普通信息前 |
+| 订单幂等 | PASS，相同 idempotencyKey 返回同一订单 |
+| 客服微信配置 | PASS，接口返回 `yangxianggen` |
+| 收藏切换 | PASS，POST 收藏、DELETE 取消，Feed 返回 `isFavorited` |
+| 举报提交 | PASS，原因入库，重复 `clientRequestId` 返回 DUPLICATE |
+| P03 列表页接口 | PASS，分类/站点/关键词参数复用 `/api/v1/posts` |
+| P06 发布表单接口 | PASS，表单请求返回 `PENDING`，未审核不进入公开 Feed |
+
+## 备注
+
+自动刷新、下架、支付失败通知接口已实现，需在真实 MySQL 和正式微信支付条件具备后继续做生产级验收。
+
+完整人工验收步骤见 [ACCEPTANCE_GUIDE.md](./ACCEPTANCE_GUIDE.md)，可执行接口检查见 `scripts/acceptance-t01.sh`。
