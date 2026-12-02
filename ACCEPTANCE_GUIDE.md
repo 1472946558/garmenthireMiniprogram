@@ -12,7 +12,7 @@ java -jar target/garment-recruit-server-0.1.0-SNAPSHOT.jar \
 --spring.profiles.active=dev
 ```
 
-开发环境使用隔离 H2 数据库，API 地址为 `http://127.0.0.1:8080`。启动日志出现 `Started GarmentRecruitApplication` 后再打开微信开发者工具。
+开发者工具联调使用隔离 MySQL 开发库，API 地址为 `http://127.0.0.1:18085`。先执行 `bash scripts/start-dev.sh`，确认启动日志出现 `development environment is ready` 后再打开微信开发者工具。
 
 ## 二、微信开发者工具人工验收
 

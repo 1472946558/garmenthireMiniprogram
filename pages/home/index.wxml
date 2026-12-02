@@ -33,6 +33,9 @@
   <view wx:if="{{showSitePicker}}" class="site-mask" bindtap="closeSitePicker">
     <view class="site-sheet" catchtap="stopPickerTap">
       <view class="sheet-title">区域选择</view>
+      <view wx:if="{{sitesLoading}}" class="site-picker-state">正在加载站点…</view>
+      <view wx:elif="{{sitesError}}" class="site-picker-state error" bindtap="retrySites">{{sitesError}}，点击重试</view>
+      <view wx:elif="{{!siteGroups.length}}" class="site-picker-state">暂无可选站点</view>
       <view wx:for="{{siteGroups}}" wx:key="id" class="site-group">
         <text class="group-title">{{item.name}}</text>
         <view class="site-options">

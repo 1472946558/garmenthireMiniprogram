@@ -6,8 +6,8 @@
 
 - Java 21 + Spring Boot 3.5.7
 - `dev` profile + H2 内存数据库
-- API：`http://127.0.0.1:8080`
-- 小程序 API Base URL：`http://localhost:8080/api/v1`
+- API：`http://127.0.0.1:18085`
+- 小程序 API Base URL（开发工具）：`http://127.0.0.1:18085/api/v1`
 
 ## 已执行证据
 
@@ -48,3 +48,12 @@
 | H2 Flyway/站点/分类/JSON/并发生成键/安全拒绝测试 | PASS，仅代表隔离 dev H2 |
 
 详细 FIX-01 证据见 [`evidence/FIX-01/ACCEPTANCE_REPORT.md`](evidence/FIX-01/ACCEPTANCE_REPORT.md)。
+
+## FIX-01.3 实际运行记录
+
+- 根因：8080 由 `sub2api` Docker 容器占用，localhost 与 127.0.0.1 命中同一无关服务；制衣 Java 后端未监听 8080。
+- Java 21 Spring Boot 已通过隔离开发库 `garment_recruit_dev` 在 18085 启动；健康检查 UP。
+- MySQL 8.4.9：公开有效子站点 28 个；每个站点 30 条，开发库合计 840 条。
+- 微信开发者工具重新编译后观察到 `/categories`、`/sites`、`/posts` 均 HTTP 200/code 0；首页显示六分类、30 条番禺信息，切换海珠后显示30条海珠信息。
+- 分页接口 page=2 返回 total=30、hasMore=false；首页卡片可见收藏、举报入口。
+- 真实截图由本次微信开发者工具运行窗口观察取得；用户人工重启与逐站点检查仍需执行。

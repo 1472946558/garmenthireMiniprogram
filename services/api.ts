@@ -1,5 +1,12 @@
 const app = getApp<IAppOption>()
 
+export class ApiRequestError extends Error {
+  constructor(public statusCode: number, public businessCode: number | undefined, public requestId: string | undefined, message: string) {
+    super(message)
+    this.name = 'ApiRequestError'
+  }
+}
+
 export interface ApiResponse<T> { code: number; message: string; data: T; requestId: string }
 export interface Category { id: string; code: string; name: string; sortOrder: number; enabled: boolean }
 export interface Site { id: string; parentId?: string; level: number; name: string; sortOrder: number; enabled: boolean; children?: Site[] }
@@ -12,19 +19,35 @@ export interface PageResult<T> { list: T[]; total: number; page: number; pageSiz
 
 function request<T>(url: string, options: WechatMiniprogram.RequestOption = {}): Promise<T> {
   return new Promise((resolve, reject) => {
+    const requestUrl = `${app.globalData.apiBaseUrl}${url}`
+    const method = options.method || 'GET'
     wx.request({
-      ...options, url: `${app.globalData.apiBaseUrl}${url}`,
+      ...options, url: requestUrl,
       success: (res) => {
-        const body = res.data as ApiResponse<T>
-        if (body?.code === 0) resolve(body.data)
-        else reject(new Error(body?.message || '请求失败'))
-      }, fail: reject
+        const body = res.data as Partial<ApiResponse<T>>
+        const requestId = typeof body?.requestId === 'string' ? body.requestId : undefined
+        const businessCode = typeof body?.code === 'number' ? body.code : undefined
+        console.info('[api]', method, requestUrl, 'HTTP', res.statusCode, 'code', businessCode ?? 'invalid', 'requestId', requestId ?? '-')
+        if (res.statusCode < 200 || res.statusCode >= 300) {
+          const message = res.statusCode === 401 ? '登录已失效，请重新登录' : res.statusCode === 403 ? '暂无操作权限' : res.statusCode === 404 ? '接口不存在，请检查后端服务地址' : res.statusCode >= 500 ? '服务器异常，请稍后重试' : '请求失败'
+          reject(new ApiRequestError(res.statusCode, businessCode, requestId, message))
+          return
+        }
+        if (businessCode !== 0 || !body || !('data' in body)) {
+          reject(new ApiRequestError(res.statusCode, businessCode, requestId, body?.message || '响应数据格式错误'))
+          return
+        }
+        resolve(body.data as T)
+      }, fail: error => {
+        console.error('[api]', method, requestUrl, 'NETWORK_ERROR', error)
+        reject(new ApiRequestError(0, undefined, undefined, '网络连接失败，请检查后端是否已启动'))
+      }
     })
   })
 }
 
 export const api = {
-  categories: () => request<Category[]>('/categories'),
+  categories: () => request<Category[]>('/categories').then(categories => categories.map(category => ({ ...category, id: String(category.id) }))),
   sites: () => request<Site[]>('/sites').then(sites => sites.map(site => ({
     ...site,
     id: String(site.id),

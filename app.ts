@@ -1,6 +1,8 @@
+import { API_BASE_URL } from './config/api'
+
 App<IAppOption>({
   globalData: {
-    apiBaseUrl: 'http://localhost:8080/api/v1',
+    apiBaseUrl: API_BASE_URL,
     selectedSiteId: '2',
     selectedSiteName: '海珠区'
   },

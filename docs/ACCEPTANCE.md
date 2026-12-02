@@ -7,6 +7,15 @@
 - 自动化结果：H2/MockMvc/静态合同测试通过；MySQL 8.4 Testcontainers 因 Docker daemon 不可用而 `BLOCKED_EXTERNAL`。
 - 逐项报告：[FIX-01 验收报告](../evidence/FIX-01/ACCEPTANCE_REPORT.md)
 
+## FIX-01.3
+
+- 状态：`WAITING_ACCEPTANCE`
+- 实际根因：8080 被无关 `sub2api` 容器占用；制衣开发后端独立使用 18085。
+- 启动：`bash scripts/start-dev.sh`
+- 检查：`bash scripts/check-dev.sh`
+- 停止：`bash scripts/stop-dev.sh`（只停止本项目 PID 文件记录的 Java）
+- 证据：[FIX-01.3 验收报告](../evidence/FIX-01.3/ACCEPTANCE_REPORT.md)
+
 ## 当前版本
 
 - 版本：`v0.1.0`

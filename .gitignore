@@ -13,6 +13,8 @@ node_modules/
 # Local secrets and runtime configuration
 .env
 .env.*
+!.env.example
+.dev-runtime/
 *.pem
 *.key
 *.p12

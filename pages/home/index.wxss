@@ -37,6 +37,8 @@
 .site-mask { position: fixed; z-index: 20; inset: 0; background: rgba(0,0,0,.42); }
 .site-sheet { position: absolute; left: 0; right: 0; bottom: 104rpx; max-height: 76vh; overflow-y: scroll; padding: 28rpx 28rpx 34rpx; border-radius: 24rpx 24rpx 0 0; background: #fff; }
 .sheet-title { padding-bottom: 28rpx; color: #111827; text-align: center; font-size: 34rpx; font-weight: 700; }
+.site-picker-state { padding: 60rpx 20rpx; color: #98a2b3; text-align: center; font-size: 27rpx; }
+.site-picker-state.error { color: #d92d20; }
 .site-group { margin-top: 22rpx; }
 .group-title { display: block; margin-bottom: 14rpx; color: #111827; font-size: 29rpx; font-weight: 700; }
 .site-options { display: flex; flex-wrap: wrap; gap: 12rpx; }

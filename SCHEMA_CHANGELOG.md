@@ -21,3 +21,9 @@
 
 - 新增 `favorites`，按 `(user_id,post_id)` 唯一约束，Feed 返回当前用户 `isFavorited`。
 - 新增 `reports`，保存举报原因、说明、处理状态和 `client_request_id`，重复提交幂等。
+# FIX-01.3 开发环境数据隔离
+
+- 新增 Compose 服务 `mysql-dev`，数据库 `garment_recruit_dev`，宿主端口 3307，与生产数据库 3306 隔离。
+- 新增 `scripts/seed-dev-mysql.sh`，仅允许写入数据库名包含 `_dev` 的开发库；每个公开有效站点生成30条 `开发测试-*` 信息。
+- 正式库不写入本轮开发测试用户、招聘信息或模拟订单。
+

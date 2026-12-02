@@ -1,7 +1,7 @@
 import { api, Category, PostSummary, Site } from '../../services/api'
 
 Page({
-  data: { siteName: '海珠区', siteId: '', tempSiteId: '', keyword: '', categories: [] as Category[], categoryTop: [] as Category[], categoryBottom: [] as Category[], siteGroups: [] as Array<{ id: string; name: string; children: Site[] }>, showSitePicker: false, activeCategory: '', activeCategoryId: '', posts: [] as (PostSummary & { timeLabel: string })[], total: 0, page: 1, hasMore: true, loading: false, loadingMore: false, error: '' },
+  data: { siteName: '海珠区', siteId: '', tempSiteId: '', keyword: '', categories: [] as Category[], categoryTop: [] as Category[], categoryBottom: [] as Category[], siteGroups: [] as Array<{ id: string; name: string; children: Site[] }>, showSitePicker: false, sitesLoading: false, sitesError: '', activeCategory: '', activeCategoryId: '', posts: [] as (PostSummary & { timeLabel: string })[], total: 0, page: 1, hasMore: true, loading: false, loadingMore: false, error: '' },
   requestSeq: 0,
   onLoad() { this.syncSite(); this.loadCategories(); this.loadSites(); this.resetAndLoad() },
   onShow() {
@@ -14,13 +14,14 @@ Page({
   syncSite() { const app = getApp<IAppOption>(); this.setData({ siteId: app.globalData.selectedSiteId, siteName: app.globalData.selectedSiteName || '海珠区' }) },
   loadCategories() { api.categories().then(categories => { const order = ['RECRUIT', 'RENT_TRANSFER', 'OUTSOURCE', 'SOURCE', 'RESUME', 'PROMOTION']; const sorted = order.map(code => categories.find(item => item.code === code)).filter(Boolean) as Category[]; this.setData({ categories: sorted, categoryTop: sorted.filter(item => ['RECRUIT', 'RENT_TRANSFER'].includes(item.code)), categoryBottom: sorted.filter(item => ['OUTSOURCE', 'SOURCE', 'RESUME', 'PROMOTION'].includes(item.code)) }) }).catch(() => this.setData({ error: '分类加载失败' })) },
   loadSites() {
-    api.sites().then(sites => {
+    this.setData({ sitesLoading: true, sitesError: '' })
+    return api.sites().then(sites => {
       const roots = sites.filter(site => site.level === 1)
       const siteGroups = roots.map(root => ({ id: String(root.id), name: root.name, children: sites.filter(site => site.parentId === root.id && site.level === 2) }))
-      this.setData({ siteGroups })
-    }).catch(() => this.setData({ error: '站点加载失败' }))
+      this.setData({ siteGroups, sitesLoading: false })
+    }).catch(() => this.setData({ sitesLoading: false, sitesError: '站点加载失败，请检查后端服务后重试' }))
   },
-  resetAndLoad() { this.requestSeq += 1; this.setData({ page: 1, posts: [], total: 0, hasMore: true, error: '' }); return this.loadPosts(true) },
+  resetAndLoad() { this.requestSeq += 1; this.setData({ page: 1, posts: [], total: 0, hasMore: true, error: '', loading: false, loadingMore: false }); return this.loadPosts(true) },
   loadPosts(reset = false) {
     if (reset ? this.data.loading : (this.data.loading || this.data.loadingMore)) return Promise.resolve()
     const seq = this.requestSeq
@@ -38,7 +39,8 @@ Page({
   onKeywordInput(e: WechatMiniprogram.Input) { this.setData({ keyword: e.detail.value }) },
   search() { this.resetAndLoad() },
   selectCategory(e: WechatMiniprogram.TouchEvent) { const code = String(e.currentTarget.dataset.code || ''); const category = this.data.categories.find(item => item.code === code); this.setData({ activeCategory: code, activeCategoryId: category?.id || '' }); this.resetAndLoad() },
-  chooseSite() { this.setData({ showSitePicker: true, tempSiteId: this.data.siteId }) },
+  chooseSite() { this.setData({ showSitePicker: true, tempSiteId: this.data.siteId }); if (!this.data.siteGroups.length && !this.data.sitesLoading) this.loadSites() },
+  retrySites() { this.loadSites() },
   stopPickerTap() {},
   closeSitePicker() { this.setData({ showSitePicker: false }) },
   selectSite(e: WechatMiniprogram.TouchEvent) { this.setData({ tempSiteId: String(e.currentTarget.dataset.siteId) }) },

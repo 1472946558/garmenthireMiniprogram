@@ -31,3 +31,7 @@ T01.2 继续使用 `/api/v1` 和 `{code,message,data,requestId}` 响应。
 - `DELETE /api/v1/favorites/{postId}?userId=1`：取消收藏。
 - `GET /api/v1/posts` 带 `userId` 时返回 `isFavorited`。
 - `POST /api/v1/reports`：提交 `reason`、`description` 和 `clientRequestId`；重复请求号返回原举报记录，不重复入库。
+# FIX-01.3 运行环境
+
+本地微信开发者工具接口基址为 `http://127.0.0.1:18085/api/v1`。8080 端口由其他本机容器占用，不属于本项目。启动、检查、停止分别使用 `scripts/start-dev.sh`、`scripts/check-dev.sh`、`scripts/stop-dev.sh`。
+
