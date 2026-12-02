@@ -17,11 +17,13 @@
 
 - 分支：`main`
 - 标签：`v0.1.0`
-- 详细提交哈希以 GitHub 远端记录为准。
+- 首个版本提交：`1e9ef90`（`feat: establish garment recruit app v0.1.0`）
+- 远端分支：`origin/main`
+- 远端标签：`origin/v0.1.0`
 
 ## 自动验证
 
 - Java 21 Maven 构建：PASS
 - H2 Flyway V1/V2/V3 启动：PASS
 - `scripts/acceptance-t01.sh`：PASS，5 项检查
-- 远端推送：待本次提交完成后更新
+- 远端推送：PASS，`main` 分支和 `v0.1.0` 标签均已推送
