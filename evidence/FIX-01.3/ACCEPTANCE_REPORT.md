@@ -63,3 +63,11 @@
 | R20 | NOT_RUN | 未在本轮执行受保护写操作越权测试 |
 
 关键运行项未全部执行，因此不标记 PASS；等待人工验收。
+
+## 6. 构建与版本
+
+- `JAVA_HOME=...openjdk@21... mvn -q test`：退出码 0；Surefire 执行 12 项，11 通过，1 项 `MySql84FoundationIT` 因 Testcontainers Docker Desktop API 400 跳过。
+- `mvn -q -DskipTests package`：由 `start-dev.sh` 执行成功。
+- `docker compose --env-file .env.example config`：退出码 0。
+- `git diff --check`：无代码错误；已知 3 个文档 EOF 空行提示，不影响运行。
+- 当前提交：`8863874`，已推送 `origin/fix/mysql-production-foundation`；未合并 main，未创建新标签。
