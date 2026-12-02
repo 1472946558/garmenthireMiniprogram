@@ -36,7 +36,7 @@
       <view wx:for="{{siteGroups}}" wx:key="id" class="site-group">
         <text class="group-title">{{item.name}}</text>
         <view class="site-options">
-          <button wx:for="{{item.children}}" wx:key="id" class="site-option {{tempSiteId === item.id ? 'selected' : ''}}" data-site="{{item}}" bindtap="selectSite">{{item.name}}<text wx:if="{{tempSiteId === item.id}}" class="check">✓</text></button>
+          <button wx:for="{{item.children}}" wx:key="id" class="site-option {{tempSiteId === item.id ? 'selected' : ''}}" data-site-id="{{item.id}}" bindtap="selectSite">{{item.name}}<text wx:if="{{tempSiteId === item.id}}" class="check">✓</text></button>
         </view>
       </view>
       <view class="sheet-actions"><button bindtap="closeSitePicker">取消</button><button class="confirm" bindtap="confirmSite">确定</button></view>

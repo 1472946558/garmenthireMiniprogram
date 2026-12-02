@@ -6,6 +6,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.http.HttpMethod;
 
 @Configuration
 @Profile("!dev")
@@ -16,7 +17,8 @@ public class ProductionSecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/actuator/health", "/api/v1/categories", "/api/v1/sites", "/api/v1/config/public", "/api/v1/pin/config").permitAll()
-                        .requestMatchers("/api/v1/posts").hasAuthority("SCOPE_user")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/posts").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/posts").hasAuthority("SCOPE_user")
                         .anyRequest().denyAll())
                 .build();
     }

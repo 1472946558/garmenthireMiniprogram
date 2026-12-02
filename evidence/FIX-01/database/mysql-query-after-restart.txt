@@ -1,0 +1,8 @@
+FIX-01 real MySQL queries before/after container restart
+
+MySQL version: 8.4.9
+Flyway: version 1, commercial schema, success=1
+Before restart: level=1 count=6; level=2 count=29; categories count=6; users=0; posts=0; payment_orders=0
+After restart: level=1 count=6; level=2 count=29; categories count=6
+Disabled sites: 测试站点=0, 测试站=0
+JSON/audit check: audit_logs JSON_OBJECT 写入后使用 JSON_EXTRACT 读取 source=manual，随后事务清理成功。

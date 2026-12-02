@@ -35,7 +35,7 @@
 .feed-footer.more { color: #1745ed; }
 .bottom-space { height: 60rpx; }
 .site-mask { position: fixed; z-index: 20; inset: 0; background: rgba(0,0,0,.42); }
-.site-sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 78vh; overflow-y: scroll; padding: 28rpx 28rpx 34rpx; border-radius: 24rpx 24rpx 0 0; background: #fff; }
+.site-sheet { position: absolute; left: 0; right: 0; bottom: 104rpx; max-height: 76vh; overflow-y: scroll; padding: 28rpx 28rpx 34rpx; border-radius: 24rpx 24rpx 0 0; background: #fff; }
 .sheet-title { padding-bottom: 28rpx; color: #111827; text-align: center; font-size: 34rpx; font-weight: 700; }
 .site-group { margin-top: 22rpx; }
 .group-title { display: block; margin-bottom: 14rpx; color: #111827; font-size: 29rpx; font-weight: 700; }

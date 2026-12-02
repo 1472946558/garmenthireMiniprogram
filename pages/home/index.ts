@@ -4,7 +4,11 @@ Page({
   data: { siteName: '海珠区', siteId: '', tempSiteId: '', keyword: '', categories: [] as Category[], categoryTop: [] as Category[], categoryBottom: [] as Category[], siteGroups: [] as Array<{ id: string; name: string; children: Site[] }>, showSitePicker: false, activeCategory: '', activeCategoryId: '', posts: [] as (PostSummary & { timeLabel: string })[], total: 0, page: 1, hasMore: true, loading: false, loadingMore: false, error: '' },
   requestSeq: 0,
   onLoad() { this.syncSite(); this.loadCategories(); this.loadSites(); this.resetAndLoad() },
-  onShow() { this.syncSite() },
+  onShow() {
+    const previousSiteId = this.data.siteId
+    this.syncSite()
+    if (previousSiteId && previousSiteId !== this.data.siteId) this.resetAndLoad()
+  },
   onPullDownRefresh() { this.resetAndLoad().finally(() => wx.stopPullDownRefresh()) },
   onReachBottom() { if (this.data.hasMore) this.loadPosts(false) },
   syncSite() { const app = getApp<IAppOption>(); this.setData({ siteId: app.globalData.selectedSiteId, siteName: app.globalData.selectedSiteName || '海珠区' }) },
@@ -37,7 +41,7 @@ Page({
   chooseSite() { this.setData({ showSitePicker: true, tempSiteId: this.data.siteId }) },
   stopPickerTap() {},
   closeSitePicker() { this.setData({ showSitePicker: false }) },
-  selectSite(e: WechatMiniprogram.TouchEvent) { this.setData({ tempSiteId: String(e.currentTarget.dataset.site.id) }) },
+  selectSite(e: WechatMiniprogram.TouchEvent) { this.setData({ tempSiteId: String(e.currentTarget.dataset.siteId) }) },
   confirmSite() {
     const selected = this.data.siteGroups.flatMap(group => group.children).find(site => String(site.id) === this.data.tempSiteId)
     if (!selected) return this.closeSitePicker()

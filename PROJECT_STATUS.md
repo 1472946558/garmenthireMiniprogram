@@ -8,7 +8,7 @@
 
 分支：`fix/mysql-production-foundation`；状态：`WAITING_ACCEPTANCE`。
 
-本轮完成生产迁移路径、站点/分类基线、数据库生成主键、生产安全默认拒绝、Docker Compose 及自动化测试基础。Docker CLI 可用但 Docker daemon socket 不可用，因此真实 MySQL 8.4、MySQL Flyway、数据库重启持久化和生产 HTTP 证据为 `BLOCKED_EXTERNAL`。
+本轮完成生产迁移路径、站点/分类基线、数据库生成主键、生产安全默认拒绝、Docker Compose 及自动化测试基础。Docker 已启动并完成真实 MySQL 8.4、Flyway、站点查询、重启持久化和生产接口验证；Testcontainers 仍因 Java 客户端与 Docker Desktop socket API 不兼容而单独跳过。
 
 ## T01.2 状态
 

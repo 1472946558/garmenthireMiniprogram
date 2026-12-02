@@ -1,0 +1,12 @@
+FIX-01 real production API evidence, 2026-12-02
+
+Server: Spring Boot prod profile, Java 21, MySQL 8.4.9, port 18181 during isolated verification.
+
+GET /actuator/health => HTTP 200, {"status":"UP"}
+GET /api/v1/categories => HTTP 200, six configured categories in order.
+GET /api/v1/sites => HTTP 200, six enabled root groups and 29 enabled child sites; disabled 测试站点/测试站 omitted.
+GET /api/v1/posts?siteId=2&page=1&pageSize=20 => HTTP 200, list=[], total=0, hasMore=false (clean production database).
+POST /api/v1/admin/posts/1/review without authentication => HTTP 403.
+POST /api/v1/payment/notify without authentication => HTTP 403.
+
+The temporary 18181 port was used because another unrelated local container owns port 8080. app.ts was restored to the normal 8080 setting after UI verification.

@@ -40,8 +40,11 @@
 | `mvn -q test`（Java 21） | PASS，11 项执行/10 项通过，1 项 Testcontainers 集成测试因无 Docker 跳过 |
 | `mvn -q -DskipTests package`（Java 21） | PASS |
 | `docker compose --env-file .env.example config` | PASS |
-| `docker compose --env-file .env.example up -d mysql` | BLOCKED_EXTERNAL，Docker daemon socket 不存在 |
-| `mvn -q -Dtest=MySql84FoundationIT test` | BLOCKED_EXTERNAL，Testcontainers 报无有效 Docker 环境并跳过 |
+| `docker compose --env-file .env.example up -d mysql` | PASS，MySQL 8.4.9 容器 healthy |
+| `mvn -q -Dtest=MySql84FoundationIT test` | BLOCKED_EXTERNAL，Testcontainers 收到 Docker Desktop API 400；Compose 实例已完成真实验收 |
+| `prod` Spring Boot 启动/Flyway | PASS，真实 MySQL v1 migration applied |
+| 生产 `/api/v1/sites`、`/api/v1/categories`、`/api/v1/posts` | PASS，真实 MySQL HTTP 响应 |
+| 容器重启后站点/分类查询 | PASS，6/29/6 数据保持 |
 | H2 Flyway/站点/分类/JSON/并发生成键/安全拒绝测试 | PASS，仅代表隔离 dev H2 |
 
 详细 FIX-01 证据见 [`evidence/FIX-01/ACCEPTANCE_REPORT.md`](evidence/FIX-01/ACCEPTANCE_REPORT.md)。

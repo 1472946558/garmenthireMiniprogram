@@ -25,7 +25,11 @@ function request<T>(url: string, options: WechatMiniprogram.RequestOption = {}):
 
 export const api = {
   categories: () => request<Category[]>('/categories'),
-  sites: () => request<Site[]>('/sites'),
+  sites: () => request<Site[]>('/sites').then(sites => sites.map(site => ({
+    ...site,
+    id: String(site.id),
+    parentId: site.parentId == null ? undefined : String(site.parentId)
+  }))),
   posts: (params: { siteId?: string; categoryId?: string; categoryCode?: string; keyword?: string; userId?: string; page?: number; pageSize?: number }) => {
     const query = Object.entries(params).filter(([, value]) => value !== undefined && value !== '').map(([key, value]) => `${key}=${encodeURIComponent(String(value))}`).join('&')
     return request<PageResult<PostSummary>>(`/posts${query ? `?${query}` : ''}`)

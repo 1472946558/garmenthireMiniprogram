@@ -1,5 +1,7 @@
 Docker/MySQL evidence, 2026-12-02
 
+后续人工验收已启动 Docker Desktop；Compose MySQL 8.4.9 healthy，生产 Spring Boot 已连接并执行 Flyway。
+
 docker version --format '{{.Client.Version}}'
 => 29.4.0, followed by daemon connection failure.
 
@@ -7,6 +9,6 @@ docker compose --env-file .env.example config
 => exit 0; service mysql uses mysql:8.4, volume garment_mysql_data and mysqladmin healthcheck.
 
 docker compose --env-file .env.example up -d mysql
-=> exit 1: failed to connect to unix:///Users/xiaoliao/.docker/run/docker.sock; socket does not exist.
+=> 初次执行时 exit 1，因为 Docker daemon 尚未启动；随后 Docker Desktop 启动成功并完成真实验收。
 
-Therefore MySQL version, Flyway history, SQL query counts, restart persistence and production HTTP checks are BLOCKED_EXTERNAL, not PASS.
+实际结果：MySQL 8.4.9；Flyway v1；一级站点 6；二级站点 29；分类 6；users/posts/orders 均为 0；容器重启后 6/29/6 仍保持。
