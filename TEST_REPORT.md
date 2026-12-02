@@ -32,3 +32,16 @@
 自动刷新、下架、支付失败通知接口已实现，需在真实 MySQL 和正式微信支付条件具备后继续做生产级验收。
 
 完整人工验收步骤见 [ACCEPTANCE_GUIDE.md](./ACCEPTANCE_GUIDE.md)，可执行接口检查见 `scripts/acceptance-t01.sh`。
+
+## FIX-01 实测记录
+
+| 命令/测试 | 结果 |
+|---|---|
+| `mvn -q test`（Java 21） | PASS，11 项执行/10 项通过，1 项 Testcontainers 集成测试因无 Docker 跳过 |
+| `mvn -q -DskipTests package`（Java 21） | PASS |
+| `docker compose --env-file .env.example config` | PASS |
+| `docker compose --env-file .env.example up -d mysql` | BLOCKED_EXTERNAL，Docker daemon socket 不存在 |
+| `mvn -q -Dtest=MySql84FoundationIT test` | BLOCKED_EXTERNAL，Testcontainers 报无有效 Docker 环境并跳过 |
+| H2 Flyway/站点/分类/JSON/并发生成键/安全拒绝测试 | PASS，仅代表隔离 dev H2 |
+
+详细 FIX-01 证据见 [`evidence/FIX-01/ACCEPTANCE_REPORT.md`](evidence/FIX-01/ACCEPTANCE_REPORT.md)。

@@ -4,6 +4,12 @@
 
 代码版本：`v0.1.0`（本次提交至 GitHub 后生效）
 
+## FIX-01 状态
+
+分支：`fix/mysql-production-foundation`；状态：`WAITING_ACCEPTANCE`。
+
+本轮完成生产迁移路径、站点/分类基线、数据库生成主键、生产安全默认拒绝、Docker Compose 及自动化测试基础。Docker CLI 可用但 Docker daemon socket 不可用，因此真实 MySQL 8.4、MySQL Flyway、数据库重启持久化和生产 HTTP 证据为 `BLOCKED_EXTERNAL`。
+
 ## T01.2 状态
 
 `WAITING_ACCEPTANCE`

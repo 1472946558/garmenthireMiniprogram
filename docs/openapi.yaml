@@ -1,9 +1,10 @@
 openapi: 3.0.3
 info:
   title: Garment Recruit T01.2 API
-  version: 0.2.0
+  version: 0.2.0-fix01
 servers:
   - url: http://localhost:8080
+security: []
 paths:
   /api/v1/posts:
     get:
@@ -35,3 +36,11 @@ paths:
     post:
       operationId: paymentNotify
       responses: {'200': {description: confirmed payment}}
+
+x-fix01-production:
+  database:
+    flywayLocation: classpath:db/migration/production
+    requiredEnvironment: [MYSQL_URL, MYSQL_USERNAME, MYSQL_PASSWORD]
+  security:
+    unauthenticatedAdminAndPaymentNotify: 403
+    testPaymentAdapter: dev-profile-only

@@ -1,5 +1,15 @@
 # SCHEMA_CHANGELOG
 
+## FIX-01 production/V1__commercial_schema
+
+- 正式配置改用 `classpath:db/migration/production`，不修改已执行的 V1–V3 历史迁移。
+- 新增正式基线表及索引：`users`、`categories`、`sites`、`posts`、`post_revisions`、`pin_entitlements`、`payment_orders`、`payment_notifications`、`favorites`、`reports`、`system_configs`、`audit_logs`。
+- 正式种子只写六大分类、6 个分组、29 个子站点和配置，不写测试用户、招聘信息、订单或模拟支付记录；测试站点保留但禁用。
+- 所有业务表使用 `AUTO_INCREMENT`；Java 写入使用 `GeneratedKeyHolder`。正式环境不再用 `MAX(id)+1`。
+- JSON 字段用于 `posts.extra_data`、`post_revisions.images_json`、`audit_logs.detail`；索引覆盖 Feed、审核、置顶、订单、举报和审计查询。
+
+开发 H2 的 V4 仅做兼容性修复；开发种子仍只由 `dev` profile 使用，不能作为正式 MySQL 数据证据。
+
 ## V2__feed_business
 
 - 扩展 `posts`：`user_id`、`refresh_at`、`pending_revision_id`、`published_revision_id`，允许待审核信息没有 `published_at`。

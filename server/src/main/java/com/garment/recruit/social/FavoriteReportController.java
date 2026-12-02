@@ -4,6 +4,10 @@ import com.garment.recruit.common.ApiResponse;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
+import org.springframework.jdbc.support.KeyHolder;
+import java.sql.PreparedStatement;
+import java.sql.Statement;
 
 @RestController
 @RequestMapping("/api/v1")
@@ -35,8 +39,12 @@ public class FavoriteReportController {
             Long previous = jdbc.query("SELECT id FROM reports WHERE user_id=? AND client_request_id=?", rs -> rs.next() ? rs.getLong(1) : null, userId, request.clientRequestId());
             if (previous != null) return ApiResponse.ok(new ReportResult(String.valueOf(previous), "DUPLICATE"));
         }
-        jdbc.update("INSERT INTO reports(post_id,user_id,reason,description,status,client_request_id,created_at) VALUES (?,?,?,?,?,?,CURRENT_TIMESTAMP)", request.postId(), userId, request.reason(), request.description(), "PENDING", request.clientRequestId());
-        Long id = jdbc.queryForObject("SELECT MAX(id) FROM reports WHERE post_id=? AND user_id=?", Long.class, request.postId(), userId);
+        KeyHolder keyHolder = new GeneratedKeyHolder();
+        jdbc.update(connection -> {
+            PreparedStatement ps = connection.prepareStatement("INSERT INTO reports(post_id,user_id,reason,description,status,client_request_id,created_at) VALUES (?,?,?,?,?,?,CURRENT_TIMESTAMP)", Statement.RETURN_GENERATED_KEYS);
+            ps.setLong(1, request.postId()); ps.setLong(2, userId); ps.setString(3, request.reason()); ps.setString(4, request.description()); ps.setString(5, "PENDING"); ps.setString(6, request.clientRequestId()); return ps;
+        }, keyHolder);
+        Long id = keyHolder.getKey().longValue();
         return ApiResponse.ok(new ReportResult(String.valueOf(id), "PENDING"));
     }
 

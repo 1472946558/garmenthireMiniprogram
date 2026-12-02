@@ -1,5 +1,9 @@
 # API_IMPLEMENTATION_MATRIX
 
+## FIX-01 生产安全边界
+
+生产 profile 使用 `ProductionSecurityConfig`：健康检查、公开站点/分类/公开配置可访问；后台审核、下架、免费置顶、支付通知等未认证请求默认拒绝。A01/P07 完成认证主体后再收窄到角色/用户归属授权。本轮没有把测试支付暴露到生产 profile。
+
 | API | 实现 | 验证 |
 |---|---|---|
 | GET `/api/v1/posts` | 已实现，站点/分类/关键词/分页/hasMore/有效置顶排序 | HTTP PASS |

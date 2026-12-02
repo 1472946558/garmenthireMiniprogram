@@ -3,14 +3,17 @@ server:
 spring:
   application.name: garment-recruit-server
   datasource:
-    url: ${MYSQL_URL:jdbc:mysql://localhost:3306/garment_recruit?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC}
-    username: ${MYSQL_USERNAME:garment}
-    password: ${MYSQL_PASSWORD:garment_dev}
+    url: ${MYSQL_URL}
+    username: ${MYSQL_USERNAME}
+    password: ${MYSQL_PASSWORD}
   flyway:
     enabled: ${FLYWAY_ENABLED:true}
-    locations: classpath:db/migration
+    locations: classpath:db/migration/production
   jackson:
     time-zone: UTC
 management:
   endpoints.web.exposure.include: health
+  endpoint.health.show-details: never
+app:
+  payment-mode: WECHAT
 

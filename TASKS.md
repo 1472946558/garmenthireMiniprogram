@@ -1,5 +1,28 @@
 # TASKS
 
+## FIX-01 商用数据库环境及基础工程整改
+
+- [x] 创建 `fix/mysql-production-foundation` 分支，保留 `v0.1.0` 和 `main` 历史
+- [x] 增加 MySQL 8.4 Compose 配置、持久化卷和健康检查
+- [x] 增加独立 `db/migration/production` 正式迁移路径，不写入测试用户/招聘信息
+- [x] 初始化 6 组 29 个子站点及六大分类；隐藏测试站点
+- [x] 业务主键改为数据库自增和 `GeneratedKeyHolder`
+- [x] 补齐基础约束、索引、JSON 审计日志和生产安全默认拒绝
+- [x] 新增 JUnit、MockMvc、Testcontainers MySQL 8.4 测试
+- [ ] 启动 Docker daemon 并完成真实 MySQL 8.4 Flyway/接口/重启验证
+- [ ] 人工验收 FIX01-01 至 FIX01-18
+
+## 后续修复（本轮不展开）
+
+- [ ] FIX-02：首页快速切换站点/分类的加载状态冲突
+- [ ] P07：真实微信登录、JWT及用户归属校验
+- [ ] A01：管理员登录及 RBAC
+- [ ] FIX-03：客户端 userId/adminId 身份冒用风险
+- [ ] A07：站点/分类独立置顶轮换及刷新配置
+- [ ] P10：微信支付正式适配器、验签解密、金额校验、续费并发
+- [ ] A09：举报后台处理
+- [ ] P08–P14、A01–A09 剩余页面
+
 ## T01.2 首页信息流、发布关联及置顶业务
 
 - [x] 动态 Feed 与分页参数

@@ -1,5 +1,12 @@
 # 项目验收总览
 
+## FIX-01
+
+- 分支：`fix/mysql-production-foundation`
+- 状态：`WAITING_ACCEPTANCE`
+- 自动化结果：H2/MockMvc/静态合同测试通过；MySQL 8.4 Testcontainers 因 Docker daemon 不可用而 `BLOCKED_EXTERNAL`。
+- 逐项报告：[FIX-01 验收报告](../evidence/FIX-01/ACCEPTANCE_REPORT.md)
+
 ## 当前版本
 
 - 版本：`v0.1.0`

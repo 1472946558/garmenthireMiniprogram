@@ -23,18 +23,21 @@ public class PostMutationController {
         long userId = request.userId() == null ? 1L : request.userId();
         requireEnabled("SELECT COUNT(*) FROM sites WHERE id=? AND enabled=TRUE", request.siteId(), "站点不存在或已停用");
         requireEnabled("SELECT COUNT(*) FROM categories WHERE id=? AND enabled=TRUE", request.categoryId(), "分类不存在或已停用");
-        long postId = jdbc.queryForObject("SELECT COALESCE(MAX(id),1000)+1 FROM posts", Long.class);
         KeyHolder keyHolder = new GeneratedKeyHolder();
         jdbc.update(connection -> {
-            PreparedStatement ps = connection.prepareStatement("INSERT INTO posts(id,user_id,category_id,site_id,title,content,extra_data,contact_name,contact_phone,address_text,status,is_pinned,published_at,created_at,refresh_at) VALUES (?,?,?,?,?,?,?,?,?,?,'PENDING',FALSE,NULL,CURRENT_TIMESTAMP,NULL)", Statement.RETURN_GENERATED_KEYS);
-            ps.setLong(1, postId); ps.setLong(2, userId); ps.setLong(3, request.categoryId()); ps.setLong(4, request.siteId());
-            ps.setString(5, request.title()); ps.setString(6, request.content()); ps.setString(7, request.extraData() == null ? "{}" : request.extraData());
-            ps.setString(8, request.contactName()); ps.setString(9, request.contactPhone()); ps.setString(10, request.addressText());
+            PreparedStatement ps = connection.prepareStatement("INSERT INTO posts(user_id,category_id,site_id,title,content,extra_data,contact_name,contact_phone,address_text,status,is_pinned,published_at,created_at,refresh_at) VALUES (?,?,?,?,?,?,?,?,?,'PENDING',FALSE,NULL,CURRENT_TIMESTAMP,NULL)", Statement.RETURN_GENERATED_KEYS);
+            ps.setLong(1, userId); ps.setLong(2, request.categoryId()); ps.setLong(3, request.siteId());
+            ps.setString(4, request.title()); ps.setString(5, request.content()); ps.setString(6, request.extraData() == null ? "{}" : request.extraData());
+            ps.setString(7, request.contactName()); ps.setString(8, request.contactPhone()); ps.setString(9, request.addressText());
             return ps;
         }, keyHolder);
-        jdbc.update("INSERT INTO post_revisions(post_id,user_id,site_id,category_id,title,content,address_text,contact_name,contact_phone,images_json,review_status,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,CURRENT_TIMESTAMP)",
-                postId, userId, request.siteId(), request.categoryId(), request.title(), request.content(), request.addressText(), request.contactName(), request.contactPhone(), request.imagesJson() == null ? "[]" : request.imagesJson(), "PENDING");
-        Long revisionId = jdbc.queryForObject("SELECT MAX(id) FROM post_revisions WHERE post_id=?", Long.class, postId);
+        long postId = keyHolder.getKey().longValue();
+        KeyHolder revisionKey = new GeneratedKeyHolder();
+        jdbc.update(connection -> {
+            PreparedStatement ps = connection.prepareStatement("INSERT INTO post_revisions(post_id,user_id,site_id,category_id,title,content,address_text,contact_name,contact_phone,images_json,review_status,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,CURRENT_TIMESTAMP)", Statement.RETURN_GENERATED_KEYS);
+            ps.setLong(1, postId); ps.setLong(2, userId); ps.setLong(3, request.siteId()); ps.setLong(4, request.categoryId()); ps.setString(5, request.title()); ps.setString(6, request.content()); ps.setString(7, request.addressText()); ps.setString(8, request.contactName()); ps.setString(9, request.contactPhone()); ps.setString(10, request.imagesJson() == null ? "[]" : request.imagesJson()); ps.setString(11, "PENDING"); return ps;
+        }, revisionKey);
+        Long revisionId = revisionKey.getKey().longValue();
         jdbc.update("UPDATE posts SET pending_revision_id=? WHERE id=?", revisionId, postId);
         return ApiResponse.ok(new PostMutation(String.valueOf(postId), "PENDING"));
     }

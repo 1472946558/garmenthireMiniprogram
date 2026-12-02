@@ -1,0 +1,7 @@
+This is dev-profile H2 evidence only, not production MySQL evidence.
+
+GET /api/v1/categories => HTTP 200, six categories in configured order.
+GET /api/v1/sites?level=2 => HTTP 200, existing dev database response.
+GET /api/v1/posts?siteId=2&page=1&pageSize=2 => HTTP 200, existing dev feed response with total=49 and hasMore=true.
+
+Production MySQL API response: BLOCKED_EXTERNAL because Docker daemon was unavailable.

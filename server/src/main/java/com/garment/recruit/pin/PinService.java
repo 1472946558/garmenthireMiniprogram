@@ -94,8 +94,12 @@ public class PinService {
         Long userId = jdbc.queryForObject("SELECT user_id FROM posts WHERE id=?", Long.class, postId);
         Instant start = Instant.now();
         Instant end = start.plus((long) days * config().dayHours(), ChronoUnit.HOURS);
-        jdbc.update("INSERT INTO pin_entitlements(post_id,user_id,pin_type,status,start_at,end_at,refresh_at,order_id,admin_id) VALUES (?,?,?,'ACTIVE',?,?,?, ?,?)", postId, userId, type, java.sql.Timestamp.from(start), java.sql.Timestamp.from(end), java.sql.Timestamp.from(start), orderId, adminId);
-        Long id = jdbc.queryForObject("SELECT MAX(id) FROM pin_entitlements WHERE post_id=? AND pin_type=?", Long.class, postId, type);
+        var keyHolder = new org.springframework.jdbc.support.GeneratedKeyHolder();
+        jdbc.update(connection -> {
+            PreparedStatement ps = connection.prepareStatement("INSERT INTO pin_entitlements(post_id,user_id,pin_type,status,start_at,end_at,refresh_at,order_id,admin_id) VALUES (?,?,?,'ACTIVE',?,?,?, ?,?)", Statement.RETURN_GENERATED_KEYS);
+            ps.setLong(1, postId); ps.setLong(2, userId); ps.setString(3, type); ps.setTimestamp(4, java.sql.Timestamp.from(start)); ps.setTimestamp(5, java.sql.Timestamp.from(end)); ps.setTimestamp(6, java.sql.Timestamp.from(start)); if (orderId == null) ps.setObject(7, null); else ps.setLong(7, orderId); if (adminId == null) ps.setObject(8, null); else ps.setLong(8, adminId); return ps;
+        }, keyHolder);
+        Long id = keyHolder.getKey().longValue();
         jdbc.update("INSERT INTO audit_logs(actor_id,action,target_type,target_id,detail,created_at) VALUES (?,?,?,?,?,CURRENT_TIMESTAMP)", adminId == null ? 1 : adminId, type.equals("FREE") ? "PIN_FREE_GRANT" : "PIN_PAID_GRANT", "POST", postId, "days=" + days);
         return id == null ? 0 : id;
     }

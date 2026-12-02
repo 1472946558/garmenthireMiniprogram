@@ -1,0 +1,12 @@
+Docker/MySQL evidence, 2026-12-02
+
+docker version --format '{{.Client.Version}}'
+=> 29.4.0, followed by daemon connection failure.
+
+docker compose --env-file .env.example config
+=> exit 0; service mysql uses mysql:8.4, volume garment_mysql_data and mysqladmin healthcheck.
+
+docker compose --env-file .env.example up -d mysql
+=> exit 1: failed to connect to unix:///Users/xiaoliao/.docker/run/docker.sock; socket does not exist.
+
+Therefore MySQL version, Flyway history, SQL query counts, restart persistence and production HTTP checks are BLOCKED_EXTERNAL, not PASS.

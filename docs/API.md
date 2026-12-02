@@ -1,5 +1,9 @@
 # API 更新说明
 
+## FIX-01 生产环境边界
+
+生产 profile 要求 `MYSQL_URL`、`MYSQL_USERNAME`、`MYSQL_PASSWORD` 外部注入，不提供默认数据库密码；Flyway 只加载 `db/migration/production`。未认证的审核、下架、免费置顶和支付通知接口默认返回 `403`，生产不会启用测试支付适配器。
+
 T01.2 继续使用 `/api/v1` 和 `{code,message,data,requestId}` 响应。
 
 ## 首页信息流
