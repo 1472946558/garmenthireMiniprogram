@@ -16,6 +16,15 @@
 - 停止：`bash scripts/stop-dev.sh`（只停止本项目 PID 文件记录的 Java）
 - 证据：[FIX-01.3 验收报告](../evidence/FIX-01.3/ACCEPTANCE_REPORT.md)
 
+## FIX-01.4
+
+- 后端由 Docker Compose `backend-dev` 常驻运行，宿主端口 `18085`。
+- 启动：`bash scripts/start-dev.sh`
+- 检查：`bash scripts/check-dev.sh`
+- 停止后端：`bash scripts/stop-dev.sh`
+- 查看日志：`docker compose --env-file .env.example logs -f backend-dev`
+- Docker Desktop 需要设置为登录时自动启动，否则 Docker 本身未启动时服务无法恢复。
+
 ## 当前版本
 
 - 版本：`v0.1.0`

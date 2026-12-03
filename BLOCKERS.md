@@ -9,3 +9,4 @@
 - `WAITING_ACCEPTANCE`：T01.2 按用户要求保持等待人工确认，不自动宣布通过。
 - `WAITING_ACCEPTANCE`（FIX-01.3）：自动运行及微信开发者工具复验已通过关键项；必须由用户重新打开工具并逐站点操作确认后才能 PASS。
 - `BLOCKED_EXTERNAL`（FIX-01.3-R15）：停止后端再重试场景未在本轮执行；真实 AppID/真机局域网地址仍待配置。
+- `WAITING_ACCEPTANCE`（FIX-01.4）：后端已改为 Docker Compose 常驻服务并完成容器重启验证，等待微信开发者工具人工确认。

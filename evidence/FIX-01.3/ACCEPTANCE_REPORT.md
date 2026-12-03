@@ -71,3 +71,10 @@
 - `docker compose --env-file .env.example config`：退出码 0。
 - `git diff --check`：无代码错误；已知 3 个文档 EOF 空行提示，不影响运行。
 - 当前提交：`8863874`，已推送 `origin/fix/mysql-production-foundation`；未合并 main，未创建新标签。
+
+## 7. FIX-01.4 常驻服务整改
+
+- 新增 `server/Dockerfile` 和 Compose `backend-dev` 服务。
+- 后端容器健康状态为 healthy，端口映射 `18085:8080`。
+- 容器重启后健康检查恢复，分类、站点、Feed 接口再次返回 HTTP 200。
+- 该修复解决宿主机 Java 进程随终端或运行会话退出导致的 `ERR_CONNECTION_REFUSED`。

@@ -57,3 +57,11 @@
 - 微信开发者工具重新编译后观察到 `/categories`、`/sites`、`/posts` 均 HTTP 200/code 0；首页显示六分类、30 条番禺信息，切换海珠后显示30条海珠信息。
 - 分页接口 page=2 返回 total=30、hasMore=false；首页卡片可见收藏、举报入口。
 - 真实截图由本次微信开发者工具运行窗口观察取得；用户人工重启与逐站点检查仍需执行。
+
+## FIX-01.4 后端常驻运行记录
+
+- 新增 `server/Dockerfile`，使用 Java 21 Maven 多阶段构建和 JRE 运行镜像。
+- `backend-dev` 映射宿主机 18085→容器 8080，依赖 `mysql-dev` healthy，配置 `restart: unless-stopped`。
+- `bash scripts/start-dev.sh` 成功构建并启动容器，容器状态为 `Up (healthy)`。
+- 执行 `docker compose restart backend-dev` 后，容器重新达到 healthy，`/categories`、`/sites`、`/posts` 均恢复 HTTP 200。
+- 后续微信开发者工具只依赖 Docker 服务，不依赖宿主机 Java 进程或终端窗口。

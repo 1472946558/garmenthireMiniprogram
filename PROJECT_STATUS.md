@@ -8,6 +8,10 @@
 
 `WAITING_ACCEPTANCE`：已修复实际运行环境 404；8080 为无关 `sub2api` 容器，开发联调改用 `127.0.0.1:18085`，微信开发者工具已观察到三个核心接口 HTTP 200、六大分类、站点弹窗及海珠/番禺真实数据。等待用户重新操作确认，未标记 PASS。
 
+## FIX-01.4 状态
+
+`WAITING_ACCEPTANCE`：Java 后端已改为 Docker Compose `backend-dev` 常驻服务，配置 MySQL healthy 依赖、容器健康检查和 `restart: unless-stopped`；容器重启后核心接口恢复正常。
+
 ## FIX-01 状态
 
 分支：`fix/mysql-production-foundation`；状态：`WAITING_ACCEPTANCE`。
