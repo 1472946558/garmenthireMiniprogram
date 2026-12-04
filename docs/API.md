@@ -35,6 +35,15 @@ T02-A 发布统一调用 `POST /api/v1/posts`，公共字段写入帖子主表�
 - `GET /api/v1/pin/config`：默认 `priceFen=1000`、`dayHours=24`、刷新间隔 10 分钟。
 - `POST /api/v1/orders/pin`：测试环境使用 `paymentMode=TEST_SUCCESS`；生产由 `WechatPaymentGateway` 严禁模拟成功。
 - `POST /api/v1/payment/notify`：服务端确认支付成功后创建 PAID 权益，通知以订单状态幂等处理。
+
+金币充值接口：
+
+- `GET /api/v1/wallet/packages`：返回充值套餐，当前为 20/50/100/200 金币，1 金币按 1 元计价。
+- `GET /api/v1/wallet?userId=1`：读取余额；正式环境需由登录身份替代客户端 userId。
+- `GET /api/v1/wallet/orders?userId=1`：读取本人充值订单。
+- `POST /api/v1/wallet/recharge-orders`：创建充值订单，金额由服务端按金币数量计算，使用 `idempotencyKey` 幂等。
+- `POST /api/v1/wallet/payment-notify`：接收支付结果并幂等增加余额和流水；正式微信支付验签接入前不得把客户端结果当作成功。
+- Docker 开发环境使用 `docker-dev` profile 连接 MySQL 开发库，并只在该 profile 启用 TEST 支付适配器；生产 profile 不启用该适配器，钱包读写接口需要后续真实登录身份授权。
 - 管理员免费置顶、撤销和手动刷新接口见 `API_IMPLEMENTATION_MATRIX.md`。
 
 ## 收藏与举报

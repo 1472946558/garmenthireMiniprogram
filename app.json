@@ -6,6 +6,7 @@
     "pages/detail/index",
     "pages/publish-type/index",
     "pages/publish/index",
+    "pages/wallet/index",
     "pages/wechat/index",
     "pages/profile/index"
   ],

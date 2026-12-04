@@ -58,6 +58,28 @@ paths:
     post:
       operationId: paymentNotify
       responses: {'200': {description: confirmed payment}}
+  /api/v1/wallet/packages:
+    get:
+      operationId: walletPackages
+      responses: {'200': {description: wallet recharge packages}}
+  /api/v1/wallet:
+    get:
+      operationId: walletBalance
+      parameters: [{name: userId, in: query, schema: {type: integer}}]
+      responses: {'200': {description: wallet balance}}
+  /api/v1/wallet/orders:
+    get:
+      operationId: walletOrders
+      parameters: [{name: userId, in: query, schema: {type: integer}}]
+      responses: {'200': {description: wallet recharge orders}}
+  /api/v1/wallet/recharge-orders:
+    post:
+      operationId: createWalletRechargeOrder
+      responses: {'200': {description: idempotent wallet recharge order}}
+  /api/v1/wallet/payment-notify:
+    post:
+      operationId: walletPaymentNotify
+      responses: {'200': {description: confirmed wallet recharge}}
 
 x-fix01-production:
   database:

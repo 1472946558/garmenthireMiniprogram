@@ -62,3 +62,6 @@
 
 - 本机 Homebrew MySQL 无法启动：缺少 `libprotobuf-lite.33.0.0.dylib`。
 - 小程序正式名称为“衣衣服装圈”，AppID 已写入 `project.config.json`；AppSecret 仅保存在本机 `.env.local`，未提交 Git。支付商户号、支付证书和内容安全配置仍待提供；本地开发环境接口已改为 18085，真机仍需使用局域网地址配置。
+金币充值基础闭环已加入：充值页、套餐、订单、余额、钱包流水和幂等支付通知接口已实现；当前开发环境可使用隔离 TEST 支付适配器，正式微信支付仍需商户配置和真实登录身份。
+
+本次执行已将 `backend-dev` 切换为独立 `docker-dev` profile：仍连接 MySQL 开发库，但仅开发 profile 开放钱包联调和 TEST 支付适配器；生产 profile 继续拒绝未认证钱包写操作并禁用测试支付。

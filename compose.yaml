@@ -45,7 +45,7 @@ services:
       dockerfile: Dockerfile
     restart: unless-stopped
     environment:
-      SPRING_PROFILES_ACTIVE: prod
+      SPRING_PROFILES_ACTIVE: docker-dev
       MYSQL_URL: ${MYSQL_DEV_DOCKER_URL:?MYSQL_DEV_DOCKER_URL is required}
       MYSQL_USERNAME: ${MYSQL_DEV_USER:?MYSQL_DEV_USER is required}
       MYSQL_PASSWORD: ${MYSQL_DEV_PASSWORD:?MYSQL_DEV_PASSWORD is required}

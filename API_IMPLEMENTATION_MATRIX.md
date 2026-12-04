@@ -48,3 +48,4 @@
 | Feed | HTTP 200，按 siteId 隔离 |
 | 开发数据 | 每个公开站点30条，合计840条 |
 
+| Wallet | `GET /wallet/packages`, `GET /wallet`, `GET /wallet/orders`, `POST /wallet/recharge-orders`, `POST /wallet/payment-notify` | Java `WalletService` + MySQL wallet tables | T02 payment foundation; real WeChat merchant signing pending |

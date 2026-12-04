@@ -90,3 +90,14 @@
 - `git diff --check`: PASS. WeChat DevTools visual/manual verification: NOT_RUN because the renderer remained black.
 - Follow-up interaction fix: dictionary options use clickable views with selected state; resume gender uses mutually exclusive clickable views. Real option data still comes from `GET /api/v1/filter-dictionaries`, and submission persists selected IDs/names through `POST /api/v1/posts`.
 - Root-cause hardening: option taps now resolve by rendered array index, then read the canonical string ID from `filterOptions`; this removes WXML dataset ID coercion from the click path.
+## Wallet recharge foundation
+
+- Docker build: PASS，Maven + Temurin 21 构建成功，`backend-dev` healthy，宿主端口 `18085`。
+- Flyway: PASS，MySQL dev database applied production migration `V4__wallet_recharge`。
+- `GET /api/v1/wallet/packages`、`GET /api/v1/wallet`、`GET /api/v1/wallet/orders`：HTTP 200。
+- TEST adapter recharge: PASS，20 金币订单金额为 2000 分，服务端确认后余额增加 20；相同 `idempotencyKey` 重复请求未重复入账。
+- Payment notification: PASS，待支付订单经服务端通知确认后入账；重复 `notificationId` 未重复增加余额。
+- Database evidence: `wallets.balance_coins=70`；两笔 `RECHARGE` 流水分别为 20、50，余额后值为 20、70。
+- Fixed during verification: initial order status was incorrectly inserted as `PAID`, which skipped ledger application; creation now always starts at `PENDING` and only gateway confirmation transitions to `PAID`.
+- Real WeChat Pay v3 signing/decryption, merchant callback verification, `wx.requestPayment`, and real login identity are NOT_RUN/BLOCKED_EXTERNAL.
+- Java 21 Docker Surefire: 12 tests run, 11 passed, 1 skipped (`MySql84FoundationIT` requires Testcontainers/Docker socket); failures 0.

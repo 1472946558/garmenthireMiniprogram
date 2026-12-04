@@ -4,7 +4,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 @Component
-@Profile("!dev")
+@Profile("!dev & !docker-dev")
 public class WechatPaymentGateway implements PaymentGateway {
     @Override public PaymentResult createOrder(String orderNo, long amountFen) {
         if (System.getenv("WECHAT_MCH_ID") == null || System.getenv("WECHAT_API_V3_KEY") == null) {

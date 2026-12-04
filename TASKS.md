@@ -98,3 +98,5 @@
 - [ ] P11 订单页
 - [ ] P12 独立举报页
 - [x] 编写开发环境人工/接口验收指南
+- [x] T02 payment foundation: wallet recharge page, recharge orders, balance and idempotent ledger API
+- [ ] T02 payment integration: real WeChat Pay v3 merchant signing, callback verification and wx.requestPayment

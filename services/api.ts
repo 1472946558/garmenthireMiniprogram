@@ -18,6 +18,9 @@ export interface PostSummary {
 export interface PageResult<T> { list: T[]; total: number; page: number; pageSize: number; hasMore: boolean }
 export interface FilterOption { id: string; code: string; name: string; sortOrder: number; enabled: boolean }
 export interface FilterGroup { id: string; code: string; name: string; sortOrder: number; options: FilterOption[] }
+export interface WalletPackage { coins: number; amountFen: number }
+export interface WalletBalance { userId: string; balanceCoins: number }
+export interface WalletOrder { userId?: string; orderNo: string; coins: number; amountFen: number; status: string; paymentMode: string; orderId?: string }
 
 function request<T>(url: string, options: WechatMiniprogram.RequestOption = {}): Promise<T> {
   return new Promise((resolve, reject) => {
@@ -65,6 +68,10 @@ export const api = {
   report: (data: { postId: string; reason: string; description?: string; clientRequestId: string; userId?: string }) => request<{ reportId: string; status: string }>('/reports', { method: 'POST', data }),
   createPost: (data: { userId: number; siteId: number; categoryId: number; title: string; content: string; addressText: string; contactName: string; contactPhone: string; imagesJson?: string; extraData?: string }) => request<{ postId: string; status: string }>('/posts', { method: 'POST', data }),
   publicConfig: () => request<{ serviceWechatId: string }>('/config/public'),
+  walletPackages: () => request<WalletPackage[]>('/wallet/packages'),
+  walletBalance: (userId = '1') => request<WalletBalance>(`/wallet?userId=${encodeURIComponent(userId)}`),
+  walletOrders: (userId = '1') => request<WalletOrder[]>(`/wallet/orders?userId=${encodeURIComponent(userId)}`),
+  createWalletRecharge: (data: { userId: number; coins: number; idempotencyKey: string; paymentMode?: string }) => request<WalletOrder>('/wallet/recharge-orders', { method: 'POST', data }),
   filterDictionaries: (categoryCode: string) => request<FilterGroup[]>(`/filter-dictionaries?categoryCode=${encodeURIComponent(categoryCode)}`).then(groups => groups.map(group => ({ ...group, id: String(group.id), options: group.options.map(option => ({ ...option, id: String(option.id) })) }))),
   categoryFilters: (categoryId: string) => request<FilterGroup[]>(`/categories/${encodeURIComponent(categoryId)}/filters`).then(groups => groups.map(group => ({ ...group, id: String(group.id), options: group.options.map(option => ({ ...option, id: String(option.id) })) })))
 }

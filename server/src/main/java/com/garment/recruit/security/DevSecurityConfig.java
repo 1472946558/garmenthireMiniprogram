@@ -7,7 +7,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
-@Profile("dev")
+@Profile({"dev", "docker-dev"})
 public class DevSecurityConfig {
     @Bean
     SecurityFilterChain devSecurity(HttpSecurity http) throws Exception {

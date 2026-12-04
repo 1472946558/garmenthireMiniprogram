@@ -39,3 +39,8 @@
 - 新增 `scripts/seed-dev-mysql.sh`，仅允许写入数据库名包含 `_dev` 的开发库；每个公开有效站点生成30条 `开发测试-*` 信息。
 - 正式库不写入本轮开发测试用户、招聘信息或模拟订单。
 
+## Wallet recharge
+
+- Added production migration `V4__wallet_recharge.sql` and H2 `V5__wallet_recharge.sql`.
+- Added `wallets`, `wallet_recharge_orders`, `wallet_transactions`, and `wallet_payment_notifications`.
+- Recharge success is idempotent by order status and notification ID.
