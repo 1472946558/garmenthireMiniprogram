@@ -1,1 +1,75 @@
-Page({ openWallet() { wx.navigateTo({ url: '/pages/wallet/index' }) } })
+import { api, AuthUser } from '../../services/api'
+import { clearSession, ensureLogin, getToken, getUser, saveSession } from '../../services/session'
+
+Page({
+  data: {
+    loggedIn: false,
+    user: {} as AuthUser,
+    nameLabel: '点击登录',
+    phoneLabel: '登录后管理发布和订单'
+  },
+  onShow() {
+    this.refresh()
+  },
+  refresh() {
+    const token = getToken()
+    if (!token) {
+      this.setData({ loggedIn: false, user: {}, nameLabel: '点击登录', phoneLabel: '登录后管理发布和订单' })
+      return
+    }
+    const cached = getUser()
+    this.setData({ loggedIn: true, user: cached || {}, ...this.labels(cached || {} as AuthUser) })
+    api.me()
+      .then(user => {
+        saveSession(token, user)
+        this.setData({ loggedIn: true, user, ...this.labels(user) })
+      })
+      .catch(() => {
+        if (!getToken()) this.setData({ loggedIn: false, user: {}, nameLabel: '点击登录', phoneLabel: '登录后管理发布和订单' })
+      })
+  },
+  labels(user: AuthUser) {
+    return {
+      nameLabel: user.nickname || '微信用户',
+      phoneLabel: user.phone ? `已绑定 ${user.phone}` : '未绑定手机号'
+    }
+  },
+  login() {
+    wx.navigateTo({ url: '/pages/login/index' })
+  },
+  openProfile() {
+    if (!this.data.loggedIn) this.login()
+  },
+  openWallet() {
+    if (!ensureLogin()) return
+    wx.navigateTo({ url: '/pages/wallet/index' })
+  },
+  openMyPosts() {
+    if (!ensureLogin()) return
+    wx.navigateTo({ url: '/pages/my-posts/index' })
+  },
+  openOrders() {
+    if (!ensureLogin()) return
+    wx.navigateTo({ url: '/pages/orders/index' })
+  },
+  openCertification() {
+    if (!ensureLogin()) return
+    wx.navigateTo({ url: '/pages/certification/index' })
+  },
+  openService() {
+    wx.switchTab({ url: '/pages/wechat/index' })
+  },
+  logout() {
+    wx.showModal({
+      title: '退出登录',
+      content: '退出后仍可浏览信息，发布、收藏和联系商家需要重新登录。',
+      confirmText: '退出',
+      success: result => {
+        if (!result.confirm) return
+        clearSession()
+        this.setData({ loggedIn: false, user: {}, nameLabel: '点击登录', phoneLabel: '登录后管理发布和订单' })
+        wx.showToast({ title: '已退出', icon: 'success' })
+      }
+    })
+  }
+})

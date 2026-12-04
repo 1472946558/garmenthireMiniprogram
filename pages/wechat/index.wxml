@@ -6,13 +6,16 @@
   </view>
 
   <view class="wechat-card">
+    <image class="wechat-poster" src="{{poster}}" mode="widthFix" show-menu-by-longpress="true"></image>
+    <text class="poster-tip">长按识别二维码，添加客服咨询加群</text>
     <text class="card-label">客服微信号</text>
     <view class="wechat-row">
       <text class="wechat-id">{{wechatId}}</text>
       <button class="copy-button" bindtap="copyWechat">复制</button>
     </view>
     <view class="divider"></view>
-    <text class="card-tip">可咨询发布信息、站点选择、审核进度及置顶服务等问题。</text>
+    <text class="card-tip">可咨询发布信息、站点选择、审核进度、置顶服务及加群问题。</text>
+    <button class="save-poster" bindtap="savePoster">保存海报</button>
   </view>
 
   <view class="service-note">

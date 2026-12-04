@@ -7,3 +7,14 @@
 .detail-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 26rpx; padding-top: 20rpx; border-top: 1rpx solid #f0f0f0; color: #7b8493; font-size: 23rpx; }.detail-action { margin: 0; padding: 0; background: transparent; color: #7b8493; font-size: 25rpx; line-height: 1.4; }.detail-action::after { border: 0; }.detail-action.favorited { color: #ff005c; }
 .safety-card { background: #fff8ee; }.safety-title, .service-title { display: block; color: #242424; font-size: 29rpx; font-weight: 700; }.safety-text, .service-text { display: block; margin-top: 10rpx; color: #76665c; font-size: 24rpx; line-height: 1.7; }.service-card { display: flex; align-items: center; justify-content: space-between; gap: 18rpx; }.service-card > view { flex: 1; }.service-button { flex-shrink: 0; margin: 0; padding: 0 20rpx; border-radius: 999rpx; background: #ff005c; color: #fff; font-size: 24rpx; line-height: 66rpx; }.service-button::after, .wechat-id-row button::after { border: 0; }
 .wechat-mask { position: fixed; z-index: 10; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center; padding: 40rpx; background: rgba(0,0,0,.55); }.wechat-modal { width: 100%; padding: 34rpx 28rpx 26rpx; border-radius: 24rpx; background: #fff; text-align: center; box-sizing: border-box; }.modal-title { display: block; color: #101828; font-size: 34rpx; font-weight: 700; }.modal-subtitle { display: block; margin-top: 10rpx; color: #667085; font-size: 24rpx; }.qr-image { display: block; width: 420rpx; max-height: 640rpx; margin: 20rpx auto; }.wechat-id-row { display: flex; align-items: center; justify-content: center; gap: 14rpx; color: #242424; font-size: 27rpx; }.wechat-id-row button { margin: 0; padding: 0 18rpx; border-radius: 999rpx; background: #fff0f5; color: #ff005c; font-size: 23rpx; line-height: 52rpx; }.save-button { margin-top: 22rpx; border-radius: 12rpx; background: #ff005c; color: #fff; font-size: 27rpx; }.close-link { display: block; margin-top: 22rpx; color: #98a2b3; font-size: 25rpx; }
+
+.detail-action.pin-action { color: #d98200; font-weight: 600; }
+
+.detail-video { display: block; width: 100%; margin-top: 20rpx; border-radius: 14rpx; background: #000; }
+.line.muted { color: #98a2b3; }
+
+.cert-badges { display: flex; flex-wrap: wrap; gap: 8rpx; margin: 0 0 12rpx; }
+.cert-badge { padding: 2rpx 10rpx; border-radius: 6rpx; font-size: 20rpx; line-height: 30rpx; }
+.cert-badge.FACTORY { background: #e7f7f0; color: #0e9f6e; }
+.cert-badge.ENTERPRISE { background: #e8eeff; color: #1745ed; }
+.cert-badge.REAL_NAME { background: #eef1f6; color: #5b6b8c; }

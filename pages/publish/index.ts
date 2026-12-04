@@ -1,4 +1,5 @@
 import { api, Category, FilterOption, Site } from '../../services/api'
+import { ensureLogin } from '../../services/session'
 import { PUBLISH_CATEGORY_META, PUBLISH_CATEGORY_ORDER, PublishCategoryCode } from './form-config'
 
 Page({
@@ -9,10 +10,11 @@ Page({
     subSiteId: '', subSiteName: '', subSites: [] as Site[], subSiteIndex: 0,
     showSitePicker: false, pickerSiteIndex: 0, pickerSubSites: [] as Site[], pickerSubSiteIndex: 0,
     filterOptions: [] as FilterOption[], selectedFilterIndex: -1, selectedFilterIds: [] as string[], selectedFilterNames: [] as string[],
-    title: '', content: '', addressText: '', contactName: '', contactPhone: '',
+    title: '', content: '', contentText: '', contentFormat: 'PLAIN' as 'PLAIN' | 'RICH', addressText: '', contactName: '', contactPhone: '',
     jobPosition: '', jobCount: '', salary: '', transferType: '', area: '', price: '', garmentType: '', process: '', quantity: '', unitPrice: '', deliveryDate: '',
     sourceType: '', demandQuantity: '', priceRequirement: '', merchantName: '', service: '',
     resumeName: '', age: '', gender: '', jobSeeking: '', expectedLocation: '', experience: '',
+    images: [] as string[], videoUrl: '', videoName: '', uploadingImage: false, uploadingVideo: false,
     submitting: false, error: ''
   },
   onLoad(query: { categoryId?: string; categoryCode?: string }) {
@@ -86,7 +88,34 @@ Page({
     wx.setNavigationBarTitle({ title: category.name })
     this.loadFilters(code)
   },
-  onInput(e: WechatMiniprogram.Input) { this.setData({ [String(e.currentTarget.dataset.field)]: e.detail.value } as any) },
+  onInput(e: WechatMiniprogram.Input) {
+    const field = String(e.currentTarget.dataset.field)
+    this.setData({ [field]: e.detail.value, ...(field === 'content' ? { contentText: e.detail.value } : {}) } as any)
+  },
+  selectFormat(event: WechatMiniprogram.TouchEvent) {
+    const format = String(event.currentTarget.dataset.format) as 'PLAIN' | 'RICH'
+    if (format === this.data.contentFormat) return
+    if (format === 'PLAIN') {
+      const plain = this.data.contentText || this.data.content.replace(/<[^>]+>/g, '')
+      this.setData({ contentFormat: 'PLAIN', content: plain, contentText: plain })
+      return
+    }
+    this.setData({ contentFormat: 'RICH' })
+    setTimeout(() => {
+      wx.createSelectorQuery().select('#editor').context((result: any) => {
+        if (result?.context) result.context.setContents({ html: this.data.content || '<p></p>' })
+      }).exec()
+    }, 120)
+  },
+  onEditorInput(event: any) {
+    this.setData({ content: event.detail.html || '', contentText: event.detail.text || '' })
+  },
+  formatEditor(event: WechatMiniprogram.TouchEvent) {
+    const command = String(event.currentTarget.dataset.command)
+    wx.createSelectorQuery().select('#editor').context((result: any) => {
+      if (result?.context) result.context.format(command)
+    }).exec()
+  },
   toggleFilter(e: WechatMiniprogram.TouchEvent) {
     const index = Number(e.currentTarget.dataset.index); const option = this.data.filterOptions[index]
     if (!option) return
@@ -99,6 +128,54 @@ Page({
     this.setData({ selectedFilterIndex: selected ? -1 : index, selectedFilterIds: ids, selectedFilterNames: names, transferType: this.data.categoryCode === 'RENT_TRANSFER' ? names[0] || '' : this.data.transferType, garmentType: this.data.categoryCode === 'OUTSOURCE' ? names[0] || '' : this.data.garmentType })
   },
   selectGender(e: WechatMiniprogram.TouchEvent) { const gender = String(e.currentTarget.dataset.value || ''); console.info('[publish] gender tap', gender); this.setData({ gender }) },
+  chooseImages() {
+    if (!ensureLogin() || this.data.uploadingImage) return
+    const remain = 6 - this.data.images.length
+    if (remain <= 0) { wx.showToast({ title: '最多 6 张图片', icon: 'none' }); return }
+    wx.chooseMedia({
+      count: remain,
+      mediaType: ['image'],
+      sourceType: ['album', 'camera'],
+      sizeType: ['compressed'],
+      success: result => {
+        const files = (result.tempFiles || []).map((file: any) => file.tempFilePath).filter(Boolean)
+        if (!files.length) return
+        this.setData({ uploadingImage: true })
+        Promise.all(files.map((file: string) => api.uploadFile(file, 'image')))
+          .then(uploaded => this.setData({ images: [...this.data.images, ...uploaded.map(item => item.url)], uploadingImage: false }))
+          .catch((error: any) => this.setData({ uploadingImage: false, error: error?.message || '图片上传失败' }))
+      }
+    })
+  },
+  previewImage(event: WechatMiniprogram.TouchEvent) {
+    const index = Number(event.currentTarget.dataset.index)
+    if (this.data.images[index]) wx.previewImage({ current: this.data.images[index], urls: this.data.images })
+  },
+  removeImage(event: WechatMiniprogram.TouchEvent) {
+    const index = Number(event.currentTarget.dataset.index)
+    this.setData({ images: this.data.images.filter((_, itemIndex) => itemIndex !== index) })
+  },
+  chooseVideo() {
+    if (!ensureLogin() || this.data.uploadingVideo) return
+    if (this.data.videoUrl) { wx.showToast({ title: '最多 1 个视频', icon: 'none' }); return }
+    wx.chooseMedia({
+      count: 1,
+      mediaType: ['video'],
+      sourceType: ['album', 'camera'],
+      maxDuration: 60,
+      success: result => {
+        const file = result.tempFiles?.[0] as any
+        if (!file?.tempFilePath) return
+        if (Number(file.duration || 0) > 60) { this.setData({ error: '视频不能超过 60 秒' }); return }
+        if (Number(file.size || 0) > 100 * 1024 * 1024) { this.setData({ error: '视频不能超过 100MB' }); return }
+        this.setData({ uploadingVideo: true })
+        api.uploadFile(file.tempFilePath, 'video')
+          .then(uploaded => this.setData({ videoUrl: uploaded.url, videoName: file.name || '视频', uploadingVideo: false }))
+          .catch((error: any) => this.setData({ uploadingVideo: false, error: error?.message || '视频上传失败' }))
+      }
+    })
+  },
+  removeVideo() { this.setData({ videoUrl: '', videoName: '' }); },
   valueForSubmit() {
     const code = this.data.categoryCode
     const title = code === 'RESUME' ? `${this.data.resumeName || '求职者'}${this.data.jobSeeking ? `｜求${this.data.jobSeeking}` : '｜求职信息'}` : this.data.title.trim()
@@ -116,9 +193,12 @@ Page({
   },
   submit() {
     if (this.data.submitting) return
+    if (this.data.uploadingImage || this.data.uploadingVideo) { this.setData({ error: '请等待图片/视频上传完成' }); return }
+    if (!ensureLogin()) return
     const value = this.valueForSubmit()
-    if (!this.data.categoryId || !value.title.trim() || !this.data.content.trim() || !this.data.contactPhone.trim()) { this.setData({ error: '请填写标题、正文和联系电话' }); return }
+    const bodyText = this.data.contentFormat === 'RICH' ? this.data.contentText : this.data.content
+    if (!this.data.categoryId || !value.title.trim() || !bodyText.trim() || !this.data.contactPhone.trim()) { this.setData({ error: '请填写标题、正文和联系电话' }); return }
     this.setData({ submitting: true, error: '' })
-    api.createPost({ userId: 1, siteId: Number(this.data.subSiteId || this.data.siteId), categoryId: Number(this.data.categoryId), title: value.title.trim(), content: this.data.content.trim(), addressText: this.data.addressText.trim(), contactName: value.contactName || '未填写', contactPhone: this.data.contactPhone.trim(), extraData: value.extraData }).then(() => wx.showModal({ title: '提交成功', content: '信息已提交审核，审核通过后会显示在对应站点首页。', showCancel: false, success: () => wx.switchTab({ url: '/pages/home/index' }) })).catch(() => this.setData({ error: '提交失败，请稍后重试' })).finally(() => this.setData({ submitting: false }))
+    api.createPost({ siteId: Number(this.data.subSiteId || this.data.siteId), categoryId: Number(this.data.categoryId), title: value.title.trim(), content: this.data.content.trim(), contentFormat: this.data.contentFormat, addressText: this.data.addressText.trim(), contactName: value.contactName || '未填写', contactPhone: this.data.contactPhone.trim(), imagesJson: JSON.stringify(this.data.images), videoUrl: this.data.videoUrl, extraData: value.extraData }).then(() => wx.showModal({ title: '提交成功', content: '信息已提交审核，审核通过后会显示在对应站点首页。', showCancel: false, success: () => wx.switchTab({ url: '/pages/home/index' }) })).catch(() => this.setData({ error: '提交失败，请稍后重试' })).finally(() => this.setData({ submitting: false }))
   }
 })

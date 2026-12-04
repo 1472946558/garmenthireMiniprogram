@@ -1,0 +1,25 @@
+<view class="login-page">
+  <view class="brand">衣衣服装圈</view>
+  <view class="subtitle">制衣行业信息发布平台</view>
+
+  <view wx:if="{{step === 'login'}}" class="login-card">
+    <view class="welcome">登录后发布信息、收藏和联系商家</view>
+    <view class="welcome-sub">微信一键登录，无需注册</view>
+    <button class="primary" loading="{{loading}}" disabled="{{loading}}" bindtap="login">微信一键登录</button>
+    <view class="agreement" bindtap="toggleAgree">
+      <view class="checkbox {{agreed ? 'checked' : ''}}">{{agreed ? '✓' : ''}}</view>
+      <text>我已阅读并同意《用户协议》和《隐私政策》</text>
+    </view>
+    <view wx:if="{{error}}" class="error">{{error}}</view>
+  </view>
+
+  <view wx:else class="login-card">
+    <view class="welcome">绑定手机号</view>
+    <view class="welcome-sub">方便发布信息时联系，不会公开展示完整号码</view>
+    <button class="primary" open-type="getPhoneNumber" bindgetphonenumber="onGetPhone">微信手机号一键绑定</button>
+    <button class="ghost" bindtap="skipPhone">稍后绑定</button>
+    <view wx:if="{{error}}" class="error">{{error}}</view>
+  </view>
+
+  <view wx:if="{{isDev}}" class="dev-tip">开发环境提示：手机号授权需本人点击；真机测试请使用局域网 API 并保持与电脑同一网络。</view>
+</view>

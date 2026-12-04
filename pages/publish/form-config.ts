@@ -1,6 +1,6 @@
 export type PublishCategoryCode = 'RECRUIT' | 'RENT_TRANSFER' | 'OUTSOURCE' | 'SOURCE' | 'RESUME' | 'PROMOTION'
 
-export const PUBLISH_CATEGORY_ORDER: PublishCategoryCode[] = ['RECRUIT', 'RENT_TRANSFER', 'OUTSOURCE', 'SOURCE', 'RESUME', 'PROMOTION']
+export const PUBLISH_CATEGORY_ORDER: PublishCategoryCode[] = ['RECRUIT', 'OUTSOURCE', 'SOURCE', 'RENT_TRANSFER', 'RESUME', 'PROMOTION']
 
 export const PUBLISH_CATEGORY_META: Record<PublishCategoryCode, { title: string; feeLabel: string }> = {
   RECRUIT: { title: '发布招工', feeLabel: '¥10.00' },

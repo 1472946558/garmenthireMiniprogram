@@ -1,6 +1,84 @@
 # PROJECT_STATUS
 
-更新时间：2026-12-02
+## P0-1 登录与身份（2026-12-04）
+
+状态：`CODE_COMPLETE / REAL_LOGIN_PASS`
+
+- 新增微信登录、手机号绑定、JWT 鉴权过滤器、`/api/v1/me`。
+- 发布/收藏/举报/钱包/置顶订单改为读取 JWT 用户，移除客户端 `userId=1`。
+- 未登录电话脱敏，登录后完整展示。
+- 前端新增登录页、token 注入、个人中心登录态和登录门禁。
+- 后端 19 项测试通过；本机接口冒烟通过（登录、脱敏电话、完整电话、手机号绑定、钱包、发布归属）。
+- 真实微信 `code2Session` 已验证（见 P0-6）；手机号本人授权待真机；管理员登录与审核后台属于 P0-2。
+
+详细记录见 [`docs/P0-1_AUTH.md`](docs/P0-1_AUTH.md)。
+
+## P0-2 审核与后台（2026-12-04）
+
+状态：`CODE_COMPLETE / WAITING_MANUAL_UI_ACCEPTANCE`
+
+- 新增管理员登录与超级管理员/运营管理员角色，用户 token 不能访问管理接口。
+- 新增待审核列表/详情、通过/驳回 R01–R10、用户申诉、客户抽查、举报处理、概览统计、审计日志。
+- 新增本地敏感词预审；否定语境（如“不收取押金”）放行。
+- 新增静态 Web 管理后台 `/admin/`：登录、待审核、举报、申诉、抽查、审计。
+- H2 全量测试 29 项通过；MySQL dev 已升到 V6，管理员登录、审核通过、抽查候选、敏感词拦截和静态页面均冒烟通过。
+- 真实微信内容安全接口、后台浏览器视觉验收、生产管理员强密码配置仍待完成。
+
+详细记录见 [`docs/P0-2_REVIEW_ADMIN.md`](docs/P0-2_REVIEW_ADMIN.md)。
+
+## P0-3 置顶购买与支付（2026-12-04）
+
+状态：`CODE_COMPLETE_WITH_TEST_PAYMENT / REAL_WECHAT_PAY_PENDING`
+
+- 新增置顶购买页：滑动 1–30 天、10 元/天、实时总价、预计到期。
+- 新增置顶状态、订单列表、TEST 支付闭环；购买/续费更新最新展示时间。
+- 新增我的订单页、本人信息卡片/详情页置顶入口、详情页分享。
+- 33 项后端测试通过；MySQL dev 实测订单 PAID、权益生效、公开置顶、剩余天数与订单列表。
+- 修复 MySQL `audit_logs.detail` JSON 校验问题。
+- 真实微信支付 v3、商户证书/回调验签/退款仍待商户参数。
+
+详细记录见 [`docs/P0-3_PIN_PAYMENT.md`](docs/P0-3_PIN_PAYMENT.md)。
+
+## P0-4 发布媒体与有效期（2026-12-04）
+
+状态：`CODE_COMPLETE / OSS_AND_MEDIA_SECURITY_PENDING`
+
+- 发布支持最多 6 张图片、1 个 ≤60 秒视频、纯文本/富文本。
+- 本地存储 `/uploads/**` + Docker 命名卷；正式 OSS/COS 待接。
+- 富文本后端 jsoup 白名单过滤，详情 `rich-text` 渲染，列表纯文本摘要。
+- 信息 30 天有效期、到期调度下架、置顶覆盖有效期、过期重新发布。
+- 我的发布页、首页营销条、我的发布入口。
+- 36 项后端测试通过；MySQL dev 升到 V7，上传/带图发布/30 天有效期冒烟通过。
+
+详细记录见 [`docs/P0-4_MEDIA_EXPIRY.md`](docs/P0-4_MEDIA_EXPIRY.md)。
+
+## P0-5 认证、客服海报与 UI 收尾（2026-12-04）
+
+状态：`CODE_COMPLETE / PRIVATE_CERT_STORAGE_AND_MANUAL_UI_PENDING`
+
+- 分类顺序落库并同步前端：招工 → 裁片外发 → 寻找货源 → 出租/转让 → 简历库 → 商业推广。
+- 区域选择器选中态、点击即关闭、测试站过滤；首页镇标签保留。
+- 实名/企业/工厂认证、用户认证页、后台认证审核、信息卡片/详情认证标签。
+- 客服海报图接入客服页和详情弹窗，支持长按/保存。
+- 38 项后端测试通过；MySQL dev 升到 V9，分类顺序、客服海报、认证标签冒烟通过；后台认证 tab 截图验证。
+- 认证材料私有存储/加密、真实支付/内容安全、真机验收仍待完成。
+
+详细记录见 [`docs/P0-5_CERTIFICATION_UI.md`](docs/P0-5_CERTIFICATION_UI.md)。
+
+## P0-6 真实微信登录/手机号/真机验收（2026-12-05）
+
+状态：`REAL_LOGIN_PASS / REAL_PHONE_PASS / REAL_PAY_BLOCKED_EXTERNAL`
+
+- 真实 AppID + AppSecret 已注入 Docker；真实 `wx.login` code 换取 openid、JWT、`/me` 全部通过。
+- 微信 API `text/plain` JSON、手机号 412 两个兼容问题已修复。
+- 真实手机号接口链路已验证；用户已在真机完成本人授权，手机号已绑定并可经 `/me` 读取。
+- 模拟器真实登录全链路：发布、审核、图片、认证标签、置顶页、客服海报、首页分类均通过。
+- 真机登录/手机号授权已通过；真实微信支付仍待商户参数。
+- 真实微信支付仍待商户参数。
+
+详细记录见 [`docs/REAL_DEVICE_ACCEPTANCE.md`](docs/REAL_DEVICE_ACCEPTANCE.md)。
+
+更新时间：2026-12-05
 
 代码版本：`fix/mysql-production-foundation`（保留 `v0.1.0`，未合并 main）
 

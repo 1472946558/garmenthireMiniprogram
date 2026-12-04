@@ -1,0 +1,22 @@
+<view class="my-posts-page">
+  <view class="head"><text class="title">我的发布</text><button class="refresh" bindtap="load">刷新</button></view>
+  <view wx:if="{{loading}}" class="state">正在加载发布记录…</view>
+  <view wx:elif="{{error}}" class="state error" bindtap="load">{{error}}，点击重试</view>
+  <view wx:elif="{{!posts.length}}" class="state">还没有发布信息</view>
+  <view wx:else class="post-list">
+    <view wx:for="{{posts}}" wx:key="id" class="post-card">
+      <view class="post-top">
+        <text class="post-title">{{item.title}}</text>
+        <text class="post-status {{item.status}}">{{item.statusLabel}}</text>
+      </view>
+      <view class="post-meta">{{item.categoryName}} · {{item.siteName}}</view>
+      <view wx:if="{{item.expireAt}}" class="post-meta">有效期至：{{item.expireLabel}}</view>
+      <view wx:if="{{item.pinLabel}}" class="post-pin">{{item.pinLabel}}</view>
+      <view class="post-actions">
+        <button class="ghost" data-id="{{item.id}}" bindtap="openPost">查看</button>
+        <button wx:if="{{item.status === 'EXPIRED'}}" class="primary" data-id="{{item.id}}" bindtap="renew">重新发布</button>
+        <button wx:if="{{item.status === 'PUBLISHED'}}" class="primary" data-id="{{item.id}}" bindtap="openPin">置顶/续费</button>
+      </view>
+    </view>
+  </view>
+</view>

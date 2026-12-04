@@ -2,6 +2,10 @@ server:
   port: 8080
 spring:
   application.name: garment-recruit-server
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 110MB
   datasource:
     url: ${MYSQL_URL}
     username: ${MYSQL_USERNAME}
@@ -16,6 +20,15 @@ management:
   endpoint.health.show-details: never
 app:
   payment-mode: WECHAT
+  upload-dir: ${UPLOAD_DIR:uploads}
+  auth:
+    jwt-secret: ${JWT_SECRET:}
+    token-ttl-seconds: ${JWT_TTL_SECONDS:604800}
+  admin:
+    boss-username: ${ADMIN_USERNAME:}
+    boss-password: ${ADMIN_PASSWORD:}
+    ops-username: ${OPS_USERNAME:}
+    ops-password: ${OPS_PASSWORD:}
   wechat:
     app-id: ${WECHAT_APP_ID:}
     app-secret: ${WECHAT_APP_SECRET:}

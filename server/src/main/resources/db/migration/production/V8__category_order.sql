@@ -1,0 +1,9 @@
+UPDATE categories SET sort_order = sort_order + 100;
+UPDATE categories SET sort_order = CASE code
+  WHEN 'RECRUIT' THEN 10
+  WHEN 'OUTSOURCE' THEN 20
+  WHEN 'SOURCE' THEN 30
+  WHEN 'RENT_TRANSFER' THEN 40
+  WHEN 'RESUME' THEN 50
+  WHEN 'PROMOTION' THEN 60
+  ELSE sort_order END;

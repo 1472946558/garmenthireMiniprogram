@@ -51,8 +51,11 @@ services:
       MYSQL_PASSWORD: ${MYSQL_DEV_PASSWORD:?MYSQL_DEV_PASSWORD is required}
       WECHAT_APP_ID: ${WECHAT_APP_ID:-}
       WECHAT_APP_SECRET: ${WECHAT_APP_SECRET:-}
+      JWT_SECRET: ${JWT_SECRET:-dev-only-change-me}
     ports:
       - "${DEV_API_PORT:-18085}:8080"
+    volumes:
+      - garment_uploads:/app/uploads
     depends_on:
       mysql-dev:
         condition: service_healthy
@@ -66,3 +69,4 @@ services:
 volumes:
   garment_mysql_data:
   garment_mysql_dev_data:
+  garment_uploads:

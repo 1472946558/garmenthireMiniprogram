@@ -8,6 +8,11 @@
     "pages/publish/index",
     "pages/wallet/index",
     "pages/wechat/index",
+    "pages/login/index",
+    "pages/pin-purchase/index",
+    "pages/my-posts/index",
+    "pages/orders/index",
+    "pages/certification/index",
     "pages/profile/index"
   ],
   "window": {
@@ -31,7 +36,7 @@
       },
       {
         "pagePath": "pages/publish-type/index",
-        "text": "发布",
+        "text": "发布信息",
         "iconPath": "assets/tabbar/add-normal.png",
         "selectedIconPath": "assets/tabbar/add-active.png"
       },

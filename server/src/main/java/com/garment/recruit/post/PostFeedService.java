@@ -1,5 +1,7 @@
 package com.garment.recruit.post;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
@@ -10,13 +12,17 @@ import java.util.List;
 @Service
 public class PostFeedService {
     private final JdbcTemplate jdbc;
+    private final ObjectMapper objectMapper;
 
-    public PostFeedService(JdbcTemplate jdbc) { this.jdbc = jdbc; }
+    public PostFeedService(JdbcTemplate jdbc, ObjectMapper objectMapper) {
+        this.jdbc = jdbc;
+        this.objectMapper = objectMapper;
+    }
 
     public PostPage search(Long siteId, Long subSiteId, Long categoryId, String categoryCode, Long filterOptionId, String keyword, Long userId, int page, int pageSize) {
         int safePage = Math.max(1, page);
         int safeSize = Math.min(50, Math.max(1, pageSize));
-        StringBuilder where = new StringBuilder(" WHERE p.status='PUBLISHED' AND p.published_at IS NOT NULL AND s.enabled=TRUE AND c.enabled=TRUE ");
+        StringBuilder where = new StringBuilder(" WHERE p.status='PUBLISHED' AND p.published_at IS NOT NULL AND (p.expire_at IS NULL OR p.expire_at > CURRENT_TIMESTAMP) AND s.enabled=TRUE AND c.enabled=TRUE ");
         List<Object> args = new ArrayList<>();
         if (subSiteId != null) {
             where.append(" AND p.site_id=? "); args.add(subSiteId);
@@ -35,14 +41,14 @@ public class PostFeedService {
             String like = "%" + keyword.trim() + "%";
             args.add(like); args.add(like); args.add(like);
         }
-        String from = " FROM posts p JOIN categories c ON c.id=p.category_id JOIN sites s ON s.id=p.site_id " + where;
+        String from = " FROM posts p JOIN categories c ON c.id=p.category_id JOIN sites s ON s.id=p.site_id JOIN users u ON u.id=p.user_id " + where;
         long total = jdbc.queryForObject("SELECT COUNT(*)" + from, Long.class, args.toArray());
         int offset = (safePage - 1) * safeSize;
         List<Object> listArgs = new ArrayList<>(args);
         listArgs.add(safeSize); listArgs.add(offset);
         String activePin = "EXISTS (SELECT 1 FROM pin_entitlements pe WHERE pe.post_id=p.id AND pe.status='ACTIVE' AND pe.cancelled_at IS NULL AND pe.start_at<=CURRENT_TIMESTAMP AND pe.end_at>CURRENT_TIMESTAMP)";
         String activeRefresh = "(SELECT MAX(pe.refresh_at) FROM pin_entitlements pe WHERE pe.post_id=p.id AND pe.status='ACTIVE' AND pe.cancelled_at IS NULL AND pe.start_at<=CURRENT_TIMESTAMP AND pe.end_at>CURRENT_TIMESTAMP)";
-        String sql = "SELECT p.id,p.user_id,p.category_id,c.code category_code,c.name category_name,p.site_id,s.name site_name,p.title,p.content,p.address_text,p.contact_name,p.contact_phone,p.extra_data,p.published_at,p.created_at,p.refresh_at," +
+        String sql = "SELECT p.id,p.user_id,p.category_id,c.code category_code,c.name category_name,p.site_id,s.name site_name,p.title,p.content,p.content_format,p.address_text,p.contact_name,p.contact_phone,p.extra_data,p.images_json,p.video_url,p.expire_at,p.published_at,p.created_at,p.refresh_at,u.cert_badges," +
                 "CASE WHEN " + activePin + " THEN TRUE ELSE FALSE END is_pinned," +
                 "CASE WHEN EXISTS (SELECT 1 FROM pin_entitlements pe WHERE pe.post_id=p.id AND pe.pin_type='PAID' AND pe.status='ACTIVE' AND pe.cancelled_at IS NULL AND pe.start_at<=CURRENT_TIMESTAMP AND pe.end_at>CURRENT_TIMESTAMP) THEN 'PAID' WHEN EXISTS (SELECT 1 FROM pin_entitlements pe WHERE pe.post_id=p.id AND pe.pin_type='FREE' AND pe.status='ACTIVE' AND pe.cancelled_at IS NULL AND pe.start_at<=CURRENT_TIMESTAMP AND pe.end_at>CURRENT_TIMESTAMP) THEN 'FREE' ELSE 'NONE' END pin_type," +
                 "COALESCE(" + activeRefresh + ",p.refresh_at,p.published_at) ranking_at," +
@@ -51,39 +57,76 @@ public class PostFeedService {
         List<Object> selectArgs = new ArrayList<>();
         selectArgs.add(userId); selectArgs.add(userId);
         selectArgs.addAll(listArgs);
-        List<PostSummary> list = jdbc.query(sql, (rs, n) -> new PostSummary(
-                String.valueOf(rs.getLong("id")), String.valueOf(rs.getLong("user_id")), String.valueOf(rs.getLong("category_id")),
-                rs.getString("category_code"), rs.getString("category_name"), String.valueOf(rs.getLong("site_id")), rs.getString("site_name"),
-                rs.getString("title"), rs.getString("content"), rs.getString("address_text"), rs.getString("contact_name"), rs.getString("contact_phone"),
-                rs.getString("extra_data"), List.of(), rs.getBoolean("is_pinned"), rs.getString("pin_type"),
-                iso(rs.getTimestamp("ranking_at")), iso(rs.getTimestamp("published_at")), iso(rs.getTimestamp("created_at")), rs.getBoolean("is_favorited")), selectArgs.toArray());
+        List<PostSummary> list = jdbc.query(sql, (rs, n) -> {
+            String content = rs.getString("content");
+            String contentFormat = rs.getString("content_format");
+            return new PostSummary(
+                    String.valueOf(rs.getLong("id")), String.valueOf(rs.getLong("user_id")), String.valueOf(rs.getLong("category_id")),
+                    rs.getString("category_code"), rs.getString("category_name"), String.valueOf(rs.getLong("site_id")), rs.getString("site_name"),
+                    rs.getString("title"), content, plainContent(content, contentFormat), contentFormat, rs.getString("cert_badges"),
+                    rs.getString("address_text"), rs.getString("contact_name"), visiblePhone(rs.getString("contact_phone"), userId),
+                    rs.getString("extra_data"), images(rs.getString("images_json")), rs.getString("video_url"),
+                    rs.getBoolean("is_pinned"), rs.getString("pin_type"),
+                    iso(rs.getTimestamp("ranking_at")), iso(rs.getTimestamp("published_at")), iso(rs.getTimestamp("expire_at")),
+                    iso(rs.getTimestamp("created_at")), rs.getBoolean("is_favorited"));
+        }, selectArgs.toArray());
         return new PostPage(list, total, safePage, safeSize, offset + list.size() < total);
     }
 
     public PostSummary findPublishedById(Long postId, Long userId) {
         String activePin = "EXISTS (SELECT 1 FROM pin_entitlements pe WHERE pe.post_id=p.id AND pe.status='ACTIVE' AND pe.cancelled_at IS NULL AND pe.start_at<=CURRENT_TIMESTAMP AND pe.end_at>CURRENT_TIMESTAMP)";
         String activeRefresh = "(SELECT MAX(pe.refresh_at) FROM pin_entitlements pe WHERE pe.post_id=p.id AND pe.status='ACTIVE' AND pe.cancelled_at IS NULL AND pe.start_at<=CURRENT_TIMESTAMP AND pe.end_at>CURRENT_TIMESTAMP)";
-        String sql = "SELECT p.id,p.user_id,p.category_id,c.code category_code,c.name category_name,p.site_id,s.name site_name,p.title,p.content,p.address_text,p.contact_name,p.contact_phone,p.extra_data,p.published_at,p.created_at,p.refresh_at," +
+        String sql = "SELECT p.id,p.user_id,p.category_id,c.code category_code,c.name category_name,p.site_id,s.name site_name,p.title,p.content,p.content_format,p.address_text,p.contact_name,p.contact_phone,p.extra_data,p.images_json,p.video_url,p.expire_at,p.published_at,p.created_at,p.refresh_at,u.cert_badges," +
                 "CASE WHEN " + activePin + " THEN TRUE ELSE FALSE END is_pinned," +
                 "CASE WHEN EXISTS (SELECT 1 FROM pin_entitlements pe WHERE pe.post_id=p.id AND pe.pin_type='PAID' AND pe.status='ACTIVE' AND pe.cancelled_at IS NULL AND pe.start_at<=CURRENT_TIMESTAMP AND pe.end_at>CURRENT_TIMESTAMP) THEN 'PAID' WHEN EXISTS (SELECT 1 FROM pin_entitlements pe WHERE pe.post_id=p.id AND pe.pin_type='FREE' AND pe.status='ACTIVE' AND pe.cancelled_at IS NULL AND pe.start_at<=CURRENT_TIMESTAMP AND pe.end_at>CURRENT_TIMESTAMP) THEN 'FREE' ELSE 'NONE' END pin_type," +
                 "COALESCE(" + activeRefresh + ",p.refresh_at,p.published_at) ranking_at," +
                 "CASE WHEN ? IS NOT NULL AND EXISTS (SELECT 1 FROM favorites f WHERE f.post_id=p.id AND f.user_id=?) THEN TRUE ELSE FALSE END is_favorited" +
-                " FROM posts p JOIN categories c ON c.id=p.category_id JOIN sites s ON s.id=p.site_id" +
-                " WHERE p.id=? AND p.status='PUBLISHED' AND p.published_at IS NOT NULL AND s.enabled=TRUE AND c.enabled=TRUE";
-        return jdbc.query(sql, (rs, n) -> new PostSummary(
-                String.valueOf(rs.getLong("id")), String.valueOf(rs.getLong("user_id")), String.valueOf(rs.getLong("category_id")),
-                rs.getString("category_code"), rs.getString("category_name"), String.valueOf(rs.getLong("site_id")), rs.getString("site_name"),
-                rs.getString("title"), rs.getString("content"), rs.getString("address_text"), rs.getString("contact_name"), rs.getString("contact_phone"),
-                rs.getString("extra_data"), List.of(), rs.getBoolean("is_pinned"), rs.getString("pin_type"),
-                iso(rs.getTimestamp("ranking_at")), iso(rs.getTimestamp("published_at")), iso(rs.getTimestamp("created_at")), rs.getBoolean("is_favorited")),
-                userId, userId, postId).stream().findFirst().orElse(null);
+                " FROM posts p JOIN categories c ON c.id=p.category_id JOIN sites s ON s.id=p.site_id JOIN users u ON u.id=p.user_id" +
+                " WHERE p.id=? AND p.status='PUBLISHED' AND p.published_at IS NOT NULL AND (p.expire_at IS NULL OR p.expire_at > CURRENT_TIMESTAMP) AND s.enabled=TRUE AND c.enabled=TRUE";
+        return jdbc.query(sql, (rs, n) -> {
+            String content = rs.getString("content");
+            String contentFormat = rs.getString("content_format");
+            return new PostSummary(
+                    String.valueOf(rs.getLong("id")), String.valueOf(rs.getLong("user_id")), String.valueOf(rs.getLong("category_id")),
+                    rs.getString("category_code"), rs.getString("category_name"), String.valueOf(rs.getLong("site_id")), rs.getString("site_name"),
+                    rs.getString("title"), content, plainContent(content, contentFormat), contentFormat, rs.getString("cert_badges"),
+                    rs.getString("address_text"), rs.getString("contact_name"), visiblePhone(rs.getString("contact_phone"), userId),
+                    rs.getString("extra_data"), images(rs.getString("images_json")), rs.getString("video_url"),
+                    rs.getBoolean("is_pinned"), rs.getString("pin_type"),
+                    iso(rs.getTimestamp("ranking_at")), iso(rs.getTimestamp("published_at")), iso(rs.getTimestamp("expire_at")),
+                    iso(rs.getTimestamp("created_at")), rs.getBoolean("is_favorited"));
+        }, userId, userId, postId).stream().findFirst().orElse(null);
+    }
+
+    private static String visiblePhone(String phone, Long viewerUserId) {
+        if (phone == null || phone.isBlank() || viewerUserId != null) return phone;
+        String digits = phone.replaceAll("\\D", "");
+        if (digits.length() >= 7) return digits.substring(0, 3) + "****" + digits.substring(digits.length() - 4);
+        return "登录后查看";
     }
 
     private static String iso(Timestamp timestamp) { return timestamp == null ? null : timestamp.toInstant().toString(); }
 
     public record PostPage(List<PostSummary> list, long total, int page, int pageSize, boolean hasMore) {}
+    private List<String> images(String raw) {
+        if (raw == null || raw.isBlank()) return List.of();
+        try {
+            JsonNode node = objectMapper.readTree(raw);
+            if (!node.isArray()) return List.of();
+            List<String> values = new ArrayList<>();
+            for (JsonNode item : node) if (item.isTextual() && !item.asText().isBlank()) values.add(item.asText());
+            return values;
+        } catch (Exception e) {
+            return List.of();
+        }
+    }
+
+    private static String plainContent(String content, String format) {
+        return "RICH".equalsIgnoreCase(format) ? RichTextSanitizer.plain(content) : content;
+    }
+
     public record PostSummary(String id, String userId, String categoryId, String categoryCode, String categoryName,
-                              String siteId, String siteName, String title, String content, String addressText,
-                              String contactName, String contactPhone, String extraData, List<String> images,
-                              boolean isPinned, String pinType, String refreshAt, String publishedAt, String createdAt, boolean isFavorited) {}
+                              String siteId, String siteName, String title, String content, String contentText, String contentFormat, String certBadges,
+                              String addressText, String contactName, String contactPhone, String extraData, List<String> images, String videoUrl,
+                              boolean isPinned, String pinType, String refreshAt, String publishedAt, String expireAt, String createdAt, boolean isFavorited) {}
 }

@@ -1,0 +1,51 @@
+<view class="pin-page">
+  <view wx:if="{{loading}}" class="state-card">正在加载置顶信息…</view>
+  <view wx:elif="{{error && !success}}" class="state-card error" bindtap="retry">{{error}}</view>
+  <block wx:else>
+    <view class="pin-hero">
+      <text class="hero-title">置顶刷新</text>
+      <text class="hero-sub">让信息排在列表前面，获得更多曝光</text>
+    </view>
+
+    <view class="post-card">
+      <text class="post-label">当前信息</text>
+      <text class="post-title">{{post.title}}</text>
+      <text class="post-meta">{{post.categoryName}} · {{post.siteName}}</text>
+      <view wx:if="{{status.pinned}}" class="current-pin">已置顶 · 剩余 {{status.remainingDays}} 天 · 到期 {{currentEndLabel}}</view>
+      <view wx:else class="current-pin none">当前未置顶</view>
+    </view>
+
+    <view class="price-card">
+      <view class="price-row"><text>置顶单价</text><text class="price">¥{{priceLabel}} / 天</text></view>
+      <view class="slider-head"><text>选择天数</text><text class="days-value">{{days}} 天</text></view>
+      <slider min="1" max="{{maxDays}}" value="{{days}}" step="1" activeColor="#ff005c" backgroundColor="#e5e7eb" block-size="24" bindchange="onDaysChange" />
+      <view class="slider-labels"><text>1 天</text><text>{{maxDays}} 天</text></view>
+      <view class="quick-days">
+        <view wx:for="{{quickDays}}" wx:key="*this" class="quick-day {{days === item ? 'selected' : ''}}" data-days="{{item}}" bindtap="selectDays">{{item}} 天</view>
+      </view>
+      <view class="total-row"><text>合计</text><text class="total">¥{{totalLabel}}</text></view>
+      <view class="expiry">预计置顶至 {{expiryLabel}}</view>
+    </view>
+
+    <view class="tip-card">
+      <text class="tip-title">温馨提示</text>
+      <text class="tip-text">{{config.shareTip}}</text>
+    </view>
+
+    <view wx:if="{{error}}" class="error-text">{{error}}</view>
+    <button class="pay-button" loading="{{paying}}" disabled="{{paying}}" bindtap="pay">立即支付 ¥{{totalLabel}}</button>
+    <text class="pay-note">支付成功后立即生效；置顶到期后按普通信息排序。</text>
+  </block>
+
+  <view wx:if="{{success}}" class="success-mask">
+    <view class="success-card">
+      <view class="success-icon">✓</view>
+      <text class="success-title">置顶已生效</text>
+      <text class="success-text">订单号：{{successOrder.orderNo}}</text>
+      <text class="success-text">{{successOrder.days}} 天 · 支付 ¥{{successAmountLabel}}</text>
+      <text class="success-tip">建议自行分享到朋友圈/微信群，获得更多曝光</text>
+      <button class="share-button" bindtap="goShare">查看信息并分享</button>
+      <button class="close-button" bindtap="closeSuccess">完成</button>
+    </view>
+  </view>
+</view>

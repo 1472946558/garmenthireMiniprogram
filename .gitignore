@@ -24,3 +24,7 @@ contract_final_v3.docx
 
 # Local acceptance scratch output
 /tmp/
+
+uploads/
+server/uploads/
+preview*.png

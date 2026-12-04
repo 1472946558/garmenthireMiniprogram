@@ -1,5 +1,6 @@
 package com.garment.recruit.wallet;
 
+import com.garment.recruit.auth.AuthContext;
 import com.garment.recruit.common.ApiResponse;
 import org.springframework.web.bind.annotation.*;
 
@@ -14,13 +15,13 @@ public class WalletController {
     public ApiResponse<?> packages() { return ApiResponse.ok(service.packages()); }
 
     @GetMapping
-    public ApiResponse<?> balance(@RequestParam(defaultValue = "1") long userId) { return ApiResponse.ok(service.balance(userId)); }
+    public ApiResponse<?> balance() { return ApiResponse.ok(service.balance(AuthContext.requireUserId())); }
 
     @GetMapping("/orders")
-    public ApiResponse<?> orders(@RequestParam(defaultValue = "1") long userId) { return ApiResponse.ok(service.orders(userId)); }
+    public ApiResponse<?> orders() { return ApiResponse.ok(service.orders(AuthContext.requireUserId())); }
 
     @PostMapping("/recharge-orders")
-    public ApiResponse<?> create(@RequestBody WalletService.CreateRechargeOrder request) { return ApiResponse.ok(service.createOrder(request)); }
+    public ApiResponse<?> create(@RequestBody WalletService.CreateRechargeOrder request) { return ApiResponse.ok(service.createOrder(request, AuthContext.requireUserId())); }
 
     @PostMapping("/payment-notify")
     public ApiResponse<?> notify(@RequestBody WalletService.PaymentNotify request) { return ApiResponse.ok(service.notifyPayment(request)); }

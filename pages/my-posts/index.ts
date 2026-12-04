@@ -1,0 +1,59 @@
+import { api, MyPost } from '../../services/api'
+import { ensureLogin, getToken } from '../../services/session'
+
+type MyPostItem = MyPost & { statusLabel: string; expireLabel: string; pinLabel: string }
+
+Page({
+  data: { posts: [] as MyPostItem[], loading: true, error: '' },
+  onShow() {
+    if (!getToken()) { this.setData({ loading: false }); ensureLogin(); return }
+    this.load()
+  },
+  load() {
+    this.setData({ loading: true, error: '' })
+    api.myPosts()
+      .then(posts => this.setData({ posts: posts.map(post => this.decorate(post)), loading: false }))
+      .catch((error: any) => this.setData({ loading: false, error: error?.message || '发布记录加载失败' }))
+  },
+  decorate(post: MyPost): MyPostItem {
+    return {
+      ...post,
+      statusLabel: this.statusLabel(post.status),
+      expireLabel: this.formatDate(post.expireAt || ''),
+      pinLabel: post.pinEndAt ? `置顶至 ${this.formatDate(post.pinEndAt)}` : ''
+    }
+  },
+  statusLabel(status: string) {
+    const labels: Record<string, string> = {
+      DRAFT: '草稿', PENDING: '待审核', PUBLISHED: '已发布', REJECTED: '已驳回',
+      OFFLINE: '已下架', EXPIRED: '已过期', APPEALING: '申诉中'
+    }
+    return labels[status] || status
+  },
+  formatDate(value: string) {
+    if (!value) return '-'
+    const date = new Date(value)
+    if (Number.isNaN(date.valueOf())) return value
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+  },
+  openPost(event: WechatMiniprogram.TouchEvent) {
+    wx.navigateTo({ url: `/pages/detail/index?id=${event.currentTarget.dataset.id}` })
+  },
+  openPin(event: WechatMiniprogram.TouchEvent) {
+    wx.navigateTo({ url: `/pages/pin-purchase/index?postId=${event.currentTarget.dataset.id}` })
+  },
+  renew(event: WechatMiniprogram.TouchEvent) {
+    const id = String(event.currentTarget.dataset.id)
+    wx.showModal({
+      title: '重新发布',
+      content: '重新提交审核后，信息会重新获得 30 天有效期。',
+      confirmText: '提交',
+      success: result => {
+        if (!result.confirm) return
+        api.renewPost(id)
+          .then(() => { wx.showToast({ title: '已提交审核', icon: 'success' }); this.load() })
+          .catch((error: any) => wx.showToast({ title: error?.message || '提交失败', icon: 'none' }))
+      }
+    })
+  }
+})

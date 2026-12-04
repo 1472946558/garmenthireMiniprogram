@@ -1,1 +1,21 @@
-<view class="simple-page"><view class="profile-card"><view class="avatar">衣</view><view><text class="name">我的制衣账号</text><text class="hint">登录后管理发布和订单</text></view></view><view class="menu" bindtap="openWallet">金币充值<text>›</text></view><view class="menu">我的发布<text>›</text></view><view class="menu">我的订单<text>›</text></view><view class="menu">联系客服<text>›</text></view></view>
+<view class="simple-page">
+  <view class="profile-card" bindtap="openProfile">
+    <image wx:if="{{user.avatarUrl}}" class="avatar avatar-image" src="{{user.avatarUrl}}" mode="aspectFill" />
+    <view wx:else class="avatar">衣</view>
+    <view class="profile-copy">
+      <text class="name">{{nameLabel}}</text>
+      <text class="hint">{{phoneLabel}}</text>
+    </view>
+    <text class="arrow">›</text>
+  </view>
+
+  <view class="menu" bindtap="openWallet">金币充值<text>›</text></view>
+  <view class="menu" bindtap="openMyPosts">我的发布<text>›</text></view>
+  <view class="menu" bindtap="openOrders">我的订单<text>›</text></view>
+  <view class="menu" bindtap="openCertification">认证中心<text>›</text></view>
+  <view class="menu" bindtap="openService">联系客服<text>›</text></view>
+  <view wx:if="{{loggedIn}}" class="menu danger" bindtap="logout">退出登录<text>›</text></view>
+
+  <button wx:if="{{!loggedIn}}" class="login-button" bindtap="login">微信登录</button>
+  <view wx:if="{{loggedIn}}" class="account-tip">登录状态已开启，发布信息会自动关联当前微信账号。</view>
+</view>

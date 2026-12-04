@@ -1,5 +1,7 @@
 package com.garment.recruit.wallet;
 
+import com.garment.recruit.common.DbKeys;
+
 import com.garment.recruit.pin.PaymentGateway;
 import com.garment.recruit.pin.TestPaymentGateway;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -33,8 +35,7 @@ public class WalletService {
     }
 
     @Transactional
-    public RechargeOrder createOrder(CreateRechargeOrder request) {
-        long userId = request.userId() == null ? 1L : request.userId();
+    public RechargeOrder createOrder(CreateRechargeOrder request, long userId) {
         long coins = request.coins();
         if (coins <= 0 || coins > 10000) throw new IllegalArgumentException("充值金币数量不合法");
         if (request.idempotencyKey() == null || request.idempotencyKey().isBlank()) throw new IllegalArgumentException("缺少幂等键");
@@ -51,7 +52,7 @@ public class WalletService {
             PreparedStatement ps = connection.prepareStatement("INSERT INTO wallet_recharge_orders(order_no,user_id,coins,amount_fen,status,payment_mode,idempotency_key,created_at,paid_at) VALUES (?,?,?,?,?,?,?,?,?)", Statement.RETURN_GENERATED_KEYS);
             ps.setString(1, orderNo); ps.setLong(2, userId); ps.setLong(3, coins); ps.setLong(4, amountFen); ps.setString(5, status); ps.setString(6, request.paymentMode() == null ? "WECHAT" : request.paymentMode()); ps.setString(7, request.idempotencyKey()); ps.setTimestamp(8, java.sql.Timestamp.from(Instant.now())); ps.setTimestamp(9, null); return ps;
         }, keyHolder);
-        long orderId = keyHolder.getKey().longValue();
+        long orderId = DbKeys.requireId(keyHolder);
         paymentGateway.createOrder(orderNo, amountFen);
         if (testSuccess) applyRecharge(orderId);
         return order(orderId);

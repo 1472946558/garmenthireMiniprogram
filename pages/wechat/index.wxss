@@ -13,3 +13,7 @@
 .card-tip, .note-text { display: block; color: #667085; font-size: 25rpx; line-height: 1.7; }
 .service-note { margin-top: 22rpx; padding: 26rpx; border-radius: 20rpx; background: #fff; }
 .note-title { display: block; margin-bottom: 10rpx; color: #101828; font-size: 29rpx; font-weight: 700; }
+
+.wechat-poster { display: block; width: 100%; max-width: 520rpx; margin: 0 auto; border-radius: 14rpx; }
+.poster-tip { display: block; margin: 14rpx 0; color: #7b8493; font-size: 23rpx; text-align: center; }
+.save-poster { margin-top: 18rpx; height: 68rpx; line-height: 68rpx; border-radius: 12rpx; background: #fff0f5; color: #ff005c; font-size: 25rpx; }

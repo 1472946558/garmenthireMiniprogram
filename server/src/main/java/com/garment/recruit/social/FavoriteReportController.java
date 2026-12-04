@@ -1,5 +1,8 @@
 package com.garment.recruit.social;
 
+import com.garment.recruit.common.DbKeys;
+
+import com.garment.recruit.auth.AuthContext;
 import com.garment.recruit.common.ApiResponse;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,7 +21,7 @@ public class FavoriteReportController {
     @PostMapping("/favorites")
     @Transactional
     public ApiResponse<FavoriteResult> favorite(@RequestBody FavoriteRequest request) {
-        long userId = request.userId() == null ? 1L : request.userId();
+        long userId = AuthContext.requireUserId();
         Integer exists = jdbc.queryForObject("SELECT COUNT(*) FROM favorites WHERE user_id=? AND post_id=?", Integer.class, userId, request.postId());
         if (exists == null || exists == 0) jdbc.update("INSERT INTO favorites(user_id,post_id,created_at) VALUES (?,?,CURRENT_TIMESTAMP)", userId, request.postId());
         return ApiResponse.ok(new FavoriteResult(String.valueOf(request.postId()), true));
@@ -26,7 +29,8 @@ public class FavoriteReportController {
 
     @DeleteMapping("/favorites/{postId}")
     @Transactional
-    public ApiResponse<FavoriteResult> unfavorite(@PathVariable long postId, @RequestParam(defaultValue = "1") long userId) {
+    public ApiResponse<FavoriteResult> unfavorite(@PathVariable long postId) {
+        long userId = AuthContext.requireUserId();
         jdbc.update("DELETE FROM favorites WHERE user_id=? AND post_id=?", userId, postId);
         return ApiResponse.ok(new FavoriteResult(String.valueOf(postId), false));
     }
@@ -34,7 +38,7 @@ public class FavoriteReportController {
     @PostMapping("/reports")
     @Transactional
     public ApiResponse<ReportResult> report(@RequestBody ReportRequest request) {
-        long userId = request.userId() == null ? 1L : request.userId();
+        long userId = AuthContext.requireUserId();
         if (request.clientRequestId() != null) {
             Long previous = jdbc.query("SELECT id FROM reports WHERE user_id=? AND client_request_id=?", rs -> rs.next() ? rs.getLong(1) : null, userId, request.clientRequestId());
             if (previous != null) return ApiResponse.ok(new ReportResult(String.valueOf(previous), "DUPLICATE"));
@@ -44,7 +48,7 @@ public class FavoriteReportController {
             PreparedStatement ps = connection.prepareStatement("INSERT INTO reports(post_id,user_id,reason,description,status,client_request_id,created_at) VALUES (?,?,?,?,?,?,CURRENT_TIMESTAMP)", Statement.RETURN_GENERATED_KEYS);
             ps.setLong(1, request.postId()); ps.setLong(2, userId); ps.setString(3, request.reason()); ps.setString(4, request.description()); ps.setString(5, "PENDING"); ps.setString(6, request.clientRequestId()); return ps;
         }, keyHolder);
-        Long id = keyHolder.getKey().longValue();
+        Long id = DbKeys.requireId(keyHolder);
         return ApiResponse.ok(new ReportResult(String.valueOf(id), "PENDING"));
     }
 

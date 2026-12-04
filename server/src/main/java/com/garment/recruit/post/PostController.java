@@ -1,5 +1,6 @@
 package com.garment.recruit.post;
 
+import com.garment.recruit.auth.AuthContext;
 import com.garment.recruit.common.ApiResponse;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -16,8 +17,8 @@ public class PostController {
     public PostController(PostFeedService feedService) { this.feedService = feedService; }
 
     @GetMapping("/{id}")
-    public ApiResponse<PostFeedService.PostSummary> detail(@PathVariable Long id, @RequestParam(required = false) Long userId) {
-        PostFeedService.PostSummary post = feedService.findPublishedById(id, userId);
+    public ApiResponse<PostFeedService.PostSummary> detail(@PathVariable Long id) {
+        PostFeedService.PostSummary post = feedService.findPublishedById(id, AuthContext.userIdOrNull());
         if (post == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "信息不存在或已下架");
         return ApiResponse.ok(post);
     }
@@ -30,9 +31,8 @@ public class PostController {
             @RequestParam(required = false) String categoryCode,
             @RequestParam(required = false) Long filterOptionId,
             @RequestParam(required = false) String keyword,
-            @RequestParam(required = false) Long userId,
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int pageSize) {
-        return ApiResponse.ok(feedService.search(siteId, subSiteId, categoryId, categoryCode, filterOptionId, keyword, userId, page, pageSize));
+        return ApiResponse.ok(feedService.search(siteId, subSiteId, categoryId, categoryCode, filterOptionId, keyword, AuthContext.userIdOrNull(), page, pageSize));
     }
 }

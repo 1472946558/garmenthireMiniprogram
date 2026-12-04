@@ -1,4 +1,6 @@
 import { api, PostSummary } from '../../services/api'
+import { ensureLogin, getToken, getUser } from '../../services/session'
+import { parseCertBadges } from '../../services/cert-badges'
 
 type DetailField = { label: string; value: string }
 
@@ -12,10 +14,20 @@ const FIELD_KEYS: Record<string, Array<{ key: string; label: string }>> = {
 }
 
 Page({
-  data: { post: {} as PostSummary, postId: '', detailFields: [] as DetailField[], images: [] as string[], serviceWechatId: 'yangxianggen', serviceWechatQr: 'assets/service-wechat-qr.jpg', showWechatModal: false, loading: true, error: '' },
+  data: { post: {} as PostSummary, postId: '', isOwner: false, currentUserId: '', expireLabel: '', certBadgeList: [] as ReturnType<typeof parseCertBadges>, detailFields: [] as DetailField[], images: [] as string[], serviceWechatId: 'yangxianggen', serviceWechatQr: '/assets/service-wechat-qr.jpg', serviceWechatPoster: '/assets/service-wechat-poster.jpg', showWechatModal: false, loading: true, error: '' },
+  lastToken: '',
   onLoad(query: { id?: string }) {
-    this.setData({ postId: query.id || '' })
+    this.lastToken = getToken()
+    this.setData({ postId: query.id || '', currentUserId: getUser()?.id || '' })
     this.load()
+  },
+  onShow() {
+    const token = getToken()
+    if (token !== this.lastToken) {
+      this.lastToken = token
+      this.setData({ currentUserId: getUser()?.id || '' })
+      this.load()
+    }
   },
   load() {
     if (!this.data.postId) return this.setData({ loading: false, error: '信息编号缺失' })
@@ -23,12 +35,35 @@ Page({
     Promise.all([api.postDetail(this.data.postId), api.publicConfig()]).then(([post, config]) => {
       const extra = this.parseExtra(post.extraData)
       const fields = (FIELD_KEYS[post.categoryCode] || []).map(item => ({ label: item.label, value: String(extra[item.key] || '') })).filter(item => item.value.trim())
-      const images = Array.isArray(extra.images) ? extra.images.filter(item => typeof item === 'string') : []
-      this.setData({ post, detailFields: fields, images, serviceWechatId: config.serviceWechatId || 'yangxianggen', serviceWechatQr: config.serviceWechatQrPath || 'assets/service-wechat-qr.jpg', loading: false })
+      const images = Array.isArray(post.images) && post.images.length ? post.images.filter(item => typeof item === 'string') : (Array.isArray(extra.images) ? extra.images.filter(item => typeof item === 'string') : [])
+      const expireLabel = post.expireAt ? this.formatDate(post.expireAt) : ''
+      this.setData({ post, isOwner: Boolean(getUser()?.id && String(getUser()?.id) === String(post.userId)), expireLabel, certBadgeList: parseCertBadges(post.certBadges), detailFields: fields, images, serviceWechatId: config.serviceWechatId || 'yangxianggen', serviceWechatQr: config.serviceWechatPoster || config.serviceWechatQrPath || '/assets/service-wechat-poster.jpg', serviceWechatPoster: config.serviceWechatPoster || '/assets/service-wechat-poster.jpg', loading: false })
     }).catch(error => this.setData({ loading: false, error: error?.message || '信息加载失败，点击重试' }))
   },
   parseExtra(raw: string): Record<string, any> { try { return raw ? JSON.parse(raw) : {} } catch (_) { return {} } },
-  call() { const phone = this.data.post.contactPhone; if (phone) wx.makePhoneCall({ phoneNumber: phone }); else wx.showToast({ title: '暂无公开电话', icon: 'none' }) },
+  formatDate(value: string) {
+    const date = new Date(value)
+    if (Number.isNaN(date.valueOf())) return value
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+  },
+  call() {
+    if (!ensureLogin()) return
+    const phone = this.data.post.contactPhone
+    if (!phone || phone.includes('****')) { wx.showToast({ title: '请先登录查看完整电话', icon: 'none' }); return }
+    wx.makePhoneCall({ phoneNumber: phone })
+  },
+  openPin() {
+    if (!ensureLogin()) return
+    wx.navigateTo({ url: `/pages/pin-purchase/index?postId=${this.data.postId}` })
+  },
+  onShareAppMessage() {
+    const post = this.data.post
+    return { title: post.title || '衣衣服装圈信息', path: `/pages/detail/index?id=${post.id}` }
+  },
+  onShareTimeline() {
+    const post = this.data.post
+    return { title: post.title || '衣衣服装圈信息', query: `id=${post.id}` }
+  },
   openWechat() { this.setData({ showWechatModal: true }) },
   closeWechat() { this.setData({ showWechatModal: false }) },
   noop() {},
@@ -42,11 +77,13 @@ Page({
   },
   retry() { this.load() },
   toggleFavorite() {
+    if (!ensureLogin()) return
     const post = this.data.post
     const request = post.isFavorited ? api.unfavorite(post.id) : api.favorite(post.id)
     request.then(result => this.setData({ 'post.isFavorited': result.favorited })).catch(() => wx.showToast({ title: '收藏失败', icon: 'none' }))
   },
   report() {
+    if (!ensureLogin()) return
     const reasons = ['虚假招聘', '违法违规', '广告骚扰', '其他']
     wx.showActionSheet({ itemList: reasons, success: result => api.report({ postId: this.data.post.id, reason: reasons[result.tapIndex], clientRequestId: `report-${this.data.post.id}-${Date.now()}` }).then(() => wx.showToast({ title: '举报已提交', icon: 'success' })).catch(() => wx.showToast({ title: '举报失败', icon: 'none' })) })
   }

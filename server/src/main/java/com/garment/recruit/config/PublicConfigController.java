@@ -14,9 +14,21 @@ public class PublicConfigController {
 
     @GetMapping("/public")
     public ApiResponse<PublicConfig> publicConfig() {
-        String wechatId = jdbc.queryForObject("SELECT config_value FROM system_configs WHERE config_key='serviceWechatId'", String.class);
-        return ApiResponse.ok(new PublicConfig(wechatId == null ? "yangxianggen" : wechatId, "assets/service-wechat-qr.jpg"));
+        String wechatId = config("serviceWechatId");
+        String poster = config("serviceWechatPoster");
+        return ApiResponse.ok(new PublicConfig(
+                wechatId == null || wechatId.isBlank() ? "yangxianggen" : wechatId,
+                "/assets/service-wechat-qr.jpg",
+                poster == null || poster.isBlank() ? "/assets/service-wechat-poster.jpg" : poster));
     }
 
-    public record PublicConfig(String serviceWechatId, String serviceWechatQrPath) {}
+    private String config(String key) {
+        try {
+            return jdbc.queryForObject("SELECT config_value FROM system_configs WHERE config_key=?", String.class, key);
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
+    public record PublicConfig(String serviceWechatId, String serviceWechatQrPath, String serviceWechatPoster) {}
 }

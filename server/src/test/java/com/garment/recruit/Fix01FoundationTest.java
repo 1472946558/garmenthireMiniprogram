@@ -36,7 +36,7 @@ class Fix01FoundationTest {
     @Test
     void sixCategoriesKeepStableOrderAndNames() {
         var names = jdbc.query("SELECT name FROM categories ORDER BY sort_order", (rs, n) -> rs.getString(1));
-        assertEquals(java.util.List.of("招工", "出租/转让", "裁片外发", "寻找货源", "简历库", "商业推广"), names);
+        assertEquals(java.util.List.of("招工", "裁片外发", "寻找货源", "出租/转让", "简历库", "商业推广"), names);
     }
 
     @Test

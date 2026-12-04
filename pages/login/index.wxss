@@ -1,0 +1,14 @@
+.login-page { min-height: 100vh; padding: 100rpx 48rpx 60rpx; box-sizing: border-box; background: linear-gradient(180deg, #fff0f5 0%, #f6f8fc 45%, #f6f8fc 100%); }
+.brand { color: #171717; text-align: center; font-size: 52rpx; font-weight: 800; letter-spacing: 8rpx; }
+.subtitle { margin-top: 14rpx; color: #7b8493; text-align: center; font-size: 26rpx; }
+.login-card { margin-top: 70rpx; padding: 42rpx 34rpx; border-radius: 24rpx; background: #fff; box-shadow: 0 16rpx 48rpx rgba(16, 24, 40, .06); }
+.welcome { color: #111827; font-size: 34rpx; font-weight: 700; text-align: center; }
+.welcome-sub { margin-top: 12rpx; color: #98a2b3; font-size: 24rpx; text-align: center; }
+.primary { margin-top: 44rpx; height: 88rpx; line-height: 88rpx; border-radius: 14rpx; background: linear-gradient(135deg, #ff005c, #ff6818); color: #fff; font-size: 30rpx; font-weight: 600; }
+.primary[disabled] { opacity: .65; }
+.ghost { margin-top: 18rpx; height: 76rpx; line-height: 76rpx; border-radius: 14rpx; background: #f2f4f7; color: #475467; font-size: 27rpx; }
+.agreement { display: flex; align-items: center; gap: 12rpx; margin-top: 28rpx; color: #7b8493; font-size: 23rpx; line-height: 1.5; }
+.checkbox { width: 30rpx; height: 30rpx; flex: 0 0 30rpx; border: 2rpx solid #c8ced8; border-radius: 50%; color: #fff; font-size: 20rpx; line-height: 30rpx; text-align: center; }
+.checkbox.checked { border-color: #ff005c; background: #ff005c; }
+.error { margin-top: 22rpx; color: #d92d20; font-size: 24rpx; text-align: center; }
+.dev-tip { margin-top: 36rpx; color: #98a2b3; font-size: 22rpx; text-align: center; line-height: 1.6; }

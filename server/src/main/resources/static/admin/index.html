@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>衣衣服装圈 · 管理后台</title>
+  <link rel="stylesheet" href="/admin/admin.css" />
+</head>
+<body>
+  <div id="login-view" class="login-wrap">
+    <div class="login-card">
+      <div class="brand">衣衣服装圈</div>
+      <div class="sub">内容审核与运营后台</div>
+      <form id="login-form">
+        <label>管理员账号<input id="username" autocomplete="username" placeholder="请输入账号" /></label>
+        <label>密码<input id="password" type="password" autocomplete="current-password" placeholder="请输入密码" /></label>
+        <button type="submit">登录</button>
+        <div id="login-error" class="error"></div>
+      </form>
+      <div class="hint">管理员账号由平台配置；如忘记密码，请联系超级管理员或查看部署文档。</div>
+    </div>
+  </div>
+
+  <div id="app-view" class="app hidden">
+    <header class="topbar">
+      <div class="brand small">衣衣服装圈 · 管理后台</div>
+      <div class="top-right">
+        <span id="admin-name"></span>
+        <span id="admin-role" class="role"></span>
+        <button id="logout" class="ghost">退出</button>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button data-tab="dashboard" class="active">概览</button>
+      <button data-tab="pending">待审核 <span id="badge-pending" class="badge"></span></button>
+      <button data-tab="reports">举报 <span id="badge-reports" class="badge"></span></button>
+      <button data-tab="appeals">申诉 <span id="badge-appeals" class="badge"></span></button>
+      <button data-tab="certifications">认证 <span id="badge-certifications" class="badge"></span></button>
+      <button data-tab="spot">抽查</button>
+      <button data-tab="audit">审计</button>
+    </nav>
+
+    <main class="content">
+      <section id="tab-dashboard" class="tab-panel active">
+        <h2>运营概览</h2>
+        <div id="stats" class="stat-grid"></div>
+        <div class="panel">
+          <h3>处理说明</h3>
+          <p>待审核信息按提交时间正序处理；付费置顶信息优先。驳回时请选择标准理由，用户可在 7 天内申诉一次。</p>
+        </div>
+      </section>
+
+      <section id="tab-pending" class="tab-panel">
+        <div class="panel-head">
+          <h2>待审核信息</h2>
+          <button id="refresh-pending" class="ghost">刷新</button>
+        </div>
+        <div id="pending-list" class="list"></div>
+      </section>
+
+      <section id="tab-reports" class="tab-panel">
+        <div class="panel-head">
+          <h2>待处理举报</h2>
+          <button id="refresh-reports" class="ghost">刷新</button>
+        </div>
+        <div id="reports-list" class="list"></div>
+      </section>
+
+      <section id="tab-appeals" class="tab-panel">
+        <div class="panel-head">
+          <h2>待处理申诉</h2>
+          <button id="refresh-appeals" class="ghost">刷新</button>
+        </div>
+        <div id="appeals-list" class="list"></div>
+      </section>
+
+      <section id="tab-certifications" class="tab-panel">
+        <div class="panel-head">
+          <h2>待审核认证</h2>
+          <button id="refresh-certifications" class="ghost">刷新</button>
+        </div>
+        <div id="certifications-list" class="list"></div>
+      </section>
+
+      <section id="tab-spot" class="tab-panel">
+        <div class="panel-head">
+          <h2>客户抽查</h2>
+          <button id="refresh-spot" class="ghost">换一批</button>
+        </div>
+        <div id="spot-list" class="list"></div>
+        <div class="panel">
+          <h3>抽查记录</h3>
+          <div id="spot-history" class="list compact"></div>
+        </div>
+      </section>
+
+      <section id="tab-audit" class="tab-panel">
+        <div class="panel-head">
+          <h2>审计日志</h2>
+          <button id="refresh-audit" class="ghost">刷新</button>
+        </div>
+        <div id="audit-list" class="list compact"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="detail-modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>信息详情</h3>
+        <button id="close-detail" class="ghost">关闭</button>
+      </div>
+      <div id="detail-body"></div>
+      <div class="review-actions">
+        <input id="review-note" placeholder="审核备注（可选）" />
+        <select id="reject-reason"></select>
+        <button id="approve-btn" class="primary">通过</button>
+        <button id="reject-btn" class="danger">驳回</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/admin/admin.js"></script>
+</body>
+</html>

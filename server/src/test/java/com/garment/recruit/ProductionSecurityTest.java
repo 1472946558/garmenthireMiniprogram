@@ -1,5 +1,6 @@
 package com.garment.recruit;
 
+import com.garment.recruit.auth.JwtService;
 import com.garment.recruit.security.ProductionSecurityConfig;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -20,6 +21,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ActiveProfiles("prod")
 class ProductionSecurityTest {
     @Autowired MockMvc mvc;
+    @MockBean JwtService jwtService;
 
     @Test
     void unauthenticatedAdminAndPaymentRequestsAreDenied() throws Exception {

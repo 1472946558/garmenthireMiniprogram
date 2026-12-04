@@ -1,0 +1,54 @@
+<view class="cert-page">
+  <view class="cert-hero"><text class="hero-title">认证中心</text><text class="hero-sub">认证后信息会展示对应标签，提升信任度</text></view>
+
+  <view class="type-tabs">
+    <view wx:for="{{types}}" wx:key="code" class="type-tab {{activeType === item.code ? 'active' : ''}}" data-type="{{item.code}}" bindtap="selectType">
+      <text class="type-name">{{item.name}}</text>
+      <text class="type-desc">{{item.desc}}</text>
+    </view>
+  </view>
+
+  <view class="form-card">
+    <block wx:if="{{activeType === 'REAL_NAME'}}">
+      <input class="input" value="{{realName}}" data-field="realName" bindinput="onInput" placeholder="真实姓名" />
+      <input class="input" value="{{idNo}}" data-field="idNo" bindinput="onInput" placeholder="身份证号" />
+      <view class="doc-row"><text class="doc-label">身份证正面</text><image wx:if="{{idFrontUrl}}" class="doc-image" src="{{idFrontUrl}}" mode="aspectFill" data-field="idFrontUrl" bindtap="chooseDoc" /><view wx:else class="doc-upload" data-field="idFrontUrl" bindtap="chooseDoc">+ 上传</view></view>
+      <view class="doc-row"><text class="doc-label">身份证反面</text><image wx:if="{{idBackUrl}}" class="doc-image" src="{{idBackUrl}}" mode="aspectFill" data-field="idBackUrl" bindtap="chooseDoc" /><view wx:else class="doc-upload" data-field="idBackUrl" bindtap="chooseDoc">+ 上传</view></view>
+    </block>
+
+    <block wx:elif="{{activeType === 'ENTERPRISE'}}">
+      <input class="input" value="{{companyName}}" data-field="companyName" bindinput="onInput" placeholder="企业名称" />
+      <input class="input" value="{{creditCode}}" data-field="creditCode" bindinput="onInput" placeholder="统一社会信用代码" />
+      <input class="input" value="{{legalPerson}}" data-field="legalPerson" bindinput="onInput" placeholder="法人/联系人" />
+      <view class="doc-row"><text class="doc-label">营业执照</text><image wx:if="{{licenseUrl}}" class="doc-image" src="{{licenseUrl}}" mode="aspectFill" data-field="licenseUrl" bindtap="chooseDoc" /><view wx:else class="doc-upload" data-field="licenseUrl" bindtap="chooseDoc">+ 上传</view></view>
+    </block>
+
+    <block wx:else>
+      <input class="input" value="{{factoryName}}" data-field="factoryName" bindinput="onInput" placeholder="工厂名称" />
+      <input class="input" value="{{factoryAddress}}" data-field="factoryAddress" bindinput="onInput" placeholder="工厂详细地址" />
+      <view class="photo-head"><text class="doc-label">工厂/车间照片</text><text class="photo-count">{{photos.length}}/6</text></view>
+      <view class="photo-grid">
+        <view wx:for="{{photos}}" wx:key="*this" class="photo-item"><image class="photo-image" src="{{item}}" mode="aspectFill" /><view class="photo-remove" data-index="{{index}}" catchtap="removePhoto">×</view></view>
+        <view wx:if="{{photos.length < 6}}" class="doc-upload photo-add" bindtap="chooseFactoryPhoto">{{uploading ? '上传中…' : '+ 照片'}}</view>
+      </view>
+    </block>
+
+    <input class="input" value="{{contactPhone}}" data-field="contactPhone" bindinput="onInput" type="number" placeholder="联系电话" />
+    <text class="privacy">认证资料仅用于平台审核，不公开展示证件号码。</text>
+    <view wx:if="{{error}}" class="error">{{error}}</view>
+    <button class="submit-button" loading="{{submitting}}" disabled="{{submitting || uploading}}" bindtap="submit">提交认证</button>
+  </view>
+
+  <view class="status-card">
+    <text class="status-title">我的认证</text>
+    <view wx:if="{{loading}}" class="status-empty">正在加载…</view>
+    <view wx:elif="{{!my.length}}" class="status-empty">暂无认证记录</view>
+    <view wx:else class="status-list">
+      <view wx:for="{{my}}" wx:key="id" class="status-item">
+        <view class="status-top"><text>{{item.typeName}}</text><text class="status-tag {{item.status}}">{{item.statusLabel}}</text></view>
+        <text wx:if="{{item.expireLabel}}" class="status-meta">有效期至 {{item.expireLabel}}</text>
+        <text wx:if="{{item.rejectReason}}" class="status-reject">驳回原因：{{item.rejectReason}}</text>
+      </view>
+    </view>
+  </view>
+</view>

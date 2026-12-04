@@ -1,0 +1,8 @@
+ALTER TABLE posts ADD COLUMN images_json JSON NULL;
+ALTER TABLE posts ADD COLUMN video_url VARCHAR(500) NULL;
+ALTER TABLE posts ADD COLUMN content_format VARCHAR(16) NOT NULL DEFAULT 'PLAIN';
+ALTER TABLE posts ADD COLUMN expire_at DATETIME(3) NULL;
+ALTER TABLE post_revisions ADD COLUMN video_url VARCHAR(500) NULL;
+ALTER TABLE post_revisions ADD COLUMN content_format VARCHAR(16) NOT NULL DEFAULT 'PLAIN';
+
+UPDATE posts SET expire_at = DATE_ADD(COALESCE(published_at, created_at), INTERVAL 30 DAY) WHERE expire_at IS NULL;

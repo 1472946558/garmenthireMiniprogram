@@ -1,0 +1,30 @@
+ALTER TABLE users ADD COLUMN cert_badges VARCHAR(120) NULL;
+
+CREATE TABLE user_certifications (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  user_id BIGINT NOT NULL,
+  type VARCHAR(24) NOT NULL,
+  status VARCHAR(24) NOT NULL DEFAULT 'PENDING',
+  real_name VARCHAR(80) NULL,
+  id_no VARCHAR(64) NULL,
+  id_front_url VARCHAR(500) NULL,
+  id_back_url VARCHAR(500) NULL,
+  company_name VARCHAR(120) NULL,
+  credit_code VARCHAR(64) NULL,
+  license_url VARCHAR(500) NULL,
+  legal_person VARCHAR(80) NULL,
+  factory_name VARCHAR(120) NULL,
+  factory_address VARCHAR(200) NULL,
+  factory_photos_json JSON NULL,
+  contact_phone VARCHAR(32) NULL,
+  field_visit BOOLEAN NOT NULL DEFAULT FALSE,
+  reviewed_by BIGINT NULL,
+  reviewed_at DATETIME(3) NULL,
+  reject_reason VARCHAR(500) NULL,
+  expire_at DATETIME(3) NULL,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  CONSTRAINT fk_cert_user FOREIGN KEY(user_id) REFERENCES users(id),
+  CONSTRAINT fk_cert_admin FOREIGN KEY(reviewed_by) REFERENCES admin_users(id),
+  INDEX idx_cert_user_type(user_id, type, status),
+  INDEX idx_cert_status(status, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

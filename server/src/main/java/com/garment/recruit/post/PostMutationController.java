@@ -1,6 +1,12 @@
 package com.garment.recruit.post;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.garment.recruit.auth.AuthContext;
 import com.garment.recruit.common.ApiResponse;
+import com.garment.recruit.common.DbKeys;
+import com.garment.recruit.common.JsonDetails;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
@@ -9,35 +15,67 @@ import org.springframework.web.bind.annotation.*;
 
 import java.sql.PreparedStatement;
 import java.sql.Statement;
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 
 @RestController
 @RequestMapping("/api/v1")
 public class PostMutationController {
     private final JdbcTemplate jdbc;
+    private final ContentSafetyService contentSafetyService;
+    private final ObjectMapper objectMapper;
 
-    public PostMutationController(JdbcTemplate jdbc) { this.jdbc = jdbc; }
+    public PostMutationController(JdbcTemplate jdbc, ContentSafetyService contentSafetyService, ObjectMapper objectMapper) {
+        this.jdbc = jdbc;
+        this.contentSafetyService = contentSafetyService;
+        this.objectMapper = objectMapper;
+    }
 
     @PostMapping("/posts")
     @Transactional
     public ApiResponse<PostMutation> create(@RequestBody CreatePost request) {
-        long userId = request.userId() == null ? 1L : request.userId();
+        // 发布人只从登录 token 取，忽略客户端传入的 userId，避免身份冒用。
+        long userId = AuthContext.requireUserId();
+        String contentFormat = normalizeContentFormat(request.contentFormat());
+        String sourceContent = request.content() == null ? "" : request.content();
+        String content = "RICH".equals(contentFormat) ? RichTextSanitizer.sanitize(sourceContent) : sourceContent;
+        if (content.isBlank()) throw new IllegalArgumentException("正文不能为空");
+        ContentSafetyService.SafetyResult safety = contentSafetyService.check(request.title(), content);
+        if (!safety.passed()) throw new IllegalArgumentException(safety.message());
+        String imagesJson = normalizeImages(request.imagesJson());
+        String videoUrl = normalizeVideoUrl(request.videoUrl());
         requireEnabled("SELECT COUNT(*) FROM sites WHERE id=? AND enabled=TRUE", request.siteId(), "站点不存在或已停用");
         requireEnabled("SELECT COUNT(*) FROM categories WHERE id=? AND enabled=TRUE", request.categoryId(), "分类不存在或已停用");
+        Timestamp expireAt = Timestamp.from(Instant.now().plus(30, ChronoUnit.DAYS));
         KeyHolder keyHolder = new GeneratedKeyHolder();
         jdbc.update(connection -> {
-            PreparedStatement ps = connection.prepareStatement("INSERT INTO posts(user_id,category_id,site_id,title,content,extra_data,contact_name,contact_phone,address_text,status,is_pinned,published_at,created_at,refresh_at) VALUES (?,?,?,?,?,?,?,?,?,'PENDING',FALSE,NULL,CURRENT_TIMESTAMP,NULL)", Statement.RETURN_GENERATED_KEYS);
+            PreparedStatement ps = connection.prepareStatement("""
+                    INSERT INTO posts(user_id,category_id,site_id,title,content,extra_data,contact_name,contact_phone,address_text,
+                                      status,is_pinned,published_at,created_at,refresh_at,images_json,video_url,content_format,expire_at)
+                    VALUES (?,?,?,?,?,?,?,?,?,'PENDING',FALSE,NULL,CURRENT_TIMESTAMP,NULL,?,?,?,?)
+                    """, Statement.RETURN_GENERATED_KEYS);
             ps.setLong(1, userId); ps.setLong(2, request.categoryId()); ps.setLong(3, request.siteId());
-            ps.setString(4, request.title()); ps.setString(5, request.content()); ps.setString(6, request.extraData() == null ? "{}" : request.extraData());
+            ps.setString(4, request.title()); ps.setString(5, content); ps.setString(6, request.extraData() == null ? "{}" : request.extraData());
             ps.setString(7, request.contactName()); ps.setString(8, request.contactPhone()); ps.setString(9, request.addressText());
+            ps.setString(10, imagesJson); ps.setString(11, videoUrl); ps.setString(12, contentFormat); ps.setTimestamp(13, expireAt);
             return ps;
         }, keyHolder);
-        long postId = keyHolder.getKey().longValue();
+        long postId = DbKeys.requireId(keyHolder);
         KeyHolder revisionKey = new GeneratedKeyHolder();
         jdbc.update(connection -> {
-            PreparedStatement ps = connection.prepareStatement("INSERT INTO post_revisions(post_id,user_id,site_id,category_id,title,content,address_text,contact_name,contact_phone,images_json,review_status,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,CURRENT_TIMESTAMP)", Statement.RETURN_GENERATED_KEYS);
-            ps.setLong(1, postId); ps.setLong(2, userId); ps.setLong(3, request.siteId()); ps.setLong(4, request.categoryId()); ps.setString(5, request.title()); ps.setString(6, request.content()); ps.setString(7, request.addressText()); ps.setString(8, request.contactName()); ps.setString(9, request.contactPhone()); ps.setString(10, request.imagesJson() == null ? "[]" : request.imagesJson()); ps.setString(11, "PENDING"); return ps;
+            PreparedStatement ps = connection.prepareStatement("""
+                    INSERT INTO post_revisions(post_id,user_id,site_id,category_id,title,content,address_text,contact_name,contact_phone,
+                                               images_json,video_url,content_format,review_status,created_at)
+                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,'PENDING',CURRENT_TIMESTAMP)
+                    """, Statement.RETURN_GENERATED_KEYS);
+            ps.setLong(1, postId); ps.setLong(2, userId); ps.setLong(3, request.siteId()); ps.setLong(4, request.categoryId());
+            ps.setString(5, request.title()); ps.setString(6, content); ps.setString(7, request.addressText());
+            ps.setString(8, request.contactName()); ps.setString(9, request.contactPhone());
+            ps.setString(10, imagesJson); ps.setString(11, videoUrl); ps.setString(12, contentFormat);
+            return ps;
         }, revisionKey);
-        Long revisionId = revisionKey.getKey().longValue();
+        Long revisionId = DbKeys.requireId(revisionKey);
         jdbc.update("UPDATE posts SET pending_revision_id=? WHERE id=?", revisionId, postId);
         return ApiResponse.ok(new PostMutation(String.valueOf(postId), "PENDING"));
     }
@@ -45,33 +83,85 @@ public class PostMutationController {
     @PostMapping("/admin/posts/{id}/review")
     @Transactional
     public ApiResponse<PostMutation> review(@PathVariable long id, @RequestBody ReviewRequest request) {
+        AuthContext.requireAdmin();
         Long pendingRevision = jdbc.queryForObject("SELECT pending_revision_id FROM posts WHERE id=?", Long.class, id);
         if (pendingRevision == null) throw new IllegalArgumentException("没有待审核版本");
         if (Boolean.TRUE.equals(request.approved())) {
-            jdbc.update("UPDATE posts SET status='PUBLISHED',published_at=CURRENT_TIMESTAMP,refresh_at=CURRENT_TIMESTAMP,published_revision_id=?,pending_revision_id=NULL WHERE id=?", pendingRevision, id);
+            Timestamp expireAt = Timestamp.from(Instant.now().plus(30, ChronoUnit.DAYS));
+            jdbc.update("""
+                    UPDATE posts SET status='PUBLISHED',published_at=CURRENT_TIMESTAMP,refresh_at=CURRENT_TIMESTAMP,
+                           expire_at=?,published_revision_id=?,pending_revision_id=NULL
+                    WHERE id=?
+                    """, expireAt, pendingRevision, id);
             jdbc.update("UPDATE post_revisions SET review_status='APPROVED',review_reason=? WHERE id=?", request.reason(), pendingRevision);
         } else {
             jdbc.update("UPDATE posts SET status='REJECTED',pending_revision_id=NULL WHERE id=?", id);
             jdbc.update("UPDATE post_revisions SET review_status='REJECTED',review_reason=? WHERE id=?", request.reason(), pendingRevision);
         }
-        jdbc.update("INSERT INTO audit_logs(actor_id,action,target_type,target_id,detail,created_at) VALUES (1,?,?,?,?,CURRENT_TIMESTAMP)", Boolean.TRUE.equals(request.approved()) ? "REVIEW_APPROVE" : "REVIEW_REJECT", "POST", id, request.reason() == null ? "" : request.reason());
+        jdbc.update("INSERT INTO audit_logs(actor_id,action,target_type,target_id,detail,created_at) VALUES (?,?,?,?,?,CURRENT_TIMESTAMP)", actorId(), Boolean.TRUE.equals(request.approved()) ? "REVIEW_APPROVE" : "REVIEW_REJECT", "POST", id, JsonDetails.note(request.reason()));
         return ApiResponse.ok(new PostMutation(String.valueOf(id), Boolean.TRUE.equals(request.approved()) ? "PUBLISHED" : "REJECTED"));
     }
 
     @PostMapping("/admin/posts/{id}/offline")
     @Transactional
     public ApiResponse<PostMutation> offline(@PathVariable long id, @RequestBody(required = false) ReasonRequest request) {
+        AuthContext.requireAdmin();
         jdbc.update("UPDATE posts SET status='OFFLINE' WHERE id=?", id);
         jdbc.update("UPDATE pin_entitlements SET status='CANCELLED',cancelled_at=CURRENT_TIMESTAMP,cancel_reason=? WHERE post_id=? AND status='ACTIVE'", request == null ? "管理员下架" : request.reason(), id);
-        jdbc.update("INSERT INTO audit_logs(actor_id,action,target_type,target_id,detail,created_at) VALUES (1,'POST_OFFLINE','POST',?,?,CURRENT_TIMESTAMP)", id, request == null ? "管理员下架" : request.reason());
+        jdbc.update("INSERT INTO audit_logs(actor_id,action,target_type,target_id,detail,created_at) VALUES (?,'POST_OFFLINE','POST',?,?,CURRENT_TIMESTAMP)", actorId(), id, JsonDetails.note(request == null ? "管理员下架" : request.reason()));
         return ApiResponse.ok(new PostMutation(String.valueOf(id), "OFFLINE"));
+    }
+
+    private String normalizeContentFormat(String raw) {
+        if (raw == null || raw.isBlank()) return "PLAIN";
+        String value = raw.trim().toUpperCase();
+        if (!value.equals("PLAIN") && !value.equals("RICH")) throw new IllegalArgumentException("内容格式不合法");
+        return value;
+    }
+
+    private String normalizeImages(String raw) {
+        if (raw == null || raw.isBlank()) return "[]";
+        try {
+            JsonNode node = objectMapper.readTree(raw);
+            if (!node.isArray()) throw new IllegalArgumentException("图片列表格式不正确");
+            if (node.size() > 6) throw new IllegalArgumentException("最多上传 6 张图片");
+            ArrayNode result = objectMapper.createArrayNode();
+            for (JsonNode item : node) {
+                if (!item.isTextual() || item.asText().isBlank()) throw new IllegalArgumentException("图片地址不合法");
+                String url = item.asText().trim();
+                if (!url.startsWith("/uploads/") && !url.startsWith("https://") && !url.startsWith("http://")) {
+                    throw new IllegalArgumentException("图片地址不合法");
+                }
+                result.add(url);
+            }
+            return objectMapper.writeValueAsString(result);
+        } catch (IllegalArgumentException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new IllegalArgumentException("图片列表格式不正确");
+        }
+    }
+
+    private String normalizeVideoUrl(String raw) {
+        if (raw == null || raw.isBlank()) return null;
+        String value = raw.trim();
+        if (!value.startsWith("/uploads/") && !value.startsWith("https://") && !value.startsWith("http://")) {
+            throw new IllegalArgumentException("视频地址不合法");
+        }
+        return value;
+    }
+
+    private long actorId() {
+        Long userId = AuthContext.userIdOrNull();
+        return userId == null ? 1L : userId;
     }
 
     private void requireEnabled(String sql, long value, String message) {
         if (jdbc.queryForObject(sql, Integer.class, value) == 0) throw new IllegalArgumentException(message);
     }
 
-    public record CreatePost(Long userId, long siteId, long categoryId, String title, String content, String addressText, String contactName, String contactPhone, String imagesJson, String extraData) {}
+    public record CreatePost(Long userId, long siteId, long categoryId, String title, String content, String addressText,
+                             String contactName, String contactPhone, String imagesJson, String videoUrl, String contentFormat, String extraData) {}
     public record ReviewRequest(Boolean approved, String reason) {}
     public record ReasonRequest(String reason) {}
     public record PostMutation(String postId, String status) {}
