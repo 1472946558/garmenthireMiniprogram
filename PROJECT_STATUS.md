@@ -32,6 +32,8 @@
 
 最新修正：发布站点收敛为单行入口，点击后使用 `/sites` 与 `/sites/{id}/children` 展示两级站点选择弹层；修复 `pages/publish/index.ts` 中重复 `const code` 导致的微信开发者工具编译错误。
 
+界面精简：删除发布表单内部重复的返回箭头、分类标题和更多菜单行，保留微信原生顶部导航栏。
+
 ## T01.2 状态
 
 `WAITING_ACCEPTANCE`

@@ -1,6 +1,5 @@
 <view class="publish-page">
   <view class="form-shell">
-    <view class="form-header"><text class="back">‹</text><text class="form-title">{{formTitle}}</text><text class="more">•••</text></view>
     <view class="form-card">
       <view class="field-row site-entry" bindtap="openSitePicker"><text class="label">发布站点</text><text class="value">{{siteName}}<text wx:if="{{subSiteName}}"> / {{subSiteName}}</text></text><text class="site-arrow">›</text></view>
 
