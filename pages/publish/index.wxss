@@ -9,7 +9,7 @@
 .business-section { padding: 14rpx 0 2rpx; }
 .section-label { display: block; margin: 8rpx 0 14rpx; color: #333; font-size: 27rpx; font-weight: 600; }
 .option-grid { display: flex; flex-wrap: wrap; gap: 12rpx; }
-.option { flex: 0 0 calc(25% - 9rpx); height: 62rpx; line-height: 62rpx; border-radius: 10rpx; background: #e9e9e9; color: #555; font-size: 24rpx; }
+.option { display: flex; align-items: center; justify-content: center; flex: 0 0 calc(25% - 9rpx); height: 62rpx; box-sizing: border-box; border-radius: 10rpx; background: #e9e9e9; color: #555; font-size: 24rpx; line-height: 1.2; }
 .option.selected, .gender.selected { background: #ff005c; color: #fff; }
 .input, .textarea { display: block; width: 100%; min-height: 88rpx; box-sizing: border-box; margin-top: 0; padding: 24rpx 0; border-bottom: 1rpx solid #eeeeee; border-radius: 0; background: #fff; color: #222; font-size: 30rpx; line-height: 1.45; }
 .input.first { border-top: 1rpx solid #eeeeee; }
@@ -17,7 +17,7 @@
 .textarea { min-height: 240rpx; padding: 24rpx 0; border-bottom: 0; line-height: 1.65; }
 .gender-row { min-height: 88rpx; }
 .gender-options { display: flex; flex: 1; gap: 16rpx; }
-.gender { min-width: 100rpx; height: 54rpx; line-height: 54rpx; border-radius: 27rpx; background: #eeeeee; color: #666; font-size: 24rpx; }
+.gender { display: flex; align-items: center; justify-content: center; min-width: 100rpx; height: 54rpx; padding: 0 22rpx; border-radius: 27rpx; background: #eeeeee; color: #666; font-size: 24rpx; line-height: 1.2; }
 .contact-name .input { margin-top: 0; }
 .privacy { display: block; padding-top: 14rpx; color: #999; font-size: 23rpx; line-height: 1.5; }
 .fee-card { display: flex; align-items: center; justify-content: space-between; padding: 22rpx 24rpx; }

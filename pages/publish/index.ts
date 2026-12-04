@@ -91,7 +91,8 @@ Page({
     const id = String(e.currentTarget.dataset.id); const option = this.data.filterOptions.find(item => item.id === id)
     if (!option) return
     const selected = this.data.selectedFilterIds.includes(id)
-    const ids = selected ? this.data.selectedFilterIds.filter(item => item !== id) : [...this.data.selectedFilterIds, id]
+    const singleSelect = ['RENT_TRANSFER', 'OUTSOURCE'].includes(this.data.categoryCode)
+    const ids = singleSelect ? (selected ? [] : [id]) : selected ? this.data.selectedFilterIds.filter(item => item !== id) : [...this.data.selectedFilterIds, id]
     const names = ids.map(item => this.data.filterOptions.find(optionItem => optionItem.id === item)?.name).filter(Boolean) as string[]
     this.setData({ selectedFilterIds: ids, selectedFilterNames: names, transferType: this.data.categoryCode === 'RENT_TRANSFER' ? names[0] || '' : this.data.transferType, garmentType: this.data.categoryCode === 'OUTSOURCE' ? names[0] || '' : this.data.garmentType })
   },
