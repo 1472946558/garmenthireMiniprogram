@@ -63,11 +63,12 @@ export const api = {
     const query = Object.entries(params).filter(([, value]) => value !== undefined && value !== '').map(([key, value]) => `${key}=${encodeURIComponent(String(value))}`).join('&')
     return request<PageResult<PostSummary>>(`/posts${query ? `?${query}` : ''}`)
   },
+  postDetail: (postId: string, userId = '1') => request<PostSummary>(`/posts/${encodeURIComponent(postId)}?userId=${encodeURIComponent(userId)}`),
   favorite: (postId: string, userId = '1') => request<{ postId: string; favorited: boolean }>('/favorites', { method: 'POST', data: { postId, userId } }),
   unfavorite: (postId: string, userId = '1') => request<{ postId: string; favorited: boolean }>(`/favorites/${postId}?userId=${userId}`, { method: 'DELETE' }),
   report: (data: { postId: string; reason: string; description?: string; clientRequestId: string; userId?: string }) => request<{ reportId: string; status: string }>('/reports', { method: 'POST', data }),
   createPost: (data: { userId: number; siteId: number; categoryId: number; title: string; content: string; addressText: string; contactName: string; contactPhone: string; imagesJson?: string; extraData?: string }) => request<{ postId: string; status: string }>('/posts', { method: 'POST', data }),
-  publicConfig: () => request<{ serviceWechatId: string }>('/config/public'),
+  publicConfig: () => request<{ serviceWechatId: string; serviceWechatQrPath?: string }>('/config/public'),
   walletPackages: () => request<WalletPackage[]>('/wallet/packages'),
   walletBalance: (userId = '1') => request<WalletBalance>(`/wallet?userId=${encodeURIComponent(userId)}`),
   walletOrders: (userId = '1') => request<WalletOrder[]>(`/wallet/orders?userId=${encodeURIComponent(userId)}`),

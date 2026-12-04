@@ -60,6 +60,25 @@ public class PostFeedService {
         return new PostPage(list, total, safePage, safeSize, offset + list.size() < total);
     }
 
+    public PostSummary findPublishedById(Long postId, Long userId) {
+        String activePin = "EXISTS (SELECT 1 FROM pin_entitlements pe WHERE pe.post_id=p.id AND pe.status='ACTIVE' AND pe.cancelled_at IS NULL AND pe.start_at<=CURRENT_TIMESTAMP AND pe.end_at>CURRENT_TIMESTAMP)";
+        String activeRefresh = "(SELECT MAX(pe.refresh_at) FROM pin_entitlements pe WHERE pe.post_id=p.id AND pe.status='ACTIVE' AND pe.cancelled_at IS NULL AND pe.start_at<=CURRENT_TIMESTAMP AND pe.end_at>CURRENT_TIMESTAMP)";
+        String sql = "SELECT p.id,p.user_id,p.category_id,c.code category_code,c.name category_name,p.site_id,s.name site_name,p.title,p.content,p.address_text,p.contact_name,p.contact_phone,p.extra_data,p.published_at,p.created_at,p.refresh_at," +
+                "CASE WHEN " + activePin + " THEN TRUE ELSE FALSE END is_pinned," +
+                "CASE WHEN EXISTS (SELECT 1 FROM pin_entitlements pe WHERE pe.post_id=p.id AND pe.pin_type='PAID' AND pe.status='ACTIVE' AND pe.cancelled_at IS NULL AND pe.start_at<=CURRENT_TIMESTAMP AND pe.end_at>CURRENT_TIMESTAMP) THEN 'PAID' WHEN EXISTS (SELECT 1 FROM pin_entitlements pe WHERE pe.post_id=p.id AND pe.pin_type='FREE' AND pe.status='ACTIVE' AND pe.cancelled_at IS NULL AND pe.start_at<=CURRENT_TIMESTAMP AND pe.end_at>CURRENT_TIMESTAMP) THEN 'FREE' ELSE 'NONE' END pin_type," +
+                "COALESCE(" + activeRefresh + ",p.refresh_at,p.published_at) ranking_at," +
+                "CASE WHEN ? IS NOT NULL AND EXISTS (SELECT 1 FROM favorites f WHERE f.post_id=p.id AND f.user_id=?) THEN TRUE ELSE FALSE END is_favorited" +
+                " FROM posts p JOIN categories c ON c.id=p.category_id JOIN sites s ON s.id=p.site_id" +
+                " WHERE p.id=? AND p.status='PUBLISHED' AND p.published_at IS NOT NULL AND s.enabled=TRUE AND c.enabled=TRUE";
+        return jdbc.query(sql, (rs, n) -> new PostSummary(
+                String.valueOf(rs.getLong("id")), String.valueOf(rs.getLong("user_id")), String.valueOf(rs.getLong("category_id")),
+                rs.getString("category_code"), rs.getString("category_name"), String.valueOf(rs.getLong("site_id")), rs.getString("site_name"),
+                rs.getString("title"), rs.getString("content"), rs.getString("address_text"), rs.getString("contact_name"), rs.getString("contact_phone"),
+                rs.getString("extra_data"), List.of(), rs.getBoolean("is_pinned"), rs.getString("pin_type"),
+                iso(rs.getTimestamp("ranking_at")), iso(rs.getTimestamp("published_at")), iso(rs.getTimestamp("created_at")), rs.getBoolean("is_favorited")),
+                userId, userId, postId).stream().findFirst().orElse(null);
+    }
+
     private static String iso(Timestamp timestamp) { return timestamp == null ? null : timestamp.toInstant().toString(); }
 
     public record PostPage(List<PostSummary> list, long total, int page, int pageSize, boolean hasMore) {}

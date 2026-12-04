@@ -67,3 +67,5 @@
 本次执行已将 `backend-dev` 切换为独立 `docker-dev` profile：仍连接 MySQL 开发库，但仅开发 profile 开放钱包联调和 TEST 支付适配器；生产 profile 继续拒绝未认证钱包写操作并禁用测试支付。
 
 钱包页面编译问题已定位并修复：微信 WXML 不支持模板内调用 `.toFixed()`，金额已改为 TypeScript 预计算字段；开发者工具重新加载仍停留黑色界面，视觉截图待后续人工复验。
+
+详情页已改为调用 `GET /api/v1/posts/{id}` 单条真实接口，增加分类专属字段、图片位、反诈提示、客服微信入口和二维码弹窗；客服信息由 `/api/v1/config/public` 返回。

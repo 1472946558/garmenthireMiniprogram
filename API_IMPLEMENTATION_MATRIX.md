@@ -21,6 +21,8 @@
 | POST `/api/v1/admin/pins/refresh` | 已实现，手动触发刷新 | 代码覆盖 |
 | POST/DELETE `/api/v1/favorites` | 已实现，用户收藏切换及状态回传 | HTTP PASS |
 | POST `/api/v1/reports` | 已实现，原因、说明、幂等请求号入库 | HTTP PASS |
+| GET `/api/v1/posts/{id}` | 已实现，公开详情、分类专属字段、收藏及置顶状态 | HTTP PASS |
+| GET `/api/v1/config/public` | 已返回客服微信号及客服二维码资源路径 | HTTP PASS |
 # FIX-01.3 运行环境修复记录
 
 ## T01.6-A

@@ -24,6 +24,10 @@ T02-A 发布统一调用 `POST /api/v1/posts`，公共字段写入帖子主表�
 
 `data` 返回 `list,total,page,pageSize,hasMore`。服务端只查询 `PUBLISHED`、公开时间存在、站点和分类启用的信息；有效置顶由权益表实时判断，排序为置顶组刷新时间倒序，再按普通信息公开时间倒序，最后按 ID 稳定排序。
 
+- `GET /api/v1/posts/{id}?userId=1`：读取单条已公开信息详情，返回分类专属 `extraData`、地址、公开电话、收藏状态和置顶状态；已下架或不存在的信息返回 404。
+
+- `GET /api/v1/config/public`：返回客服微信号和客服二维码资源路径，详情页点击“添加客服微信”后弹出二维码，支持长按保存或保存到相册。
+
 ## 发布与审核
 
 - `POST /api/v1/posts`：写入 user/site/category 及内容，初始 `PENDING`。

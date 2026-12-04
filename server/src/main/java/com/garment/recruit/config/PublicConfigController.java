@@ -15,8 +15,8 @@ public class PublicConfigController {
     @GetMapping("/public")
     public ApiResponse<PublicConfig> publicConfig() {
         String wechatId = jdbc.queryForObject("SELECT config_value FROM system_configs WHERE config_key='serviceWechatId'", String.class);
-        return ApiResponse.ok(new PublicConfig(wechatId == null ? "yangxianggen" : wechatId));
+        return ApiResponse.ok(new PublicConfig(wechatId == null ? "yangxianggen" : wechatId, "assets/service-wechat-qr.jpg"));
     }
 
-    public record PublicConfig(String serviceWechatId) {}
+    public record PublicConfig(String serviceWechatId, String serviceWechatQrPath) {}
 }

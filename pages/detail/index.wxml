@@ -1,1 +1,22 @@
-<view class="detail-page"><view class="detail-card"><text class="category">{{post.categoryName}}</text><text class="title">{{post.title}}</text><text class="content">{{post.content}}</text><view class="line">⌖ {{post.addressText}}</view><view class="line">联系人：{{post.contactName}}</view><button class="contact" bindtap="call">拨打电话</button><view class="detail-footer"><button bindtap="toggleFavorite" class="detail-action {{post.isFavorited ? 'favorited' : ''}}">{{post.isFavorited ? '♥ 已收藏' : '♡ 收藏'}}</button><button bindtap="report" class="detail-action">♧ 举报</button><text>{{post.pinType === 'NONE' ? '普通信息' : '置顶信息'}}</text></view></view></view>
+<view class="detail-page">
+  <view wx:if="{{loading}}" class="state-card">正在加载信息详情…</view>
+  <view wx:elif="{{error}}" class="state-card error" bindtap="retry">{{error}}，点击重试</view>
+  <block wx:else>
+    <view class="detail-card">
+      <view class="detail-head"><text class="category">{{post.categoryName}}</text><text wx:if="{{post.isPinned}}" class="pin">置顶</text><text class="time">{{post.publishedAt}}</text></view>
+      <text class="title">{{post.title}}</text>
+      <view wx:if="{{detailFields.length}}" class="business-fields"><view wx:for="{{detailFields}}" wx:key="label" class="field-row"><text class="field-label">{{item.label}}</text><text class="field-value">{{item.value}}</text></view></view>
+      <text class="content">{{post.content}}</text>
+      <view wx:for="{{images}}" wx:key="*this" class="detail-image-wrap"><image class="detail-image" src="{{item}}" mode="widthFix" /></view>
+      <view wx:if="{{post.addressText}}" class="line">⌖ 地址：{{post.addressText}}</view>
+      <view wx:if="{{post.contactName}}" class="line">联系人：{{post.contactName}}</view>
+      <button class="contact" bindtap="call">☎ 拨打电话</button>
+      <view class="detail-footer"><button bindtap="toggleFavorite" class="detail-action {{post.isFavorited ? 'favorited' : ''}}">{{post.isFavorited ? '♥ 已收藏' : '♡ 收藏'}}</button><button bindtap="report" class="detail-action">♧ 举报</button><text>{{post.pinType === 'NONE' ? '普通信息' : '有效置顶'}}</text></view>
+    </view>
+    <view class="safety-card"><text class="safety-title">温馨提示</text><text class="safety-text">平台仅提供信息发布服务，请勿向对方提前支付押金、保证金或其他费用。</text></view>
+    <view class="service-card"><view><text class="service-title">需要帮助？联系客服微信</text><text class="service-text">咨询发布、审核、站点选择和置顶服务</text></view><button class="service-button" bindtap="openWechat">添加客服微信</button></view>
+  </block>
+  <view wx:if="{{showWechatModal}}" class="wechat-mask" catchtap="closeWechat">
+    <view class="wechat-modal" catchtap="noop"><text class="modal-title">联系客服微信</text><text class="modal-subtitle">长按二维码保存，微信扫码添加</text><image class="qr-image" src="{{serviceWechatQr}}" mode="widthFix" show-menu-by-longpress="true" /><view class="wechat-id-row"><text>微信号：{{serviceWechatId}}</text><button bindtap="copyWechat">复制</button></view><button class="save-button" bindtap="saveQr">保存二维码</button><text class="close-link" bindtap="closeWechat">关闭</text></view>
+  </view>
+</view>

@@ -21,6 +21,15 @@ paths:
         - {name: page, in: query, schema: {type: integer, default: 1}}
         - {name: pageSize, in: query, schema: {type: integer, default: 20, maximum: 50}}
       responses: {'200': {description: feed page}}
+  /api/v1/posts/{id}:
+    get:
+      operationId: getPostDetail
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+        - {name: userId, in: query, schema: {type: integer}}
+      responses:
+        '200': {description: published post detail}
+        '404': {description: post not found or offline}
   /api/v1/filter-dictionaries:
     get:
       operationId: listFilterDictionaries

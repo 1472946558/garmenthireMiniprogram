@@ -17,6 +17,7 @@ Implemented the wallet recharge page, MySQL wallet schema, recharge order API, i
 | Real WeChat Pay v3 | BLOCKED_EXTERNAL | Merchant ID, certificate/private key, API v3 key and notify URL are not configured |
 | WeChat DevTools visual acceptance | NOT_RUN | User will tune/accept the page later |
 | Wallet WXML compile | PASS | Removed unsupported template `.toFixed()` calls; JSON and diff checks passed |
+| Detail API and customer service config | PASS | `GET /api/v1/posts/12341` and `GET /api/v1/config/public` returned real MySQL-backed data |
 
 ## Development endpoint
 
