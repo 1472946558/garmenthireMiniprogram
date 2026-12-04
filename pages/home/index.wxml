@@ -2,13 +2,30 @@
   <view class="hero">
     <view class="topline">
       <view class="site-picker" bindtap="chooseSite"><text class="location-dot">●</text>{{siteName}}<text class="chevron">⌄</text></view>
+      <text class="nav-title">{{activeCategoryName}}</text>
     </view>
+    <view class="brand-title">衣衣服装圈</view>
     <view class="entry-row">
       <view class="search-box"><text class="search-icon">⌕</text><input value="{{keyword}}" bindinput="onKeywordInput" confirm-type="search" bindconfirm="search" placeholder="请输入搜索内容" /></view>
       <button wx:for="{{categoryTop}}" wx:key="code" class="category-button {{activeCategory === item.code ? 'active' : ''}}" data-code="{{item.code}}" bindtap="selectCategory">{{item.name}}</button>
     </view>
     <view class="entry-row bottom-row">
       <button wx:for="{{categoryBottom}}" wx:key="code" class="category-button {{activeCategory === item.code ? 'active' : ''}}" data-code="{{item.code}}" bindtap="selectCategory">{{item.name}}</button>
+    </view>
+  </view>
+
+  <view wx:if="{{siteChildren.length}}" class="business-filter site-filter">
+    <text class="filter-title">地址</text>
+    <view class="filter-options"><button wx:for="{{siteChildren}}" wx:key="id" class="filter-option {{activeSubSiteId === item.id ? 'selected' : ''}}" data-site-id="{{item.id}}" bindtap="selectSubSite">{{item.name}}</button></view>
+  </view>
+
+  <view wx:if="{{filterLoading || filterError || filterOptions.length}}" class="business-filter">
+    <text class="filter-title">{{filterGroups[0].name || '筛选'}}</text>
+    <view wx:if="{{filterLoading}}" class="filter-state">正在加载筛选项…</view>
+    <view wx:elif="{{filterError}}" class="filter-state error" bindtap="retryFilters">{{filterError}}</view>
+    <view wx:else class="filter-options">
+      <button wx:for="{{visibleFilterOptions}}" wx:key="id" class="filter-option {{activeFilterOptionId === item.id ? 'selected' : ''}}" data-filter-id="{{item.id}}" bindtap="selectFilter">{{item.name}}</button>
+      <button wx:if="{{filterOptions.length > 7 && !filterExpanded}}" class="filter-option more" bindtap="expandFilters">更多</button>
     </view>
   </view>
 

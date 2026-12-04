@@ -13,14 +13,23 @@ public class PostFeedService {
 
     public PostFeedService(JdbcTemplate jdbc) { this.jdbc = jdbc; }
 
-    public PostPage search(Long siteId, Long categoryId, String categoryCode, String keyword, Long userId, int page, int pageSize) {
+    public PostPage search(Long siteId, Long subSiteId, Long categoryId, String categoryCode, Long filterOptionId, String keyword, Long userId, int page, int pageSize) {
         int safePage = Math.max(1, page);
         int safeSize = Math.min(50, Math.max(1, pageSize));
         StringBuilder where = new StringBuilder(" WHERE p.status='PUBLISHED' AND p.published_at IS NOT NULL AND s.enabled=TRUE AND c.enabled=TRUE ");
         List<Object> args = new ArrayList<>();
-        if (siteId != null) { where.append(" AND p.site_id=? "); args.add(siteId); }
+        if (subSiteId != null) {
+            where.append(" AND p.site_id=? "); args.add(subSiteId);
+            if (siteId != null) { where.append(" AND EXISTS (SELECT 1 FROM sites selected_sub WHERE selected_sub.id=p.site_id AND selected_sub.parent_id=? AND selected_sub.enabled=TRUE) "); args.add(siteId); }
+        } else if (siteId != null) {
+            where.append(" AND (p.site_id=? OR EXISTS (SELECT 1 FROM sites child WHERE child.id=p.site_id AND child.parent_id=? AND child.enabled=TRUE)) "); args.add(siteId); args.add(siteId);
+        }
         if (categoryId != null) { where.append(" AND p.category_id=? "); args.add(categoryId); }
         if (categoryCode != null && !categoryCode.isBlank()) { where.append(" AND c.code=? "); args.add(categoryCode.trim()); }
+        if (filterOptionId != null) {
+            where.append(" AND EXISTS (SELECT 1 FROM post_filter_relations pfr JOIN category_filter_options fo ON fo.id=pfr.option_id JOIN category_filter_groups fg ON fg.id=fo.group_id WHERE pfr.post_id=p.id AND fo.id=? AND fg.category_id=p.category_id AND fo.enabled=TRUE AND fg.enabled=TRUE) ");
+            args.add(filterOptionId);
+        }
         if (keyword != null && !keyword.isBlank()) {
             where.append(" AND (p.title LIKE ? OR p.content LIKE ? OR COALESCE(p.address_text,'') LIKE ?) ");
             String like = "%" + keyword.trim() + "%";

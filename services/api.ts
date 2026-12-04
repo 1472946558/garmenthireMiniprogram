@@ -16,6 +16,8 @@ export interface PostSummary {
   extraData: string; images: string[]; isPinned: boolean; pinType: 'FREE' | 'PAID' | 'NONE'; refreshAt?: string; publishedAt: string; createdAt: string; isFavorited: boolean
 }
 export interface PageResult<T> { list: T[]; total: number; page: number; pageSize: number; hasMore: boolean }
+export interface FilterOption { id: string; code: string; name: string; sortOrder: number; enabled: boolean }
+export interface FilterGroup { id: string; code: string; name: string; sortOrder: number; options: FilterOption[] }
 
 function request<T>(url: string, options: WechatMiniprogram.RequestOption = {}): Promise<T> {
   return new Promise((resolve, reject) => {
@@ -53,7 +55,7 @@ export const api = {
     id: String(site.id),
     parentId: site.parentId == null ? undefined : String(site.parentId)
   }))),
-  posts: (params: { siteId?: string; categoryId?: string; categoryCode?: string; keyword?: string; userId?: string; page?: number; pageSize?: number }) => {
+  posts: (params: { siteId?: string; subSiteId?: string; categoryId?: string; categoryCode?: string; filterOptionId?: string; keyword?: string; userId?: string; page?: number; pageSize?: number }) => {
     const query = Object.entries(params).filter(([, value]) => value !== undefined && value !== '').map(([key, value]) => `${key}=${encodeURIComponent(String(value))}`).join('&')
     return request<PageResult<PostSummary>>(`/posts${query ? `?${query}` : ''}`)
   },
@@ -61,5 +63,6 @@ export const api = {
   unfavorite: (postId: string, userId = '1') => request<{ postId: string; favorited: boolean }>(`/favorites/${postId}?userId=${userId}`, { method: 'DELETE' }),
   report: (data: { postId: string; reason: string; description?: string; clientRequestId: string; userId?: string }) => request<{ reportId: string; status: string }>('/reports', { method: 'POST', data }),
   createPost: (data: { userId: number; siteId: number; categoryId: number; title: string; content: string; addressText: string; contactName: string; contactPhone: string; imagesJson?: string; extraData?: string }) => request<{ postId: string; status: string }>('/posts', { method: 'POST', data }),
-  publicConfig: () => request<{ serviceWechatId: string }>('/config/public')
+  publicConfig: () => request<{ serviceWechatId: string }>('/config/public'),
+  filterDictionaries: (categoryCode: string) => request<FilterGroup[]>(`/filter-dictionaries?categoryCode=${encodeURIComponent(categoryCode)}`).then(groups => groups.map(group => ({ ...group, id: String(group.id), options: group.options.map(option => ({ ...option, id: String(option.id) })) })))
 }

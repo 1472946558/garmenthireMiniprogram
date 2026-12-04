@@ -65,3 +65,11 @@
 - `bash scripts/start-dev.sh` 成功构建并启动容器，容器状态为 `Up (healthy)`。
 - 执行 `docker compose restart backend-dev` 后，容器重新达到 healthy，`/categories`、`/sites`、`/posts` 均恢复 HTTP 200。
 - 后续微信开发者工具只依赖 Docker 服务，不依赖宿主机 Java 进程或终端窗口。
+
+## T01.6-A 统一首页框架与业务筛选基础
+
+- Docker MySQL 8.4.9：PASS；Flyway V2：PASS。
+- `GET /api/v1/filter-dictionaries`：RECRUIT 返回 8 个职位项，OUTSOURCE 返回 7 个外发品类，RENT_TRANSFER 返回 3 个转让类型。
+- 开发库：840 条真实分页测试信息、420 条筛选关联；种子脚本可重复执行。
+- Java 本机 `mvn test`：FAILED，原因是本机仅 Java 17，不支持项目要求的 release 21；Docker 构建使用 Maven + Temurin 21 成功。
+- 微信开发者工具：NOT_RUN，本轮工具窗口只显示黑色渲染层，无法取得可核验页面截图。

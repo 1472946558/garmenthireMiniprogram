@@ -9,6 +9,10 @@
 
 ## FIX-01.3
 
+## T01.6-A
+
+当前状态：`WAITING_ACCEPTANCE`。自动化接口与真实 MySQL 已验证；需在微信开发者工具重新编译后人工点击六类分类、筛选项和站点切换。
+
 - 状态：`WAITING_ACCEPTANCE`
 - 实际根因：8080 被无关 `sub2api` 容器占用；制衣开发后端独立使用 18085。
 - 启动：`bash scripts/start-dev.sh`

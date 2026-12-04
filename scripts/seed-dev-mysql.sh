@@ -13,6 +13,7 @@ esac
 MYSQL_PWD="$DB_PASSWORD" mysql --protocol=tcp -h 127.0.0.1 -P 3307 -u "$DB_USER" garment_recruit_dev <<'SQL'
 INSERT INTO users(openid,nickname,status) VALUES ('dev-user','开发测试用户','ACTIVE')
 ON DUPLICATE KEY UPDATE nickname=VALUES(nickname),status='ACTIVE';
+DELETE pfr FROM post_filter_relations pfr JOIN posts p ON p.id=pfr.post_id WHERE p.title LIKE '开发测试-%';
 DELETE FROM posts WHERE title LIKE '开发测试-%';
 CREATE TEMPORARY TABLE IF NOT EXISTS fix01_numbers (n INT PRIMARY KEY);
 DELETE FROM fix01_numbers;
@@ -26,6 +27,13 @@ SELECT u.id, MOD(n.n,6)+1, s.id,
        'PUBLISHED',FALSE,DATE_SUB(UTC_TIMESTAMP(3), INTERVAL n.n MINUTE),DATE_SUB(UTC_TIMESTAMP(3), INTERVAL n.n MINUTE)
 FROM users u JOIN sites s ON s.level=2 AND s.enabled=TRUE CROSS JOIN fix01_numbers n
 WHERE u.openid='dev-user';
+INSERT IGNORE INTO post_filter_relations(post_id,option_id)
+SELECT p.id, o.id
+FROM posts p
+JOIN category_filter_groups g ON g.category_id=p.category_id
+JOIN category_filter_options o ON o.group_id=g.id
+WHERE p.title LIKE '开发测试-%'
+  AND o.sort_order = 10;
 SQL
 
 MYSQL_PWD="$DB_PASSWORD" mysql --protocol=tcp -h 127.0.0.1 -P 3307 -u "$DB_USER" garment_recruit_dev -e "SELECT COUNT(*) AS dev_users FROM users WHERE openid='dev-user'; SELECT COUNT(*) AS dev_posts FROM posts WHERE title LIKE '开发测试-%'; SELECT site_id,COUNT(*) AS posts FROM posts WHERE title LIKE '开发测试-%' GROUP BY site_id ORDER BY site_id;"

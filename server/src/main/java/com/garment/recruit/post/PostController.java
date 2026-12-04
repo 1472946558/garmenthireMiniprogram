@@ -15,12 +15,14 @@ public class PostController {
     @GetMapping
     public ApiResponse<PostFeedService.PostPage> list(
             @RequestParam(required = false) Long siteId,
+            @RequestParam(required = false) Long subSiteId,
             @RequestParam(required = false) Long categoryId,
             @RequestParam(required = false) String categoryCode,
+            @RequestParam(required = false) Long filterOptionId,
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) Long userId,
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int pageSize) {
-        return ApiResponse.ok(feedService.search(siteId, categoryId, categoryCode, keyword, userId, page, pageSize));
+        return ApiResponse.ok(feedService.search(siteId, subSiteId, categoryId, categoryCode, filterOptionId, keyword, userId, page, pageSize));
     }
 }

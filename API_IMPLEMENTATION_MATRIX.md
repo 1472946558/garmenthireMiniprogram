@@ -23,6 +23,13 @@
 | POST `/api/v1/reports` | 已实现，原因、说明、幂等请求号入库 | HTTP PASS |
 # FIX-01.3 运行环境修复记录
 
+## T01.6-A
+
+| 接口 | 实现 | 数据源 |
+|---|---|---|
+| `GET /api/v1/filter-dictionaries` | 已实现，公开 GET | MySQL 字典表 |
+| `GET /api/v1/posts` 的 `subSiteId/filterOptionId` | 已实现 | `posts` + `post_filter_relations` |
+
 | 项目 | 实际结果 |
 |---|---|
 | 本地 API | `http://127.0.0.1:18085/api/v1` |

@@ -18,6 +18,10 @@
 
 本轮完成生产迁移路径、站点/分类基线、数据库生成主键、生产安全默认拒绝、Docker Compose 及自动化测试基础。Docker 已启动并完成真实 MySQL 8.4、Flyway、站点查询、重启持久化和生产接口验证；Testcontainers 仍因 Java 客户端与 Docker Desktop socket API 不兼容而单独跳过。
 
+## T01.6-A 状态
+
+`WAITING_ACCEPTANCE`：已完成统一首页分类切换基础、后端业务筛选字典、招工/外发/转让筛选接口和首页真实接口接入。Docker MySQL 8.4、Flyway、筛选接口和分页查询已实际验证；微信开发者工具窗口本轮无法取得有效渲染画面，需用户重新编译后人工确认。
+
 ## T01.2 状态
 
 `WAITING_ACCEPTANCE`

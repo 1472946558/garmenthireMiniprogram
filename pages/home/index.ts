@@ -1,7 +1,7 @@
-import { api, Category, PostSummary, Site } from '../../services/api'
+import { api, Category, FilterGroup, FilterOption, PostSummary, Site } from '../../services/api'
 
 Page({
-  data: { siteName: '海珠区', siteId: '', tempSiteId: '', keyword: '', categories: [] as Category[], categoryTop: [] as Category[], categoryBottom: [] as Category[], siteGroups: [] as Array<{ id: string; name: string; children: Site[] }>, showSitePicker: false, sitesLoading: false, sitesError: '', activeCategory: '', activeCategoryId: '', posts: [] as (PostSummary & { timeLabel: string })[], total: 0, page: 1, hasMore: true, loading: false, loadingMore: false, error: '' },
+  data: { siteName: '海珠区', siteId: '', tempSiteId: '', activeSubSiteId: '', keyword: '', categories: [] as Category[], categoryTop: [] as Category[], categoryBottom: [] as Category[], siteGroups: [] as Array<{ id: string; name: string; children: Site[] }>, siteChildren: [] as Site[], showSitePicker: false, sitesLoading: false, sitesError: '', activeCategory: '', activeCategoryId: '', activeCategoryName: '首页', filterGroups: [] as FilterGroup[], filterOptions: [] as FilterOption[], visibleFilterOptions: [] as FilterOption[], activeFilterOptionId: '', filterExpanded: false, filterLoading: false, filterError: '', posts: [] as (PostSummary & { timeLabel: string })[], total: 0, page: 1, hasMore: true, loading: false, loadingMore: false, error: '' },
   requestSeq: 0,
   onLoad() { this.syncSite(); this.loadCategories(); this.loadSites(); this.resetAndLoad() },
   onShow() {
@@ -18,7 +18,7 @@ Page({
     return api.sites().then(sites => {
       const roots = sites.filter(site => site.level === 1)
       const siteGroups = roots.map(root => ({ id: String(root.id), name: root.name, children: sites.filter(site => site.parentId === root.id && site.level === 2) }))
-      this.setData({ siteGroups, sitesLoading: false })
+      this.setData({ siteGroups, siteChildren: sites.filter(site => String(site.parentId || '') === this.data.siteId && site.level === 3), sitesLoading: false })
     }).catch(() => this.setData({ sitesLoading: false, sitesError: '站点加载失败，请检查后端服务后重试' }))
   },
   resetAndLoad() { this.requestSeq += 1; this.setData({ page: 1, posts: [], total: 0, hasMore: true, error: '', loading: false, loadingMore: false }); return this.loadPosts(true) },
@@ -27,7 +27,7 @@ Page({
     const seq = this.requestSeq
     const page = reset ? 1 : this.data.page
     this.setData(reset ? { loading: true, error: '' } : { loadingMore: true, error: '' })
-    return api.posts({ siteId: this.data.siteId, categoryId: this.data.activeCategoryId, categoryCode: this.data.activeCategory, keyword: this.data.keyword.trim(), userId: '1', page, pageSize: 20 }).then(result => {
+    return api.posts({ siteId: this.data.siteId, subSiteId: this.data.activeSubSiteId, categoryId: this.data.activeCategoryId, categoryCode: this.data.activeCategory, filterOptionId: this.data.activeFilterOptionId, keyword: this.data.keyword.trim(), userId: '1', page, pageSize: 20 }).then(result => {
       if (seq !== this.requestSeq) return
       const current = reset ? [] : this.data.posts
       const known = new Set(current.map(item => String(item.id)))
@@ -38,7 +38,19 @@ Page({
   },
   onKeywordInput(e: WechatMiniprogram.Input) { this.setData({ keyword: e.detail.value }) },
   search() { this.resetAndLoad() },
-  selectCategory(e: WechatMiniprogram.TouchEvent) { const code = String(e.currentTarget.dataset.code || ''); const category = this.data.categories.find(item => item.code === code); this.setData({ activeCategory: code, activeCategoryId: category?.id || '' }); this.resetAndLoad() },
+  loadFilters(categoryCode = this.data.activeCategory) {
+    if (!categoryCode) { this.setData({ filterGroups: [], filterOptions: [], visibleFilterOptions: [], filterError: '' }); return Promise.resolve() }
+    this.setData({ filterLoading: true, filterError: '', activeFilterOptionId: '', filterExpanded: false })
+    return api.filterDictionaries(categoryCode).then(groups => {
+      const options = groups.flatMap(group => group.options)
+      this.setData({ filterGroups: groups, filterOptions: options, visibleFilterOptions: options.slice(0, 7), filterLoading: false })
+    }).catch(() => this.setData({ filterLoading: false, filterError: '筛选项加载失败，请点击重试' }))
+  },
+  retryFilters() { this.loadFilters() },
+  selectCategory(e: WechatMiniprogram.TouchEvent) { const code = String(e.currentTarget.dataset.code || ''); const category = this.data.categories.find(item => item.code === code); this.setData({ activeCategory: code, activeCategoryId: category?.id || '', activeCategoryName: category?.name || '首页', activeFilterOptionId: '', filterExpanded: false }); this.loadFilters(code); this.resetAndLoad() },
+  expandFilters() { this.setData({ filterExpanded: true, visibleFilterOptions: this.data.filterOptions }) },
+  selectFilter(e: WechatMiniprogram.TouchEvent) { const id = String(e.currentTarget.dataset.filterId || ''); this.setData({ activeFilterOptionId: this.data.activeFilterOptionId === id ? '' : id }); this.resetAndLoad() },
+  selectSubSite(e: WechatMiniprogram.TouchEvent) { const id = String(e.currentTarget.dataset.siteId || ''); this.setData({ activeSubSiteId: this.data.activeSubSiteId === id ? '' : id }); this.resetAndLoad() },
   chooseSite() { this.setData({ showSitePicker: true, tempSiteId: this.data.siteId }); if (!this.data.siteGroups.length && !this.data.sitesLoading) this.loadSites() },
   retrySites() { this.loadSites() },
   stopPickerTap() {},
@@ -49,7 +61,7 @@ Page({
     if (!selected) return this.closeSitePicker()
     const app = getApp<IAppOption>(); app.globalData.selectedSiteId = String(selected.id); app.globalData.selectedSiteName = selected.name
     wx.setStorageSync('selectedSite', { id: String(selected.id), name: selected.name })
-    this.requestSeq += 1; this.setData({ siteId: String(selected.id), siteName: selected.name, showSitePicker: false, page: 1, posts: [], total: 0, hasMore: true }); this.loadPosts(true)
+    this.requestSeq += 1; this.setData({ siteId: String(selected.id), siteName: selected.name, siteChildren: [], activeSubSiteId: '', showSitePicker: false, page: 1, posts: [], total: 0, hasMore: true }); this.loadSites(); this.loadPosts(true)
   },
   openPost(e: WechatMiniprogram.TouchEvent) { wx.navigateTo({ url: `/pages/detail/index?id=${e.currentTarget.dataset.id}` }) },
   callPhone(e: WechatMiniprogram.TouchEvent) { const phone = e.currentTarget.dataset.phone; if (phone) wx.makePhoneCall({ phoneNumber: phone }) },
