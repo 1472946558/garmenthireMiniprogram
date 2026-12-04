@@ -2,8 +2,7 @@
   <view class="form-shell">
     <view class="form-header"><text class="back">‹</text><text class="form-title">{{formTitle}}</text><text class="more">•••</text></view>
     <view class="form-card">
-      <picker mode="selector" range="{{sites}}" range-key="name" value="{{siteIndex}}" bindchange="onSiteChange"><view class="field-row"><text class="label">发布站点</text><text class="value">{{siteName}}</text></view></picker>
-      <picker wx:if="{{subSites.length}}" mode="selector" range="{{subSites}}" range-key="name" value="{{subSiteIndex}}" bindchange="onSubSiteChange"><view class="field-row"><text class="label">选择区域</text><text class="value">{{subSiteName || '请选择区域'}}</text></view></picker>
+      <view class="field-row site-entry" bindtap="openSitePicker"><text class="label">发布站点</text><text class="value">{{siteName}}<text wx:if="{{subSiteName}}"> / {{subSiteName}}</text></text><text class="site-arrow">›</text></view>
 
       <view wx:if="{{categoryCode === 'RECRUIT'}}" class="business-section"><text class="section-label">招聘职位</text><input class="input first" value="{{jobPosition}}" data-field="jobPosition" bindinput="onInput" placeholder="请输入招聘职位，如：平车工、裁床工" /><input class="input" value="{{jobCount}}" data-field="jobCount" bindinput="onInput" placeholder="招聘人数（选填）" /><input class="input" value="{{salary}}" data-field="salary" bindinput="onInput" placeholder="工资待遇，如：计件/计时/面议（选填）" /><input class="input" value="{{title}}" data-field="title" bindinput="onInput" maxlength="60" placeholder="请输入招聘标题" /></view>
       <view wx:elif="{{categoryCode === 'RENT_TRANSFER'}}" class="business-section"><text class="section-label">转让类型</text><view class="option-grid"><button wx:for="{{filterOptions}}" wx:key="id" class="option {{selectedFilterIds.indexOf(item.id) >= 0 ? 'selected' : ''}}" data-id="{{item.id}}" bindtap="toggleFilter">{{item.name}}</button></view><input class="input" value="{{title}}" data-field="title" bindinput="onInput" placeholder="请输入出租/转让标题" /><input class="input" value="{{area}}" data-field="area" bindinput="onInput" placeholder="面积（选填）" /><input class="input" value="{{price}}" data-field="price" bindinput="onInput" placeholder="价格（选填）" /></view>
@@ -21,5 +20,20 @@
     <view class="fee-card"><view><text class="fee-title">发布费用</text><text class="fee-note">付费置顶为独立可选服务，10元/天。</text></view><text class="fee-value">{{feeLabel}}</text></view>
     <text wx:if="{{error}}" class="error">{{error}}</text>
     <button class="submit" loading="{{submitting}}" bindtap="submit">提交审核</button>
+  </view>
+  <view wx:if="{{showSitePicker}}" class="site-mask" catchtap="closeSitePicker">
+    <view class="site-picker" catchtap="noop">
+      <view class="site-picker-header"><text>选择发布站点</text><text class="site-close" bindtap="closeSitePicker">×</text></view>
+      <view class="site-columns">
+        <scroll-view class="site-level-two" scroll-y>
+          <view wx:for="{{sites}}" wx:key="id" class="site-option {{pickerSiteIndex === index ? 'active' : ''}}" data-index="{{index}}" bindtap="selectPickerSite">{{item.name}}</view>
+        </scroll-view>
+        <scroll-view class="site-level-three" scroll-y>
+          <view wx:if="{{!pickerSubSites.length}}" class="site-empty">暂无下级区域</view>
+          <view wx:for="{{pickerSubSites}}" wx:key="id" class="site-option sub" data-index="{{index}}" bindtap="selectPickerSubSite">{{item.name}}</view>
+        </scroll-view>
+      </view>
+      <button class="site-confirm" bindtap="usePickerSiteOnly">仅使用当前站点</button>
+    </view>
   </view>
 </view>

@@ -7,6 +7,7 @@ Page({
     categories: [] as Category[], categoryMeta: PUBLISH_CATEGORY_META,
     siteId: '2', siteName: '海珠区', sites: [] as Site[], siteIndex: 0,
     subSiteId: '', subSiteName: '', subSites: [] as Site[], subSiteIndex: 0,
+    showSitePicker: false, pickerSiteIndex: 0, pickerSubSites: [] as Site[], pickerSubSiteIndex: 0,
     filterOptions: [] as FilterOption[], selectedFilterIds: [] as string[], selectedFilterNames: [] as string[],
     title: '', content: '', addressText: '', contactName: '', contactPhone: '',
     jobPosition: '', jobCount: '', salary: '', transferType: '', area: '', price: '', garmentType: '', process: '', quantity: '', unitPrice: '', deliveryDate: '',
@@ -29,8 +30,8 @@ Page({
     api.categories().then(categories => {
       const ordered = PUBLISH_CATEGORY_ORDER.map(code => categories.find(item => item.code === code)).filter(Boolean) as Category[]
       const requested = categoryCode as PublishCategoryCode
-      const code = PUBLISH_CATEGORY_ORDER.includes(requested) ? requested : ordered.find(item => String(item.id) === String(categoryId))?.code as PublishCategoryCode || 'RECRUIT'
-      const category = ordered.find(item => item.code === code) || ordered[0]
+      const requestedCode = PUBLISH_CATEGORY_ORDER.includes(requested) ? requested : ordered.find(item => String(item.id) === String(categoryId))?.code as PublishCategoryCode || 'RECRUIT'
+      const category = ordered.find(item => item.code === requestedCode) || ordered[0]
       if (!category) return
       const code = category.code as PublishCategoryCode
       this.setData({ categories: ordered, categoryId: String(category.id), categoryCode: code, categoryName: category.name, formTitle: PUBLISH_CATEGORY_META[code].title, feeLabel: PUBLISH_CATEGORY_META[code].feeLabel })
@@ -51,6 +52,27 @@ Page({
   loadSubSites(siteId: string) {
     api.siteChildren(siteId).then(subSites => this.setData({ subSites, subSiteIndex: 0, subSiteId: '', subSiteName: '' })).catch(() => this.setData({ subSites: [], subSiteId: '', subSiteName: '' }))
   },
+  openSitePicker() {
+    this.setData({ showSitePicker: true, pickerSiteIndex: this.data.siteIndex, pickerSubSites: this.data.subSites, pickerSubSiteIndex: this.data.subSiteIndex })
+  },
+  closeSitePicker() { this.setData({ showSitePicker: false }) },
+  noop() {},
+  selectPickerSite(e: WechatMiniprogram.TouchEvent) {
+    const index = Number(e.currentTarget.dataset.index); const site = this.data.sites[index]
+    if (!site) return
+    this.setData({ pickerSiteIndex: index, pickerSubSites: [], pickerSubSiteIndex: 0 })
+    api.siteChildren(String(site.id)).then(subSites => this.setData({ pickerSubSites: subSites })).catch(() => this.setData({ pickerSubSites: [] }))
+  },
+  selectPickerSubSite(e: WechatMiniprogram.TouchEvent) {
+    const index = Number(e.currentTarget.dataset.index); const subSite = this.data.pickerSubSites[index]; const parent = this.data.sites[this.data.pickerSiteIndex]
+    if (!subSite || !parent) return
+    this.setData({ siteIndex: this.data.pickerSiteIndex, siteId: String(subSite.id), siteName: parent.name, subSites: this.data.pickerSubSites, subSiteIndex: index, subSiteId: String(subSite.id), subSiteName: subSite.name, showSitePicker: false })
+  },
+  usePickerSiteOnly() {
+    const parent = this.data.sites[this.data.pickerSiteIndex]
+    if (!parent) return
+    this.setData({ siteIndex: this.data.pickerSiteIndex, siteId: String(parent.id), siteName: parent.name, subSites: this.data.pickerSubSites, subSiteIndex: 0, subSiteId: '', subSiteName: '', showSitePicker: false })
+  },
   loadFilters(categoryCode: string) {
     const needsDictionary = ['RENT_TRANSFER', 'OUTSOURCE'].includes(categoryCode)
     if (!needsDictionary) return this.setData({ filterOptions: [], selectedFilterIds: [], selectedFilterNames: [] })
@@ -65,14 +87,6 @@ Page({
     this.loadFilters(code)
   },
   onInput(e: WechatMiniprogram.Input) { this.setData({ [String(e.currentTarget.dataset.field)]: e.detail.value } as any) },
-  onSiteChange(e: WechatMiniprogram.PickerChange) {
-    const index = Number(e.detail.value); const site = this.data.sites[index]
-    if (site) { this.setData({ siteIndex: index, siteId: String(site.id), siteName: site.name }); this.loadSubSites(String(site.id)) }
-  },
-  onSubSiteChange(e: WechatMiniprogram.PickerChange) {
-    const index = Number(e.detail.value); const site = this.data.subSites[index]
-    if (site) this.setData({ subSiteIndex: index, subSiteId: String(site.id), subSiteName: site.name })
-  },
   toggleFilter(e: WechatMiniprogram.TouchEvent) {
     const id = String(e.currentTarget.dataset.id); const option = this.data.filterOptions.find(item => item.id === id)
     if (!option) return
