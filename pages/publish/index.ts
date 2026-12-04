@@ -8,7 +8,7 @@ Page({
     siteId: '2', siteName: '海珠区', sites: [] as Site[], siteIndex: 0,
     subSiteId: '', subSiteName: '', subSites: [] as Site[], subSiteIndex: 0,
     showSitePicker: false, pickerSiteIndex: 0, pickerSubSites: [] as Site[], pickerSubSiteIndex: 0,
-    filterOptions: [] as FilterOption[], selectedFilterIds: [] as string[], selectedFilterNames: [] as string[],
+    filterOptions: [] as FilterOption[], selectedFilterIndex: -1, selectedFilterIds: [] as string[], selectedFilterNames: [] as string[],
     title: '', content: '', addressText: '', contactName: '', contactPhone: '',
     jobPosition: '', jobCount: '', salary: '', transferType: '', area: '', price: '', garmentType: '', process: '', quantity: '', unitPrice: '', deliveryDate: '',
     sourceType: '', demandQuantity: '', priceRequirement: '', merchantName: '', service: '',
@@ -75,14 +75,14 @@ Page({
   },
   loadFilters(categoryCode: string) {
     const needsDictionary = ['RENT_TRANSFER', 'OUTSOURCE'].includes(categoryCode)
-    if (!needsDictionary) return this.setData({ filterOptions: [], selectedFilterIds: [], selectedFilterNames: [] })
-    api.filterDictionaries(categoryCode).then(groups => this.setData({ filterOptions: groups.flatMap(group => group.options), selectedFilterIds: [], selectedFilterNames: [] })).catch(() => this.setData({ filterOptions: [], error: '业务字典加载失败，请稍后重试' }))
+    if (!needsDictionary) return this.setData({ filterOptions: [], selectedFilterIndex: -1, selectedFilterIds: [], selectedFilterNames: [] })
+    api.filterDictionaries(categoryCode).then(groups => this.setData({ filterOptions: groups.flatMap(group => group.options), selectedFilterIndex: -1, selectedFilterIds: [], selectedFilterNames: [] })).catch(() => this.setData({ filterOptions: [], selectedFilterIndex: -1, error: '业务字典加载失败，请稍后重试' }))
   },
   switchCategory(e: WechatMiniprogram.TouchEvent) {
     const code = String(e.currentTarget.dataset.code || '') as PublishCategoryCode
     const category = this.data.categories.find(item => item.code === code)
     if (!category) return
-    this.setData({ categoryId: String(category.id), categoryCode: code, categoryName: category.name, formTitle: PUBLISH_CATEGORY_META[code].title, feeLabel: PUBLISH_CATEGORY_META[code].feeLabel, title: '', content: '', filterOptions: [], selectedFilterIds: [], selectedFilterNames: [], error: '' })
+    this.setData({ categoryId: String(category.id), categoryCode: code, categoryName: category.name, formTitle: PUBLISH_CATEGORY_META[code].title, feeLabel: PUBLISH_CATEGORY_META[code].feeLabel, title: '', content: '', filterOptions: [], selectedFilterIndex: -1, selectedFilterIds: [], selectedFilterNames: [], error: '' })
     wx.setNavigationBarTitle({ title: category.name })
     this.loadFilters(code)
   },
@@ -92,11 +92,11 @@ Page({
     if (!option) return
     const id = String(option.id)
     console.info('[publish] filter tap', { index, id, name: option.name, categoryCode: this.data.categoryCode })
-    const selected = this.data.selectedFilterIds.includes(id)
+    const selected = this.data.selectedFilterIndex === index
     const singleSelect = ['RENT_TRANSFER', 'OUTSOURCE'].includes(this.data.categoryCode)
     const ids = singleSelect ? (selected ? [] : [id]) : selected ? this.data.selectedFilterIds.filter(item => item !== id) : [...this.data.selectedFilterIds, id]
     const names = ids.map(item => this.data.filterOptions.find(optionItem => optionItem.id === item)?.name).filter(Boolean) as string[]
-    this.setData({ selectedFilterIds: ids, selectedFilterNames: names, transferType: this.data.categoryCode === 'RENT_TRANSFER' ? names[0] || '' : this.data.transferType, garmentType: this.data.categoryCode === 'OUTSOURCE' ? names[0] || '' : this.data.garmentType })
+    this.setData({ selectedFilterIndex: selected ? -1 : index, selectedFilterIds: ids, selectedFilterNames: names, transferType: this.data.categoryCode === 'RENT_TRANSFER' ? names[0] || '' : this.data.transferType, garmentType: this.data.categoryCode === 'OUTSOURCE' ? names[0] || '' : this.data.garmentType })
   },
   selectGender(e: WechatMiniprogram.TouchEvent) { const gender = String(e.currentTarget.dataset.value || ''); console.info('[publish] gender tap', gender); this.setData({ gender }) },
   valueForSubmit() {
