@@ -10,6 +10,7 @@
         <text class="post-status {{item.status}}">{{item.statusLabel}}</text>
       </view>
       <view class="post-meta">{{item.categoryName}} · {{item.siteName}}</view>
+      <view wx:if="{{item.contentPreview}}" class="post-preview">{{item.contentPreview}}</view>
       <view wx:if="{{item.expireAt}}" class="post-meta">有效期至：{{item.expireLabel}}</view>
       <view wx:if="{{item.pinLabel}}" class="post-pin">{{item.pinLabel}}</view>
       <view class="post-actions">

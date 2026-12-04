@@ -25,7 +25,7 @@ public class MePostController {
     public ApiResponse<List<MyPost>> myPosts() {
         long userId = AuthContext.requireUserId();
         List<MyPost> posts = jdbc.query("""
-                SELECT p.id,p.title,p.status,p.created_at,p.published_at,p.expire_at,c.name category_name,s.name site_name,
+                SELECT p.id,p.title,p.content,p.content_format,p.status,p.created_at,p.published_at,p.expire_at,c.name category_name,s.name site_name,
                        (SELECT MAX(pe.end_at) FROM pin_entitlements pe
                         WHERE pe.post_id=p.id AND pe.status='ACTIVE' AND pe.end_at>CURRENT_TIMESTAMP) pin_end_at
                 FROM posts p
@@ -34,7 +34,7 @@ public class MePostController {
                 WHERE p.user_id=?
                 ORDER BY p.id DESC LIMIT 100
                 """, (rs, rowNum) -> new MyPost(
-                rs.getLong("id"), rs.getString("title"), rs.getString("status"), rs.getString("category_name"), rs.getString("site_name"),
+                rs.getLong("id"), rs.getString("title"), PostFeedService.plainContent(rs.getString("content"), rs.getString("content_format")), rs.getString("status"), rs.getString("category_name"), rs.getString("site_name"),
                 rs.getTimestamp("created_at") == null ? null : rs.getTimestamp("created_at").toInstant().toString(),
                 rs.getTimestamp("published_at") == null ? null : rs.getTimestamp("published_at").toInstant().toString(),
                 rs.getTimestamp("expire_at") == null ? null : rs.getTimestamp("expire_at").toInstant().toString(),
@@ -78,7 +78,7 @@ public class MePostController {
         return ApiResponse.ok(new PostMutation(String.valueOf(id), "PENDING"));
     }
 
-    public record MyPost(long id, String title, String status, String categoryName, String siteName,
+    public record MyPost(long id, String title, String contentText, String status, String categoryName, String siteName,
                          String createdAt, String publishedAt, String expireAt, String pinEndAt) {}
     public record PostMutation(String postId, String status) {}
     private record PostRow(long userId, String status, long siteId, long categoryId, String title, String content,

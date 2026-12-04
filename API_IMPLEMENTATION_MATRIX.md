@@ -154,3 +154,14 @@ OSS/COS、微信 `mediaCheckAsync`、视频转码仍待外部配置。
 | 真实微信支付 | 商户参数未提供 | BLOCKED_EXTERNAL |
 
 真实 AppSecret 仅存本机 `.env.local` 与 Docker 运行环境，不写入仓库。
+
+## P0-7 “我的发布”查看修复
+
+| 场景 | 结果 |
+|---|---|
+| 本人查看 PENDING/REJECTED/OFFLINE/EXPIRED | 200，返回 status |
+| 匿名查看非 PUBLISHED | 404 |
+| 公开查看 PUBLISHED | 200 |
+| 待审核详情页 | 显示“待审核·仅自己可见”，隐藏公开操作 |
+| 我的发布卡片 | 增加 contentText 摘要 |
+| 自动化 | `OwnerPreviewTest` 3/3；全量 41/41 |

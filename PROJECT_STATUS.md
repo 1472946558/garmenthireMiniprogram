@@ -78,6 +78,18 @@
 
 详细记录见 [`docs/REAL_DEVICE_ACCEPTANCE.md`](docs/REAL_DEVICE_ACCEPTANCE.md)。
 
+## P0-7 “我的发布”待审/驳回查看 404 修复（2026-12-05）
+
+状态：`CODE_COMPLETE / TESTS_PASS`
+
+- 根因：详情接口只查 PUBLISHED，但我的发布包含 PENDING/REJECTED/OFFLINE/EXPIRED。
+- 已改为公开可见或本人可见；匿名仍 404。
+- 详情页增加仅自己可见状态提示，预览态隐藏收藏/举报/分享/置顶。
+- 我的发布卡片增加正文摘要（contentText）。
+- OwnerPreviewTest 3 项；全量 41 项通过。
+
+详细记录见 [`docs/P0-7_OWNER_PREVIEW.md`](docs/P0-7_OWNER_PREVIEW.md)。
+
 更新时间：2026-12-05
 
 代码版本：`fix/mysql-production-foundation`（保留 `v0.1.0`，未合并 main）

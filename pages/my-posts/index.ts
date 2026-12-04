@@ -1,7 +1,7 @@
 import { api, MyPost } from '../../services/api'
 import { ensureLogin, getToken } from '../../services/session'
 
-type MyPostItem = MyPost & { statusLabel: string; expireLabel: string; pinLabel: string }
+type MyPostItem = MyPost & { statusLabel: string; expireLabel: string; pinLabel: string; contentPreview: string }
 
 Page({
   data: { posts: [] as MyPostItem[], loading: true, error: '' },
@@ -20,7 +20,8 @@ Page({
       ...post,
       statusLabel: this.statusLabel(post.status),
       expireLabel: this.formatDate(post.expireAt || ''),
-      pinLabel: post.pinEndAt ? `置顶至 ${this.formatDate(post.pinEndAt)}` : ''
+      pinLabel: post.pinEndAt ? `置顶至 ${this.formatDate(post.pinEndAt)}` : '',
+      contentPreview: (post.contentText || '').replace(/<[^>]+>/g, '').slice(0, 80)
     }
   },
   statusLabel(status: string) {

@@ -16,7 +16,7 @@ export interface Category { id: string; code: string; name: string; sortOrder: n
 export interface Site { id: string; parentId?: string; level: number; name: string; officialName?: string; siteCode?: string; administrativeCode?: string; geoType?: string; aliases?: string; sourceUrl?: string; sortOrder: number; enabled: boolean; featured?: boolean; children?: Site[] }
 export interface PostSummary {
   id: string; userId: string; categoryId: string; categoryCode: string; categoryName: string; siteId: string; siteName: string
-  title: string; content: string; contentText?: string; contentFormat?: 'PLAIN' | 'RICH'; certBadges?: string; addressText?: string; contactName: string; contactPhone?: string
+  title: string; content: string; contentText?: string; contentFormat?: 'PLAIN' | 'RICH'; certBadges?: string; status?: string; addressText?: string; contactName: string; contactPhone?: string
   extraData: string; images: string[]; videoUrl?: string; isPinned: boolean; pinType: 'FREE' | 'PAID' | 'NONE'; refreshAt?: string; publishedAt: string; expireAt?: string; createdAt: string; isFavorited: boolean
 }
 export interface PageResult<T> { list: T[]; total: number; page: number; pageSize: number; hasMore: boolean }
@@ -28,7 +28,7 @@ export interface WalletOrder { userId?: string; orderNo: string; coins: number; 
 export interface PinConfig { priceFen: number; dayHours: number; intervalMinutes: number; maxDays: number; maxTotalDays: number; shareTip: string }
 export interface PinStatus { postId: string; pinned: boolean; pinType: string; endAt?: string; remainingDays: number; config: PinConfig }
 export interface PinOrder { orderId: string; orderNo: string; postId: string; title: string; days: number; amountFen: number; status: string; paymentMode: string; createdAt?: string; paidAt?: string; pinEndAt?: string }
-export interface MyPost { id: string; title: string; status: string; categoryName: string; siteName: string; createdAt?: string; publishedAt?: string; expireAt?: string; pinEndAt?: string }
+export interface MyPost { id: string; title: string; contentText?: string; status: string; categoryName: string; siteName: string; createdAt?: string; publishedAt?: string; expireAt?: string; pinEndAt?: string }
 export interface UploadResult { url: string; mediaType: string; size: number }
 export interface MyCertification { id: number; type: string; status: string; rejectReason?: string; expireAt?: string; createdAt?: string; reviewedAt?: string }
 export interface CertificationPayload { type: string; realName?: string; idNo?: string; idFrontUrl?: string; idBackUrl?: string; companyName?: string; creditCode?: string; licenseUrl?: string; legalPerson?: string; factoryName?: string; factoryAddress?: string; factoryPhotosJson?: string; contactPhone?: string; fieldVisit?: boolean }

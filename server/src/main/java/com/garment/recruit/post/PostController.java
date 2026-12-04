@@ -18,8 +18,8 @@ public class PostController {
 
     @GetMapping("/{id}")
     public ApiResponse<PostFeedService.PostSummary> detail(@PathVariable Long id) {
-        PostFeedService.PostSummary post = feedService.findPublishedById(id, AuthContext.userIdOrNull());
-        if (post == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "信息不存在或已下架");
+        PostFeedService.PostSummary post = feedService.findVisibleById(id, AuthContext.userIdOrNull());
+        if (post == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "信息不存在、已下架或不可见");
         return ApiResponse.ok(post);
     }
 

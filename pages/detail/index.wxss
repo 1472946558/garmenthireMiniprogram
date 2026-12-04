@@ -18,3 +18,5 @@
 .cert-badge.FACTORY { background: #e7f7f0; color: #0e9f6e; }
 .cert-badge.ENTERPRISE { background: #e8eeff; color: #1745ed; }
 .cert-badge.REAL_NAME { background: #eef1f6; color: #5b6b8c; }
+
+.preview-note { margin: 0 0 18rpx; padding: 18rpx; border-radius: 12rpx; background: #fff7e6; border: 1rpx solid #ffe0b2; }.preview-note.REJECTED, .preview-note.OFFLINE { background: #fff1f0; border-color: #ffccc7; }.preview-note.EXPIRED { background: #f5f3f0; border-color: #e5e0d8; }.preview-title { display: block; color: #b45309; font-size: 26rpx; font-weight: 700; }.preview-note.REJECTED .preview-title, .preview-note.OFFLINE .preview-title { color: #b42318; }.preview-tip { display: block; margin-top: 6rpx; color: #7b8493; font-size: 23rpx; line-height: 1.5; }

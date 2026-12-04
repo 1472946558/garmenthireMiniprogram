@@ -3,8 +3,9 @@
   <view wx:elif="{{error}}" class="state-card error" bindtap="retry">{{error}}，点击重试</view>
   <block wx:else>
     <view class="detail-card">
-      <view class="detail-head"><text class="category">{{post.categoryName}}</text><text wx:if="{{post.isPinned}}" class="pin">置顶</text><text class="time">{{post.publishedAt}}</text></view>
+      <view class="detail-head"><text class="category">{{post.categoryName}}</text><text wx:if="{{post.isPinned}}" class="pin">置顶</text><text class="time">{{timeLabel}}</text></view>
       <text class="title">{{post.title}}</text>
+      <view wx:if="{{isPreview}}" class="preview-note {{post.status}}"><text class="preview-title">{{statusLabel}} · 仅自己可见</text><text class="preview-tip">{{post.status === 'PENDING' ? '审核通过后会展示在信息流中，请耐心等待。' : post.status === 'REJECTED' ? '信息未通过审核，请修改后重新提交。' : post.status === 'EXPIRED' ? '信息已过期，可在「我的发布」重新发布。' : '该信息当前不对外展示。'}}</text></view>
       <view wx:if="{{certBadgeList.length}}" class="cert-badges"><text wx:for="{{certBadgeList}}" wx:key="code" class="cert-badge {{item.code}}">{{item.label}}</text></view>
       <view wx:if="{{detailFields.length}}" class="business-fields"><view wx:for="{{detailFields}}" wx:key="label" class="field-row"><text class="field-label">{{item.label}}</text><text class="field-value">{{item.value}}</text></view></view>
       <rich-text wx:if="{{post.contentFormat === 'RICH'}}" class="content" nodes="{{post.content}}"></rich-text>
@@ -15,7 +16,7 @@
       <view wx:if="{{post.addressText}}" class="line">⌖ 地址：{{post.addressText}}</view>
       <view wx:if="{{post.contactName}}" class="line">联系人：{{post.contactName}}</view>
       <button class="contact" bindtap="call">☎ 拨打电话</button>
-      <view class="detail-footer"><button bindtap="toggleFavorite" class="detail-action {{post.isFavorited ? 'favorited' : ''}}">{{post.isFavorited ? '♥ 已收藏' : '♡ 收藏'}}</button><button bindtap="report" class="detail-action">♧ 举报</button><button open-type="share" class="detail-action">分享</button><button wx:if="{{isOwner}}" bindtap="openPin" class="detail-action pin-action">置顶刷新</button><text>{{post.pinType === 'NONE' ? '普通信息' : '有效置顶'}}</text></view>
+      <view wx:if="{{!isPreview}}" class="detail-footer"><button bindtap="toggleFavorite" class="detail-action {{post.isFavorited ? 'favorited' : ''}}">{{post.isFavorited ? '♥ 已收藏' : '♡ 收藏'}}</button><button bindtap="report" class="detail-action">♧ 举报</button><button open-type="share" class="detail-action">分享</button><button wx:if="{{isOwner}}" bindtap="openPin" class="detail-action pin-action">置顶刷新</button><text>{{post.pinType === 'NONE' ? '普通信息' : '有效置顶'}}</text></view>
     </view>
     <view class="safety-card"><text class="safety-title">温馨提示</text><text class="safety-text">平台仅提供信息发布服务，请勿向对方提前支付押金、保证金或其他费用。</text></view>
     <view class="service-card"><view><text class="service-title">需要帮助？联系客服微信</text><text class="service-text">咨询发布、审核、站点选择和置顶服务</text></view><button class="service-button" bindtap="openWechat">添加客服微信</button></view>
