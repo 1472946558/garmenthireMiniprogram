@@ -1,1 +1,16 @@
-<view class="simple-page"><text class="heading">发布你的行业信息</text><text class="hint">选择分类后填写标题、正文、站点和联系方式</text><button wx:for="{{categories}}" wx:key="code" class="publish-item" bindtap="chooseCategory" data-id="{{item.id}}" data-code="{{item.code}}">{{item.name}}<text>›</text></button></view>
+<view class="publish-page">
+  <view class="publish-hero">
+    <view class="hero-mark">衣衣服装圈</view>
+    <text class="heading">发布你的行业信息</text>
+    <text class="hint">选择分类，发布真实、有效的行业信息</text>
+  </view>
+  <view class="section-title"><text>选择发布类型</text><text class="section-count">{{categories.length}} 类</text></view>
+  <view class="publish-list">
+    <button wx:for="{{categories}}" wx:key="code" class="publish-item" bindtap="chooseCategory" data-id="{{item.id}}" data-code="{{item.code}}">
+      <view class="item-index">{{index + 1}}</view>
+      <view class="item-copy"><text class="item-title">{{item.name}}</text><text class="item-subtitle">发布{{item.name}}信息</text></view>
+      <view class="item-arrow">›</view>
+    </button>
+  </view>
+  <view class="publish-tip"><text class="tip-icon">✦</text><text>请填写真实内容，审核通过后将公开展示</text></view>
+</view>
