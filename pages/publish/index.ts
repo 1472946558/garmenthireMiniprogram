@@ -88,15 +88,17 @@ Page({
   },
   onInput(e: WechatMiniprogram.Input) { this.setData({ [String(e.currentTarget.dataset.field)]: e.detail.value } as any) },
   toggleFilter(e: WechatMiniprogram.TouchEvent) {
-    const id = String(e.currentTarget.dataset.id); const option = this.data.filterOptions.find(item => item.id === id)
+    const index = Number(e.currentTarget.dataset.index); const option = this.data.filterOptions[index]
     if (!option) return
+    const id = String(option.id)
+    console.info('[publish] filter tap', { index, id, name: option.name, categoryCode: this.data.categoryCode })
     const selected = this.data.selectedFilterIds.includes(id)
     const singleSelect = ['RENT_TRANSFER', 'OUTSOURCE'].includes(this.data.categoryCode)
     const ids = singleSelect ? (selected ? [] : [id]) : selected ? this.data.selectedFilterIds.filter(item => item !== id) : [...this.data.selectedFilterIds, id]
     const names = ids.map(item => this.data.filterOptions.find(optionItem => optionItem.id === item)?.name).filter(Boolean) as string[]
     this.setData({ selectedFilterIds: ids, selectedFilterNames: names, transferType: this.data.categoryCode === 'RENT_TRANSFER' ? names[0] || '' : this.data.transferType, garmentType: this.data.categoryCode === 'OUTSOURCE' ? names[0] || '' : this.data.garmentType })
   },
-  selectGender(e: WechatMiniprogram.TouchEvent) { this.setData({ gender: String(e.currentTarget.dataset.value || '') }) },
+  selectGender(e: WechatMiniprogram.TouchEvent) { const gender = String(e.currentTarget.dataset.value || ''); console.info('[publish] gender tap', gender); this.setData({ gender }) },
   valueForSubmit() {
     const code = this.data.categoryCode
     const title = code === 'RESUME' ? `${this.data.resumeName || '求职者'}${this.data.jobSeeking ? `｜求${this.data.jobSeeking}` : '｜求职信息'}` : this.data.title.trim()

@@ -89,3 +89,4 @@
 - Site selection remains real API-backed and is presented as level-2 site followed by a generic `选择区域` picker; no `三级站点` label is shown in the form.
 - `git diff --check`: PASS. WeChat DevTools visual/manual verification: NOT_RUN because the renderer remained black.
 - Follow-up interaction fix: dictionary options use clickable views with selected state; resume gender uses mutually exclusive clickable views. Real option data still comes from `GET /api/v1/filter-dictionaries`, and submission persists selected IDs/names through `POST /api/v1/posts`.
+- Root-cause hardening: option taps now resolve by rendered array index, then read the canonical string ID from `filterOptions`; this removes WXML dataset ID coercion from the click path.
