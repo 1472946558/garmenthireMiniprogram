@@ -16,6 +16,7 @@ Implemented the wallet recharge page, MySQL wallet schema, recharge order API, i
 | Payment notification idempotency | PASS | Repeating `notificationId=notif-codex-3` did not increase balance twice |
 | Real WeChat Pay v3 | BLOCKED_EXTERNAL | Merchant ID, certificate/private key, API v3 key and notify URL are not configured |
 | WeChat DevTools visual acceptance | NOT_RUN | User will tune/accept the page later |
+| Wallet WXML compile | PASS | Removed unsupported template `.toFixed()` calls; JSON and diff checks passed |
 
 ## Development endpoint
 

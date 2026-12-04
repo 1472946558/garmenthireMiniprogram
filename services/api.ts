@@ -18,7 +18,7 @@ export interface PostSummary {
 export interface PageResult<T> { list: T[]; total: number; page: number; pageSize: number; hasMore: boolean }
 export interface FilterOption { id: string; code: string; name: string; sortOrder: number; enabled: boolean }
 export interface FilterGroup { id: string; code: string; name: string; sortOrder: number; options: FilterOption[] }
-export interface WalletPackage { coins: number; amountFen: number }
+export interface WalletPackage { coins: number; amountFen: number; amountLabel?: string }
 export interface WalletBalance { userId: string; balanceCoins: number }
 export interface WalletOrder { userId?: string; orderNo: string; coins: number; amountFen: number; status: string; paymentMode: string; orderId?: string }
 

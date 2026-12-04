@@ -101,3 +101,4 @@
 - Fixed during verification: initial order status was incorrectly inserted as `PAID`, which skipped ledger application; creation now always starts at `PENDING` and only gateway confirmation transitions to `PAID`.
 - Real WeChat Pay v3 signing/decryption, merchant callback verification, `wx.requestPayment`, and real login identity are NOT_RUN/BLOCKED_EXTERNAL.
 - Java 21 Docker Surefire: 12 tests run, 11 passed, 1 skipped (`MySql84FoundationIT` requires Testcontainers/Docker socket); failures 0.
+- WXML regression fix: removed unsupported `.toFixed()` calls from `pages/wallet/index.wxml`; amount labels are formatted in TypeScript before rendering. JSON validation and `git diff --check` passed. DevTools reload was attempted, but the tool window remained on its existing black loading surface, so a new visual screenshot is NOT_RUN.

@@ -2,8 +2,8 @@
   <view wx:if="{{error}}" class="state" bindtap="load">{{error}}</view>
   <block wx:else>
     <view class="wallet-hero"><text class="hero-label">我的金币</text><text class="hero-balance">{{balance}}</text><text class="hero-note">金币用于发布信息和推广服务</text></view>
-    <view class="package-card"><view class="section-title">选择充值金额</view><view class="package-grid"><view wx:for="{{packages}}" wx:key="coins" class="package {{selectedCoins === item.coins ? 'selected' : ''}}" data-index="{{index}}" bindtap="selectPackage"><text class="package-price">¥{{(item.amountFen / 100).toFixed(2)}}</text><text class="package-coins">{{item.coins}} 金币</text></view></view></view>
+    <view class="package-card"><view class="section-title">选择充值金额</view><view class="package-grid"><view wx:for="{{packages}}" wx:key="coins" class="package {{selectedCoins === item.coins ? 'selected' : ''}}" data-index="{{index}}" bindtap="selectPackage"><text class="package-price">¥{{item.amountLabel}}</text><text class="package-coins">{{item.coins}} 金币</text></view></view></view>
     <view class="rule-card"><text>充值说明</text><text>1. 金币仅用于发布信息和推广服务。</text><text>2. 联系商家电话不扣金币。</text><text>3. 支付成功后由后端确认并入账，重复通知不会重复增加余额。</text></view>
-    <view class="bottom-bar"><text>支付金额 ¥{{(selectedAmountFen / 100).toFixed(2)}}</text><button loading="{{paying}}" bindtap="recharge">立即充值</button></view>
+    <view class="bottom-bar"><text>支付金额 ¥{{selectedAmountLabel}}</text><button loading="{{paying}}" bindtap="recharge">立即充值</button></view>
   </block>
 </view>
