@@ -9,12 +9,19 @@ Page({
     subSiteId: '', subSiteName: '', subSites: [] as Site[], subSiteIndex: 0,
     filterOptions: [] as FilterOption[], selectedFilterIds: [] as string[], selectedFilterNames: [] as string[],
     title: '', content: '', addressText: '', contactName: '', contactPhone: '',
-    jobCount: '', salary: '', transferType: '', area: '', price: '', garmentType: '', process: '', quantity: '', unitPrice: '', deliveryDate: '',
+    jobPosition: '', jobCount: '', salary: '', transferType: '', area: '', price: '', garmentType: '', process: '', quantity: '', unitPrice: '', deliveryDate: '',
     sourceType: '', demandQuantity: '', priceRequirement: '', merchantName: '', service: '',
     resumeName: '', age: '', gender: '', jobSeeking: '', expectedLocation: '', experience: '',
     submitting: false, error: ''
   },
   onLoad(query: { categoryId?: string; categoryCode?: string }) {
+    const initialCode = query.categoryCode as PublishCategoryCode
+    if (PUBLISH_CATEGORY_ORDER.includes(initialCode)) {
+      this.setData({ categoryCode: initialCode, formTitle: PUBLISH_CATEGORY_META[initialCode].title, feeLabel: PUBLISH_CATEGORY_META[initialCode].feeLabel })
+      wx.setNavigationBarTitle({ title: PUBLISH_CATEGORY_META[initialCode].title })
+    } else {
+      wx.setNavigationBarTitle({ title: PUBLISH_CATEGORY_META.RECRUIT.title })
+    }
     this.loadCategories(query.categoryId, query.categoryCode)
     this.loadSites()
   },
@@ -25,7 +32,9 @@ Page({
       const code = PUBLISH_CATEGORY_ORDER.includes(requested) ? requested : ordered.find(item => String(item.id) === String(categoryId))?.code as PublishCategoryCode || 'RECRUIT'
       const category = ordered.find(item => item.code === code) || ordered[0]
       if (!category) return
-      this.setData({ categories: ordered, categoryId: String(category.id), categoryCode: category.code, categoryName: category.name, formTitle: PUBLISH_CATEGORY_META[category.code as PublishCategoryCode].title, feeLabel: PUBLISH_CATEGORY_META[category.code as PublishCategoryCode].feeLabel })
+      const code = category.code as PublishCategoryCode
+      this.setData({ categories: ordered, categoryId: String(category.id), categoryCode: code, categoryName: category.name, formTitle: PUBLISH_CATEGORY_META[code].title, feeLabel: PUBLISH_CATEGORY_META[code].feeLabel })
+      wx.setNavigationBarTitle({ title: PUBLISH_CATEGORY_META[code].title })
       this.loadFilters(category.code)
     }).catch(() => this.setData({ error: '分类加载失败，请稍后重试' }))
   },
@@ -43,7 +52,7 @@ Page({
     api.siteChildren(siteId).then(subSites => this.setData({ subSites, subSiteIndex: 0, subSiteId: '', subSiteName: '' })).catch(() => this.setData({ subSites: [], subSiteId: '', subSiteName: '' }))
   },
   loadFilters(categoryCode: string) {
-    const needsDictionary = ['RECRUIT', 'RENT_TRANSFER', 'OUTSOURCE'].includes(categoryCode)
+    const needsDictionary = ['RENT_TRANSFER', 'OUTSOURCE'].includes(categoryCode)
     if (!needsDictionary) return this.setData({ filterOptions: [], selectedFilterIds: [], selectedFilterNames: [] })
     api.filterDictionaries(categoryCode).then(groups => this.setData({ filterOptions: groups.flatMap(group => group.options), selectedFilterIds: [], selectedFilterNames: [] })).catch(() => this.setData({ filterOptions: [], error: '业务字典加载失败，请稍后重试' }))
   },
@@ -52,6 +61,7 @@ Page({
     const category = this.data.categories.find(item => item.code === code)
     if (!category) return
     this.setData({ categoryId: String(category.id), categoryCode: code, categoryName: category.name, formTitle: PUBLISH_CATEGORY_META[code].title, feeLabel: PUBLISH_CATEGORY_META[code].feeLabel, title: '', content: '', filterOptions: [], selectedFilterIds: [], selectedFilterNames: [], error: '' })
+    wx.setNavigationBarTitle({ title: PUBLISH_CATEGORY_META[code].title })
     this.loadFilters(code)
   },
   onInput(e: WechatMiniprogram.Input) { this.setData({ [String(e.currentTarget.dataset.field)]: e.detail.value } as any) },
@@ -79,7 +89,7 @@ Page({
     const extraData = {
       schemaVersion: 'T02-A', categoryCode: code, subSiteId: this.data.subSiteId || null, subSiteName: this.data.subSiteName || null,
       filterOptionIds: this.data.selectedFilterIds, filterOptionNames: this.data.selectedFilterNames,
-      jobCount: this.data.jobCount, salary: this.data.salary, transferType: this.data.transferType, area: this.data.area, price: this.data.price,
+      jobPosition: this.data.jobPosition, jobCount: this.data.jobCount, salary: this.data.salary, transferType: this.data.transferType, area: this.data.area, price: this.data.price,
       garmentType: this.data.garmentType, process: this.data.process, quantity: this.data.quantity, unitPrice: this.data.unitPrice, deliveryDate: this.data.deliveryDate,
       sourceType: this.data.sourceType, demandQuantity: this.data.demandQuantity, priceRequirement: this.data.priceRequirement,
       resumeName: this.data.resumeName, age: this.data.age, gender: this.data.gender, jobSeeking: this.data.jobSeeking, expectedLocation: this.data.expectedLocation, experience: this.data.experience,

@@ -81,3 +81,10 @@
 - 后端契约复用：PASS，表单调用现有 `POST /api/v1/posts`，专属字段使用现有 JSON 列 `posts.extra_data`。
 - 业务字典复用：PASS，招工/外发/转让字段由真实字典接口加载。
 - 微信开发者工具：NOT_RUN，工程窗口当前只显示黑色渲染层。
+## T02-A follow-up UI correction
+
+- `pages/publish/index` no longer renders the six category buttons inside a concrete form.
+- Navigation title is set from the selected category, for example `发布招工`.
+- Recruit position is a free-text field persisted as `extraData.jobPosition`.
+- Site selection remains real API-backed and is presented as level-2 site followed by a generic `选择区域` picker; no `三级站点` label is shown in the form.
+- `git diff --check`: PASS. WeChat DevTools visual/manual verification: NOT_RUN because the renderer remained black.

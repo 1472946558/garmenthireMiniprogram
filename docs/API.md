@@ -14,6 +14,8 @@ T01.6-A 增加 `subSiteId`、`filterOptionId`；筛选字典使用 `GET /api/v1/
 
 三级站点兼容接口：
 
+发布表单前端以“发布站点→选择区域”两级连续选择呈现，提交时仍使用真实 `siteId`，选择区域时使用下级站点 ID；接口契约不新增字段。
+
 - `GET /api/v1/sites/{id}/children`：返回启用的下级业务区域，并返回 `officialName`、`siteCode`、`geoType`、`aliases`、`isFeatured` 等元数据。
 - `GET /api/v1/categories/{id}/filters`：按分类 ID 返回同一套业务筛选字典。
 - `GET /api/v1/posts?siteId=2&subSiteId=1012&categoryCode=RECRUIT&filterOptionId=1&page=1&pageSize=20`：示例为海珠区凤阳的招工平车信息池。
