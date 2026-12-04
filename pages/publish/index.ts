@@ -18,9 +18,9 @@ Page({
     const initialCode = query.categoryCode as PublishCategoryCode
     if (PUBLISH_CATEGORY_ORDER.includes(initialCode)) {
       this.setData({ categoryCode: initialCode, formTitle: PUBLISH_CATEGORY_META[initialCode].title, feeLabel: PUBLISH_CATEGORY_META[initialCode].feeLabel })
-      wx.setNavigationBarTitle({ title: PUBLISH_CATEGORY_META[initialCode].title })
+      wx.setNavigationBarTitle({ title: PUBLISH_CATEGORY_META[initialCode].title.replace(/^发布/, '') })
     } else {
-      wx.setNavigationBarTitle({ title: PUBLISH_CATEGORY_META.RECRUIT.title })
+      wx.setNavigationBarTitle({ title: '招工' })
     }
     this.loadCategories(query.categoryId, query.categoryCode)
     this.loadSites()
@@ -34,7 +34,7 @@ Page({
       if (!category) return
       const code = category.code as PublishCategoryCode
       this.setData({ categories: ordered, categoryId: String(category.id), categoryCode: code, categoryName: category.name, formTitle: PUBLISH_CATEGORY_META[code].title, feeLabel: PUBLISH_CATEGORY_META[code].feeLabel })
-      wx.setNavigationBarTitle({ title: PUBLISH_CATEGORY_META[code].title })
+      wx.setNavigationBarTitle({ title: category.name })
       this.loadFilters(category.code)
     }).catch(() => this.setData({ error: '分类加载失败，请稍后重试' }))
   },
@@ -61,7 +61,7 @@ Page({
     const category = this.data.categories.find(item => item.code === code)
     if (!category) return
     this.setData({ categoryId: String(category.id), categoryCode: code, categoryName: category.name, formTitle: PUBLISH_CATEGORY_META[code].title, feeLabel: PUBLISH_CATEGORY_META[code].feeLabel, title: '', content: '', filterOptions: [], selectedFilterIds: [], selectedFilterNames: [], error: '' })
-    wx.setNavigationBarTitle({ title: PUBLISH_CATEGORY_META[code].title })
+    wx.setNavigationBarTitle({ title: category.name })
     this.loadFilters(code)
   },
   onInput(e: WechatMiniprogram.Input) { this.setData({ [String(e.currentTarget.dataset.field)]: e.detail.value } as any) },
