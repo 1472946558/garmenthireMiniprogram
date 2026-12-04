@@ -7,7 +7,7 @@
 | AC01 | 首页仍使用 `pages/home/index` 单路由 | PASS（代码） |
 | AC02 | 分类按钮更新标题、查询条件和筛选状态 | PASS（代码） |
 | AC03 | 招工字典来自后端 | PASS |
-| AC04 | 三级站点筛选接入查询 | WAITING_ACCEPTANCE |
+| AC04 | 三级站点筛选接入查询 | PASS（接口/数据库）；页面点击仍待人工 |
 | AC05 | 外发字典为 7 项 | PASS |
 | AC06 | 转让字典为 3 项 | PASS |
 | AC07 | 分类切换不跳路由 | PASS（代码） |

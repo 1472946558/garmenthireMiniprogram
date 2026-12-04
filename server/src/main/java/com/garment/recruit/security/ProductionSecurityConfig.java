@@ -16,7 +16,8 @@ public class ProductionSecurityConfig {
         return http.csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/actuator/health", "/api/v1/categories", "/api/v1/sites", "/api/v1/filter-dictionaries", "/api/v1/config/public", "/api/v1/pin/config").permitAll()
+                        .requestMatchers("/actuator/health", "/api/v1/config/public", "/api/v1/pin/config").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/categories", "/api/v1/categories/**", "/api/v1/sites", "/api/v1/sites/**", "/api/v1/filter-dictionaries").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/posts").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/posts").hasAuthority("SCOPE_user")
                         .anyRequest().denyAll())

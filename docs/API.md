@@ -12,6 +12,12 @@ T01.2 继续使用 `/api/v1` 和 `{code,message,data,requestId}` 响应。
 
 T01.6-A 增加 `subSiteId`、`filterOptionId`；筛选字典使用 `GET /api/v1/filter-dictionaries?categoryCode=RECRUIT|OUTSOURCE|RENT_TRANSFER`。字典数据来自 MySQL，首页不再根据正文关键词假筛选。
 
+三级站点兼容接口：
+
+- `GET /api/v1/sites/{id}/children`：返回启用的下级业务区域，并返回 `officialName`、`siteCode`、`geoType`、`aliases`、`isFeatured` 等元数据。
+- `GET /api/v1/categories/{id}/filters`：按分类 ID 返回同一套业务筛选字典。
+- `GET /api/v1/posts?siteId=2&subSiteId=1012&categoryCode=RECRUIT&filterOptionId=1&page=1&pageSize=20`：示例为海珠区凤阳的招工平车信息池。
+
 `data` 返回 `list,total,page,pageSize,hasMore`。服务端只查询 `PUBLISHED`、公开时间存在、站点和分类启用的信息；有效置顶由权益表实时判断，排序为置顶组刷新时间倒序，再按普通信息公开时间倒序，最后按 ID 稳定排序。
 
 ## 发布与审核

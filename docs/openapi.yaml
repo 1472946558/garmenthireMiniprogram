@@ -27,6 +27,18 @@ paths:
       parameters:
         - {name: categoryCode, in: query, required: true, schema: {type: string, enum: [RECRUIT, OUTSOURCE, RENT_TRANSFER]}}
       responses: {'200': {description: enabled business filter groups and options}}
+  /api/v1/sites/{id}/children:
+    get:
+      operationId: listSiteChildren
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+      responses: {'200': {description: enabled third-level business sites}}
+  /api/v1/categories/{id}/filters:
+    get:
+      operationId: listCategoryFilters
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+      responses: {'200': {description: category-specific filter dictionary}}
     post:
       operationId: createPost
       responses: {'200': {description: pending post}}

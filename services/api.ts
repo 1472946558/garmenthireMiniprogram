@@ -9,7 +9,7 @@ export class ApiRequestError extends Error {
 
 export interface ApiResponse<T> { code: number; message: string; data: T; requestId: string }
 export interface Category { id: string; code: string; name: string; sortOrder: number; enabled: boolean }
-export interface Site { id: string; parentId?: string; level: number; name: string; sortOrder: number; enabled: boolean; children?: Site[] }
+export interface Site { id: string; parentId?: string; level: number; name: string; officialName?: string; siteCode?: string; administrativeCode?: string; geoType?: string; aliases?: string; sourceUrl?: string; sortOrder: number; enabled: boolean; featured?: boolean; children?: Site[] }
 export interface PostSummary {
   id: string; categoryId: string; categoryCode: string; categoryName: string; siteId: string; siteName: string
   title: string; content: string; addressText?: string; contactName: string; contactPhone?: string
@@ -55,6 +55,7 @@ export const api = {
     id: String(site.id),
     parentId: site.parentId == null ? undefined : String(site.parentId)
   }))),
+  siteChildren: (siteId: string) => request<Site[]>(`/sites/${encodeURIComponent(siteId)}/children`).then(sites => sites.map(site => ({ ...site, id: String(site.id), parentId: site.parentId == null ? undefined : String(site.parentId) }))),
   posts: (params: { siteId?: string; subSiteId?: string; categoryId?: string; categoryCode?: string; filterOptionId?: string; keyword?: string; userId?: string; page?: number; pageSize?: number }) => {
     const query = Object.entries(params).filter(([, value]) => value !== undefined && value !== '').map(([key, value]) => `${key}=${encodeURIComponent(String(value))}`).join('&')
     return request<PageResult<PostSummary>>(`/posts${query ? `?${query}` : ''}`)
@@ -64,5 +65,6 @@ export const api = {
   report: (data: { postId: string; reason: string; description?: string; clientRequestId: string; userId?: string }) => request<{ reportId: string; status: string }>('/reports', { method: 'POST', data }),
   createPost: (data: { userId: number; siteId: number; categoryId: number; title: string; content: string; addressText: string; contactName: string; contactPhone: string; imagesJson?: string; extraData?: string }) => request<{ postId: string; status: string }>('/posts', { method: 'POST', data }),
   publicConfig: () => request<{ serviceWechatId: string }>('/config/public'),
-  filterDictionaries: (categoryCode: string) => request<FilterGroup[]>(`/filter-dictionaries?categoryCode=${encodeURIComponent(categoryCode)}`).then(groups => groups.map(group => ({ ...group, id: String(group.id), options: group.options.map(option => ({ ...option, id: String(option.id) })) })))
+  filterDictionaries: (categoryCode: string) => request<FilterGroup[]>(`/filter-dictionaries?categoryCode=${encodeURIComponent(categoryCode)}`).then(groups => groups.map(group => ({ ...group, id: String(group.id), options: group.options.map(option => ({ ...option, id: String(option.id) })) }))),
+  categoryFilters: (categoryId: string) => request<FilterGroup[]>(`/categories/${encodeURIComponent(categoryId)}/filters`).then(groups => groups.map(group => ({ ...group, id: String(group.id), options: group.options.map(option => ({ ...option, id: String(option.id) })) })))
 }

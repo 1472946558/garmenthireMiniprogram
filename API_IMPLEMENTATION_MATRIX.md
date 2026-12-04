@@ -29,6 +29,8 @@
 |---|---|---|
 | `GET /api/v1/filter-dictionaries` | 已实现，公开 GET | MySQL 字典表 |
 | `GET /api/v1/posts` 的 `subSiteId/filterOptionId` | 已实现 | `posts` + `post_filter_relations` |
+| `GET /api/v1/sites/{id}/children` | 已实现 | `sites.parent_id` |
+| `GET /api/v1/categories/{id}/filters` | 已实现 | 分类筛选字典表 |
 
 | 项目 | 实际结果 |
 |---|---|
