@@ -1,24 +1,97 @@
-import { api, Category, Site } from '../../services/api'
+import { api, Category, FilterOption, Site } from '../../services/api'
+import { PUBLISH_CATEGORY_META, PUBLISH_CATEGORY_ORDER, PublishCategoryCode } from './form-config'
 
 Page({
-  data: { categoryId: '', categoryName: '', siteId: '2', siteName: '海珠区', sites: [] as Site[], siteIndex: 0, title: '', content: '', addressText: '', contactName: '', contactPhone: '', submitting: false, error: '' },
+  data: {
+    categoryId: '', categoryCode: 'RECRUIT' as PublishCategoryCode, categoryName: '招工', formTitle: '发布招工', feeLabel: '¥10.00',
+    categories: [] as Category[], categoryMeta: PUBLISH_CATEGORY_META,
+    siteId: '2', siteName: '海珠区', sites: [] as Site[], siteIndex: 0,
+    subSiteId: '', subSiteName: '', subSites: [] as Site[], subSiteIndex: 0,
+    filterOptions: [] as FilterOption[], selectedFilterIds: [] as string[], selectedFilterNames: [] as string[],
+    title: '', content: '', addressText: '', contactName: '', contactPhone: '',
+    jobCount: '', salary: '', transferType: '', area: '', price: '', garmentType: '', process: '', quantity: '', unitPrice: '', deliveryDate: '',
+    sourceType: '', demandQuantity: '', priceRequirement: '', merchantName: '', service: '',
+    resumeName: '', age: '', gender: '', jobSeeking: '', expectedLocation: '', experience: '',
+    submitting: false, error: ''
+  },
   onLoad(query: { categoryId?: string; categoryCode?: string }) {
+    this.loadCategories(query.categoryId, query.categoryCode)
+    this.loadSites()
+  },
+  loadCategories(categoryId?: string, categoryCode?: string) {
     api.categories().then(categories => {
-      const category = categories.find(item => String(item.id) === String(query.categoryId) || item.code === query.categoryCode)
-      if (category) this.setData({ categoryId: String(category.id), categoryName: category.name })
-    })
+      const ordered = PUBLISH_CATEGORY_ORDER.map(code => categories.find(item => item.code === code)).filter(Boolean) as Category[]
+      const requested = categoryCode as PublishCategoryCode
+      const code = PUBLISH_CATEGORY_ORDER.includes(requested) ? requested : ordered.find(item => String(item.id) === String(categoryId))?.code as PublishCategoryCode || 'RECRUIT'
+      const category = ordered.find(item => item.code === code) || ordered[0]
+      if (!category) return
+      this.setData({ categories: ordered, categoryId: String(category.id), categoryCode: category.code, categoryName: category.name, formTitle: PUBLISH_CATEGORY_META[category.code as PublishCategoryCode].title, feeLabel: PUBLISH_CATEGORY_META[category.code as PublishCategoryCode].feeLabel })
+      this.loadFilters(category.code)
+    }).catch(() => this.setData({ error: '分类加载失败，请稍后重试' }))
+  },
+  loadSites() {
     api.sites().then(sites => {
       const children = sites.filter(site => site.level === 2)
-      const index = Math.max(0, children.findIndex(site => String(site.id) === '2'))
-      this.setData({ sites: children, siteIndex: index, siteId: String(children[index]?.id || 2), siteName: children[index]?.name || '海珠区' })
-    })
+      const stored = wx.getStorageSync('selectedSite') as { id?: string; name?: string } | undefined
+      const index = Math.max(0, children.findIndex(site => String(site.id) === String(stored?.id || '2')))
+      const site = children[index]
+      this.setData({ sites: children, siteIndex: index, siteId: String(site?.id || '2'), siteName: site?.name || '海珠区' })
+      if (site) this.loadSubSites(String(site.id))
+    }).catch(() => this.setData({ error: '站点加载失败，请稍后重试' }))
   },
-  onInput(e: WechatMiniprogram.Input) { this.setData({ [e.currentTarget.dataset.field]: e.detail.value } as Partial<typeof this.data>) },
-  onSiteChange(e: WechatMiniprogram.PickerChange) { const index = Number(e.detail.value); const site = this.data.sites[index]; if (site) this.setData({ siteIndex: index, siteId: String(site.id), siteName: site.name }) },
+  loadSubSites(siteId: string) {
+    api.siteChildren(siteId).then(subSites => this.setData({ subSites, subSiteIndex: 0, subSiteId: '', subSiteName: '' })).catch(() => this.setData({ subSites: [], subSiteId: '', subSiteName: '' }))
+  },
+  loadFilters(categoryCode: string) {
+    const needsDictionary = ['RECRUIT', 'RENT_TRANSFER', 'OUTSOURCE'].includes(categoryCode)
+    if (!needsDictionary) return this.setData({ filterOptions: [], selectedFilterIds: [], selectedFilterNames: [] })
+    api.filterDictionaries(categoryCode).then(groups => this.setData({ filterOptions: groups.flatMap(group => group.options), selectedFilterIds: [], selectedFilterNames: [] })).catch(() => this.setData({ filterOptions: [], error: '业务字典加载失败，请稍后重试' }))
+  },
+  switchCategory(e: WechatMiniprogram.TouchEvent) {
+    const code = String(e.currentTarget.dataset.code || '') as PublishCategoryCode
+    const category = this.data.categories.find(item => item.code === code)
+    if (!category) return
+    this.setData({ categoryId: String(category.id), categoryCode: code, categoryName: category.name, formTitle: PUBLISH_CATEGORY_META[code].title, feeLabel: PUBLISH_CATEGORY_META[code].feeLabel, title: '', content: '', filterOptions: [], selectedFilterIds: [], selectedFilterNames: [], error: '' })
+    this.loadFilters(code)
+  },
+  onInput(e: WechatMiniprogram.Input) { this.setData({ [String(e.currentTarget.dataset.field)]: e.detail.value } as any) },
+  onSiteChange(e: WechatMiniprogram.PickerChange) {
+    const index = Number(e.detail.value); const site = this.data.sites[index]
+    if (site) { this.setData({ siteIndex: index, siteId: String(site.id), siteName: site.name }); this.loadSubSites(String(site.id)) }
+  },
+  onSubSiteChange(e: WechatMiniprogram.PickerChange) {
+    const index = Number(e.detail.value); const site = this.data.subSites[index]
+    if (site) this.setData({ subSiteIndex: index, subSiteId: String(site.id), subSiteName: site.name })
+  },
+  toggleFilter(e: WechatMiniprogram.TouchEvent) {
+    const id = String(e.currentTarget.dataset.id); const option = this.data.filterOptions.find(item => item.id === id)
+    if (!option) return
+    const selected = this.data.selectedFilterIds.includes(id)
+    const ids = selected ? this.data.selectedFilterIds.filter(item => item !== id) : [...this.data.selectedFilterIds, id]
+    const names = ids.map(item => this.data.filterOptions.find(optionItem => optionItem.id === item)?.name).filter(Boolean) as string[]
+    this.setData({ selectedFilterIds: ids, selectedFilterNames: names, transferType: this.data.categoryCode === 'RENT_TRANSFER' ? names[0] || '' : this.data.transferType, garmentType: this.data.categoryCode === 'OUTSOURCE' ? names[0] || '' : this.data.garmentType })
+  },
+  selectGender(e: WechatMiniprogram.TouchEvent) { this.setData({ gender: String(e.currentTarget.dataset.value || '') }) },
+  valueForSubmit() {
+    const code = this.data.categoryCode
+    const title = code === 'RESUME' ? `${this.data.resumeName || '求职者'}${this.data.jobSeeking ? `｜求${this.data.jobSeeking}` : '｜求职信息'}` : this.data.title.trim()
+    const contactName = code === 'RESUME' ? this.data.resumeName.trim() : code === 'PROMOTION' ? this.data.merchantName.trim() : this.data.contactName.trim()
+    const extraData = {
+      schemaVersion: 'T02-A', categoryCode: code, subSiteId: this.data.subSiteId || null, subSiteName: this.data.subSiteName || null,
+      filterOptionIds: this.data.selectedFilterIds, filterOptionNames: this.data.selectedFilterNames,
+      jobCount: this.data.jobCount, salary: this.data.salary, transferType: this.data.transferType, area: this.data.area, price: this.data.price,
+      garmentType: this.data.garmentType, process: this.data.process, quantity: this.data.quantity, unitPrice: this.data.unitPrice, deliveryDate: this.data.deliveryDate,
+      sourceType: this.data.sourceType, demandQuantity: this.data.demandQuantity, priceRequirement: this.data.priceRequirement,
+      resumeName: this.data.resumeName, age: this.data.age, gender: this.data.gender, jobSeeking: this.data.jobSeeking, expectedLocation: this.data.expectedLocation, experience: this.data.experience,
+      merchantName: this.data.merchantName, service: this.data.service
+    }
+    return { title, contactName, extraData: JSON.stringify(extraData) }
+  },
   submit() {
     if (this.data.submitting) return
-    if (!this.data.categoryId || !this.data.title.trim() || !this.data.content.trim() || !this.data.contactName.trim()) { this.setData({ error: '请填写分类、标题、正文和联系人' }); return }
+    const value = this.valueForSubmit()
+    if (!this.data.categoryId || !value.title.trim() || !this.data.content.trim() || !this.data.contactPhone.trim()) { this.setData({ error: '请填写标题、正文和联系电话' }); return }
     this.setData({ submitting: true, error: '' })
-    api.createPost({ userId: 1, siteId: Number(this.data.siteId), categoryId: Number(this.data.categoryId), title: this.data.title.trim(), content: this.data.content.trim(), addressText: this.data.addressText.trim(), contactName: this.data.contactName.trim(), contactPhone: this.data.contactPhone.trim() }).then(() => wx.showModal({ title: '提交成功', content: '信息已提交审核，审核通过后会显示在对应站点首页。', showCancel: false, success: () => wx.switchTab({ url: '/pages/home/index' }) })).catch(() => this.setData({ error: '提交失败，请稍后重试' })).finally(() => this.setData({ submitting: false }))
+    api.createPost({ userId: 1, siteId: Number(this.data.subSiteId || this.data.siteId), categoryId: Number(this.data.categoryId), title: value.title.trim(), content: this.data.content.trim(), addressText: this.data.addressText.trim(), contactName: value.contactName || '未填写', contactPhone: this.data.contactPhone.trim(), extraData: value.extraData }).then(() => wx.showModal({ title: '提交成功', content: '信息已提交审核，审核通过后会显示在对应站点首页。', showCancel: false, success: () => wx.switchTab({ url: '/pages/home/index' }) })).catch(() => this.setData({ error: '提交失败，请稍后重试' })).finally(() => this.setData({ submitting: false }))
   }
 })

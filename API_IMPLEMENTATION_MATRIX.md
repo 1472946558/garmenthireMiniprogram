@@ -32,6 +32,14 @@
 | `GET /api/v1/sites/{id}/children` | 已实现 | `sites.parent_id` |
 | `GET /api/v1/categories/{id}/filters` | 已实现 | 分类筛选字典表 |
 
+## T02-A 发布表单
+
+| 能力 | 实现 | 持久化 |
+|---|---|---|
+| 六类动态表单 | 小程序 `pages/publish/index` | 统一 `POST /api/v1/posts` |
+| 分类专属字段 | TypeScript 字段定义 | `posts.extra_data` JSON |
+| 站点/三级站点 | `/sites`、`/sites/{id}/children` | `posts.site_id` 保存实际归属 |
+
 | 项目 | 实际结果 |
 |---|---|
 | 本地 API | `http://127.0.0.1:18085/api/v1` |

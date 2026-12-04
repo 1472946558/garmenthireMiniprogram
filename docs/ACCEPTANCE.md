@@ -13,6 +13,10 @@
 
 当前状态：`WAITING_ACCEPTANCE`。自动化接口与真实 MySQL 已验证；需在微信开发者工具重新编译后人工点击六类分类、筛选项和站点切换。
 
+## T02-A
+
+当前状态：`WAITING_ACCEPTANCE`。六类动态发布表单及真实发布接口接入已完成；页面截图、键盘适配、图片上传、编辑回填和分类详情由后续节点继续验收。
+
 - 状态：`WAITING_ACCEPTANCE`
 - 实际根因：8080 被无关 `sub2api` 容器占用；制衣开发后端独立使用 18085。
 - 启动：`bash scripts/start-dev.sh`

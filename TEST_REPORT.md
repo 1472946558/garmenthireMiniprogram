@@ -74,3 +74,10 @@
 - Java 本机 `mvn test`：FAILED，原因是本机仅 Java 17，不支持项目要求的 release 21；Docker 构建使用 Maven + Temurin 21 成功。
 - 微信开发者工具：NOT_RUN，本轮工具窗口只显示黑色渲染层，无法取得可核验页面截图。
 - 三级业务池：PASS，凤阳、南村及白云区范围查询均返回真实 MySQL 信息；开发库 1860 条信息，其中三级区域 1020 条。
+
+## T02-A 统一发布入口与动态分类表单
+
+- 静态检查：PASS，`git diff --check` 无错误。
+- 后端契约复用：PASS，表单调用现有 `POST /api/v1/posts`，专属字段使用现有 JSON 列 `posts.extra_data`。
+- 业务字典复用：PASS，招工/外发/转让字段由真实字典接口加载。
+- 微信开发者工具：NOT_RUN，工程窗口当前只显示黑色渲染层。

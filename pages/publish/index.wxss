@@ -1,1 +1,33 @@
-.publish-page { min-height: 100vh; padding: 28rpx; box-sizing: border-box; background: #f6f8fc; }.publish-card { padding: 28rpx; border-radius: 20rpx; background: #fff; }.section-title { margin-bottom: 22rpx; color: #101828; font-size: 36rpx; font-weight: 700; }.field-row { display: flex; align-items: center; justify-content: space-between; padding: 22rpx 0; border-bottom: 1rpx solid #eef1f5; }.label { color: #667085; font-size: 27rpx; }.value { color: #1745ed; font-size: 27rpx; }.input, .textarea { box-sizing: border-box; width: 100%; margin-top: 18rpx; padding: 20rpx; border-radius: 12rpx; background: #f8fafc; color: #101828; font-size: 28rpx; }.textarea { height: 240rpx; }.error { display: block; margin-top: 16rpx; color: #d92d20; font-size: 24rpx; }.submit { margin-top: 28rpx; height: 82rpx; line-height: 82rpx; border-radius: 14rpx; background: #1745ed; color: #fff; font-size: 29rpx; }
+.publish-page { min-height: 100vh; box-sizing: border-box; padding: 18rpx 24rpx 150rpx; background: #f7f7f7; }
+.category-tabs { display: flex; flex-wrap: wrap; gap: 8rpx; margin-bottom: 16rpx; }
+.category-tab { flex: 0 0 calc(33.333% - 6rpx); height: 72rpx; line-height: 72rpx; border-radius: 12rpx; background: #e9e9e9; color: #333; font-size: 25rpx; }
+.category-tab.active { background: #ff005c; color: #fff; }
+.form-shell { padding: 10rpx 12rpx 18rpx; border-radius: 22rpx; background: #f2f2f2; }
+.form-header { display: flex; align-items: center; justify-content: space-between; height: 76rpx; padding: 0 10rpx; }
+.back, .more { width: 50rpx; color: #222; font-size: 38rpx; line-height: 1; }
+.more { text-align: right; font-size: 25rpx; letter-spacing: 3rpx; }
+.form-title { color: #171717; font-size: 32rpx; font-weight: 700; }
+.form-card, .fee-card { margin-bottom: 14rpx; padding: 12rpx 24rpx 22rpx; border-radius: 16rpx; background: #fff; }
+.field-row { display: flex; align-items: center; min-height: 88rpx; border-bottom: 1rpx solid #eeeeee; }
+.label { flex: 0 0 160rpx; color: #333; font-size: 27rpx; }
+.value { flex: 1; overflow: hidden; color: #999; font-size: 27rpx; white-space: nowrap; text-overflow: ellipsis; }
+.business-section { padding: 14rpx 0 2rpx; }
+.section-label { display: block; margin: 8rpx 0 14rpx; color: #333; font-size: 27rpx; font-weight: 600; }
+.option-grid { display: flex; flex-wrap: wrap; gap: 12rpx; }
+.option { flex: 0 0 calc(25% - 9rpx); height: 62rpx; line-height: 62rpx; border-radius: 10rpx; background: #e9e9e9; color: #555; font-size: 24rpx; }
+.option.selected, .gender.selected { background: #ff005c; color: #fff; }
+.input, .textarea { display: block; width: 100%; min-height: 88rpx; box-sizing: border-box; margin-top: 0; padding: 24rpx 0; border-bottom: 1rpx solid #eeeeee; border-radius: 0; background: #fff; color: #222; font-size: 30rpx; line-height: 1.45; }
+.input.first { border-top: 1rpx solid #eeeeee; }
+.input::placeholder, .textarea::placeholder { color: #999; font-size: 28rpx; }
+.textarea { min-height: 240rpx; padding: 24rpx 0; border-bottom: 0; line-height: 1.65; }
+.gender-row { min-height: 88rpx; }
+.gender-options { display: flex; flex: 1; gap: 16rpx; }
+.gender { min-width: 100rpx; height: 54rpx; line-height: 54rpx; border-radius: 27rpx; background: #eeeeee; color: #666; font-size: 24rpx; }
+.contact-name .input { margin-top: 0; }
+.privacy { display: block; padding-top: 14rpx; color: #999; font-size: 23rpx; line-height: 1.5; }
+.fee-card { display: flex; align-items: center; justify-content: space-between; padding: 22rpx 24rpx; }
+.fee-title { display: block; color: #222; font-size: 29rpx; font-weight: 700; }
+.fee-note { display: block; margin-top: 10rpx; color: #888; font-size: 23rpx; }
+.fee-value { color: #ff005c; font-size: 30rpx; font-weight: 700; }
+.error { display: block; margin: 12rpx 8rpx; color: #d92d20; font-size: 25rpx; }
+.submit { width: 100%; height: 88rpx; line-height: 88rpx; border-radius: 14rpx; background: #ff005c; color: #fff; font-size: 30rpx; font-weight: 700; }
