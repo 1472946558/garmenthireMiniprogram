@@ -90,6 +90,8 @@
 
 详细记录见 [`docs/P0-7_OWNER_PREVIEW.md`](docs/P0-7_OWNER_PREVIEW.md)。
 
+生产加固（认证私有化/加密、COS、内容安全、HTTPS、支付）操作教程见 [`docs/FROM_DEMO_TO_ONLINE_GUIDE.md`](docs/FROM_DEMO_TO_ONLINE_GUIDE.md)。
+
 更新时间：2026-12-05
 
 代码版本：`fix/mysql-production-foundation`（保留 `v0.1.0`，未合并 main）
