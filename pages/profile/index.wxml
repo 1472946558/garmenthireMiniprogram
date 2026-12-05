@@ -9,9 +9,9 @@
     <text class="arrow">›</text>
   </view>
 
-  <view class="menu" bindtap="openWallet">金币充值<text>›</text></view>
+  <view wx:if="{{monetizationEnabled}}" class="menu" bindtap="openWallet">金币充值<text>›</text></view>
   <view class="menu" bindtap="openMyPosts">我的发布<text>›</text></view>
-  <view class="menu" bindtap="openOrders">我的订单<text>›</text></view>
+  <view wx:if="{{monetizationEnabled}}" class="menu" bindtap="openOrders">我的订单<text>›</text></view>
   <view class="menu" bindtap="openCertification">认证中心<text>›</text></view>
   <view class="menu" bindtap="openService">联系客服<text>›</text></view>
   <view wx:if="{{loggedIn}}" class="menu danger" bindtap="logout">退出登录<text>›</text></view>

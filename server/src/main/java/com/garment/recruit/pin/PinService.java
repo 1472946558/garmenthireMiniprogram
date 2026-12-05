@@ -2,6 +2,7 @@ package com.garment.recruit.pin;
 
 import com.garment.recruit.common.DbKeys;
 import com.garment.recruit.common.JsonDetails;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,15 +20,18 @@ import java.util.UUID;
 public class PinService {
     private final JdbcTemplate jdbc;
     private final PaymentGateway paymentGateway;
+    private final boolean monetizationEnabled;
 
-    public PinService(JdbcTemplate jdbc, PaymentGateway paymentGateway) {
+    public PinService(JdbcTemplate jdbc, PaymentGateway paymentGateway,
+                      @Value("${app.monetization-enabled:false}") boolean monetizationEnabled) {
         this.jdbc = jdbc;
         this.paymentGateway = paymentGateway;
+        this.monetizationEnabled = monetizationEnabled;
     }
 
     public PinConfig config() {
         return new PinConfig(
-                number("pinPriceFen", 1000),
+                monetizationEnabled ? number("pinPriceFen", 1000) : 0,
                 number("pinDayHours", 24),
                 number("pinIntervalMinutes", 10),
                 number("pinMaxDays", 30),
@@ -38,6 +42,7 @@ public class PinService {
 
     @Transactional
     public OrderResult createOrder(CreateOrder request, long userId) {
+        if (!monetizationEnabled) throw new IllegalArgumentException("当前为免费发布期，暂未开放在线支付");
         PinConfig config = config();
         int days = request.days();
         if (days < 1 || days > config.maxDays()) {

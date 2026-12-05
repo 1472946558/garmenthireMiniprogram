@@ -1,4 +1,5 @@
-<view class="orders-page">
+<view wx:if="{{!monetizationEnabled}}" class="orders-page"><view class="state">当前为免费发布期，暂无付费订单。</view></view>
+<view wx:else class="orders-page">
   <view class="orders-head"><text class="title">我的订单</text><button class="refresh" bindtap="load">刷新</button></view>
   <view wx:if="{{loading}}" class="state">正在加载订单…</view>
   <view wx:elif="{{error}}" class="state error" bindtap="load">{{error}}，点击重试</view>

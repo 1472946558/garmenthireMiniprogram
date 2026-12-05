@@ -16,10 +16,10 @@
       <view wx:if="{{post.addressText}}" class="line">⌖ 地址：{{post.addressText}}</view>
       <view wx:if="{{post.contactName}}" class="line">联系人：{{post.contactName}}</view>
       <button class="contact" bindtap="call">☎ 拨打电话</button>
-      <view wx:if="{{!isPreview}}" class="detail-footer"><button bindtap="toggleFavorite" class="detail-action {{post.isFavorited ? 'favorited' : ''}}">{{post.isFavorited ? '♥ 已收藏' : '♡ 收藏'}}</button><button bindtap="report" class="detail-action">♧ 举报</button><button open-type="share" class="detail-action">分享</button><button wx:if="{{isOwner}}" bindtap="openPin" class="detail-action pin-action">置顶刷新</button><text>{{post.pinType === 'NONE' ? '普通信息' : '有效置顶'}}</text></view>
+      <view wx:if="{{!isPreview}}" class="detail-footer"><button bindtap="toggleFavorite" class="detail-action {{post.isFavorited ? 'favorited' : ''}}">{{post.isFavorited ? '♥ 已收藏' : '♡ 收藏'}}</button><button bindtap="report" class="detail-action">♧ 举报</button><button open-type="share" class="detail-action">分享</button><button wx:if="{{monetizationEnabled && isOwner}}" bindtap="openPin" class="detail-action pin-action">置顶刷新</button><text wx:if="{{monetizationEnabled}}">{{post.pinType === 'NONE' ? '普通信息' : '有效置顶'}}</text></view>
     </view>
     <view class="safety-card"><text class="safety-title">温馨提示</text><text class="safety-text">平台仅提供信息发布服务，请勿向对方提前支付押金、保证金或其他费用。</text></view>
-    <view class="service-card"><view><text class="service-title">需要帮助？联系客服微信</text><text class="service-text">咨询发布、审核、站点选择和置顶服务</text></view><button class="service-button" bindtap="openWechat">添加客服微信</button></view>
+    <view class="service-card"><view><text class="service-title">需要帮助？联系客服微信</text><text class="service-text">咨询发布、审核、站点选择和加群</text></view><button class="service-button" bindtap="openWechat">添加客服微信</button></view>
   </block>
   <view wx:if="{{showWechatModal}}" class="wechat-mask" catchtap="closeWechat">
     <view class="wechat-modal" catchtap="noop"><text class="modal-title">联系客服微信</text><text class="modal-subtitle">长按海报保存，微信扫码添加</text><image class="qr-image" src="{{serviceWechatPoster}}" mode="widthFix" show-menu-by-longpress="true" /><view class="wechat-id-row"><text>微信号：{{serviceWechatId}}</text><button bindtap="copyWechat">复制</button></view><button class="save-button" bindtap="saveQr">保存海报</button><text class="close-link" bindtap="closeWechat">关闭</text></view>

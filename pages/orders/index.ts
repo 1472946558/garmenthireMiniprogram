@@ -1,11 +1,13 @@
 import { api, PinOrder } from '../../services/api'
 import { ensureLogin, getToken } from '../../services/session'
+import { MONETIZATION_ENABLED } from '../../config/features'
 
 type OrderItem = PinOrder & { amountLabel: string; statusLabel: string; createdLabel: string; paidLabel: string; endLabel: string }
 
 Page({
-  data: { orders: [] as OrderItem[], loading: true, error: '' },
+  data: { monetizationEnabled: MONETIZATION_ENABLED, orders: [] as OrderItem[], loading: true, error: '' },
   onShow() {
+    if (!MONETIZATION_ENABLED) { this.setData({ loading: false }); return }
     if (!getToken()) {
       this.setData({ loading: false })
       ensureLogin()
@@ -43,6 +45,7 @@ Page({
     wx.navigateTo({ url: `/pages/detail/index?id=${event.currentTarget.dataset.id}` })
   },
   openPin(event: WechatMiniprogram.TouchEvent) {
+    if (!MONETIZATION_ENABLED) return
     wx.navigateTo({ url: `/pages/pin-purchase/index?postId=${event.currentTarget.dataset.id}` })
   }
 })

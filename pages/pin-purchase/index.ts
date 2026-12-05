@@ -1,11 +1,13 @@
 import { api, PinConfig, PinStatus, PostSummary } from '../../services/api'
 import { ensureLogin, getToken } from '../../services/session'
 import { API_ENV } from '../../config/api'
+import { MONETIZATION_ENABLED } from '../../config/features'
 
 const EMPTY_CONFIG: PinConfig = { priceFen: 1000, dayHours: 24, intervalMinutes: 10, maxDays: 30, maxTotalDays: 60, shareTip: '置顶后信息排在前面；建议自行分享到朋友圈/微信群。平台不代发朋友圈/群推广。' }
 
 Page({
   data: {
+    monetizationEnabled: MONETIZATION_ENABLED,
     postId: '',
     post: {} as PostSummary,
     status: null as PinStatus | null,
@@ -27,6 +29,7 @@ Page({
   lastToken: '',
   onLoad(query: { postId?: string }) {
     this.lastToken = getToken()
+    if (!MONETIZATION_ENABLED) { this.setData({ loading: false }); return }
     this.setData({ postId: query.postId || '' })
     if (!ensureLogin()) return
     this.load()
@@ -74,6 +77,7 @@ Page({
     this.calc(Number(event.currentTarget.dataset.days))
   },
   pay() {
+    if (!MONETIZATION_ENABLED) { wx.showToast({ title: '暂未开放在线支付', icon: 'none' }); return }
     if (this.data.paying) return
     if (!ensureLogin()) return
     this.setData({ paying: true, error: '' })

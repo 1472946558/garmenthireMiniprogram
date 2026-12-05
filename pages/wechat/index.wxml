@@ -14,7 +14,7 @@
       <button class="copy-button" bindtap="copyWechat">复制</button>
     </view>
     <view class="divider"></view>
-    <text class="card-tip">可咨询发布信息、站点选择、审核进度、置顶服务及加群问题。</text>
+    <text class="card-tip">可咨询发布信息、站点选择、审核进度及加群问题。</text>
     <button class="save-poster" bindtap="savePoster">保存海报</button>
   </view>
 

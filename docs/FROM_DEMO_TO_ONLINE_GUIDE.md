@@ -359,6 +359,8 @@ security_detail JSON
 
 ## 7. 真实微信支付
 
+> **2026-12-05 商业决策**：客户确认首期免费，支付/置顶收费后置。当前 `MONETIZATION_ENABLED=false`，前端已隐藏付费入口；本节作为以后开通时的操作手册保留。
+
 ### 7.1 先办商户号
 
 1. 打开 `https://pay.weixin.qq.com`。

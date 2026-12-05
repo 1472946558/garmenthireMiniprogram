@@ -47,7 +47,7 @@
       <view wx:if="{{categoryCode !== 'RESUME' && categoryCode !== 'PROMOTION'}}" class="contact-name"><input class="input" value="{{contactName}}" data-field="contactName" bindinput="onInput" placeholder="联系人（选填）" /></view>
       <text class="privacy">联系方式将在审核通过后按授权公开展示，查看及拨打电话免费。</text>
     </view>
-    <view class="fee-card"><view><text class="fee-title">发布费用</text><text class="fee-note">付费置顶为独立可选服务，10元/天。</text></view><text class="fee-value">{{feeLabel}}</text></view>
+    <view class="fee-card"><view><text class="fee-title">发布费用</text><text class="fee-note">当前为免费发布期，置顶等增值服务暂未开放。</text></view><text class="fee-value">{{feeLabel}}</text></view>
     <text wx:if="{{error}}" class="error">{{error}}</text>
     <button class="submit" loading="{{submitting}}" bindtap="submit">提交审核</button>
   </view>

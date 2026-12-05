@@ -1,6 +1,7 @@
 import { api, PostSummary } from '../../services/api'
 import { ensureLogin, getToken, getUser } from '../../services/session'
 import { parseCertBadges } from '../../services/cert-badges'
+import { MONETIZATION_ENABLED } from '../../config/features'
 
 type DetailField = { label: string; value: string }
 
@@ -14,7 +15,7 @@ const FIELD_KEYS: Record<string, Array<{ key: string; label: string }>> = {
 }
 
 Page({
-  data: { post: {} as PostSummary, postId: '', isOwner: false, currentUserId: '', expireLabel: '', statusLabel: '', isPreview: false, timeLabel: '', certBadgeList: [] as ReturnType<typeof parseCertBadges>, detailFields: [] as DetailField[], images: [] as string[], serviceWechatId: 'yangxianggen', serviceWechatQr: '/assets/service-wechat-qr.jpg', serviceWechatPoster: '/assets/service-wechat-poster.jpg', showWechatModal: false, loading: true, error: '' },
+  data: { monetizationEnabled: MONETIZATION_ENABLED, post: {} as PostSummary, postId: '', isOwner: false, currentUserId: '', expireLabel: '', statusLabel: '', isPreview: false, timeLabel: '', certBadgeList: [] as ReturnType<typeof parseCertBadges>, detailFields: [] as DetailField[], images: [] as string[], serviceWechatId: 'yangxianggen', serviceWechatQr: '/assets/service-wechat-qr.jpg', serviceWechatPoster: '/assets/service-wechat-poster.jpg', showWechatModal: false, loading: true, error: '' },
   lastToken: '',
   onLoad(query: { id?: string }) {
     this.lastToken = getToken()
@@ -63,6 +64,7 @@ Page({
     wx.makePhoneCall({ phoneNumber: phone })
   },
   openPin() {
+    if (!MONETIZATION_ENABLED) { wx.showToast({ title: '暂未开放在线支付', icon: 'none' }); return }
     if (!ensureLogin()) return
     if ((this.data.post.status || 'PUBLISHED') !== 'PUBLISHED') { wx.showToast({ title: '审核通过后可置顶', icon: 'none' }); return }
     wx.navigateTo({ url: `/pages/pin-purchase/index?postId=${this.data.postId}` })

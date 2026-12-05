@@ -28,7 +28,7 @@
 
 ## P0-3 置顶购买与支付（2026-12-04）
 
-状态：`CODE_COMPLETE_WITH_TEST_PAYMENT / REAL_WECHAT_PAY_PENDING`
+状态：`CODE_COMPLETE_WITH_TEST_PAYMENT / 首期免费，真实微信支付后置`
 
 - 新增置顶购买页：滑动 1–30 天、10 元/天、实时总价、预计到期。
 - 新增置顶状态、订单列表、TEST 支付闭环；购买/续费更新最新展示时间。
@@ -77,6 +77,18 @@
 - 真实微信支付仍待商户参数。
 
 详细记录见 [`docs/REAL_DEVICE_ACCEPTANCE.md`](docs/REAL_DEVICE_ACCEPTANCE.md)。
+
+## P0-8 首期免费上线（2026-12-05）
+
+状态：`CODE_COMPLETE / MONETIZATION_DISABLED`
+
+- 客户确认首期不收费，付费置顶/充值/真实微信支付后置。
+- 后端 `app.monetization-enabled=false`：置顶/充值下单直接拒绝，价格接口返回 0。
+- 前端隐藏置顶营销条、金币充值、我的订单、置顶/续费入口；发布费用显示“免费”。
+- 保留订单/支付/权益代码，后续设置 `MONETIZATION_ENABLED=true` 并改前端开关即可恢复。
+- 42 项测试通过，含免费模式拒绝付费接口。
+
+详细记录见 [`docs/FREE_LAUNCH_MODE.md`](docs/FREE_LAUNCH_MODE.md)。
 
 ## P0-7 “我的发布”待审/驳回查看 404 修复（2026-12-05）
 

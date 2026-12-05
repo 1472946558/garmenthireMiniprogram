@@ -12,11 +12,11 @@
       <view class="post-meta">{{item.categoryName}} · {{item.siteName}}</view>
       <view wx:if="{{item.contentPreview}}" class="post-preview">{{item.contentPreview}}</view>
       <view wx:if="{{item.expireAt}}" class="post-meta">有效期至：{{item.expireLabel}}</view>
-      <view wx:if="{{item.pinLabel}}" class="post-pin">{{item.pinLabel}}</view>
+      <view wx:if="{{monetizationEnabled && item.pinLabel}}" class="post-pin">{{item.pinLabel}}</view>
       <view class="post-actions">
         <button class="ghost" data-id="{{item.id}}" bindtap="openPost">查看</button>
         <button wx:if="{{item.status === 'EXPIRED'}}" class="primary" data-id="{{item.id}}" bindtap="renew">重新发布</button>
-        <button wx:if="{{item.status === 'PUBLISHED'}}" class="primary" data-id="{{item.id}}" bindtap="openPin">置顶/续费</button>
+        <button wx:if="{{monetizationEnabled && item.status === 'PUBLISHED'}}" class="primary" data-id="{{item.id}}" bindtap="openPin">置顶/续费</button>
       </view>
     </view>
   </view>

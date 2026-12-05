@@ -1,4 +1,5 @@
-<view class="wallet-page">
+<view wx:if="{{!monetizationEnabled}}" class="wallet-page"><view class="state">当前为免费发布期，暂未开放充值。</view></view>
+<view wx:else class="wallet-page">
   <view wx:if="{{error}}" class="state" bindtap="load">{{error}}</view>
   <block wx:else>
     <view class="wallet-hero"><text class="hero-label">我的金币</text><text class="hero-balance">{{balance}}</text><text class="hero-note">金币用于发布信息和推广服务</text></view>

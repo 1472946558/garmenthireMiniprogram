@@ -1,10 +1,12 @@
 import { api, WalletPackage } from '../../services/api'
 import { API_ENV } from '../../config/api'
 import { ensureLogin, getToken } from '../../services/session'
+import { MONETIZATION_ENABLED } from '../../config/features'
 
 Page({
-  data: { balance: 0, packages: [] as WalletPackage[], selectedCoins: 20, selectedAmountFen: 2000, selectedAmountLabel: '20.00', loading: true, paying: false, error: '' },
+  data: { monetizationEnabled: MONETIZATION_ENABLED, balance: 0, packages: [] as WalletPackage[], selectedCoins: 20, selectedAmountFen: 2000, selectedAmountLabel: '20.00', loading: true, paying: false, error: '' },
   onShow() {
+    if (!MONETIZATION_ENABLED) return
     if (!getToken()) { ensureLogin(); return }
     this.load()
   },

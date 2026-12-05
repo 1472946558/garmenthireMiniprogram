@@ -48,7 +48,7 @@ export function ensureLogin(): boolean {
   if (isLoggedIn()) return true
   wx.showModal({
     title: '请先登录',
-    content: '登录后可以发布信息、收藏、联系商家和购买置顶。',
+    content: '登录后可以发布信息、收藏和联系商家。',
     confirmText: '去登录',
     cancelText: '先看看',
     success: result => {

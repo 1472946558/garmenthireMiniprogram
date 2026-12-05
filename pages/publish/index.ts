@@ -4,7 +4,7 @@ import { PUBLISH_CATEGORY_META, PUBLISH_CATEGORY_ORDER, PublishCategoryCode } fr
 
 Page({
   data: {
-    categoryId: '', categoryCode: 'RECRUIT' as PublishCategoryCode, categoryName: '招工', formTitle: '发布招工', feeLabel: '¥10.00',
+    categoryId: '', categoryCode: 'RECRUIT' as PublishCategoryCode, categoryName: '招工', formTitle: '发布招工', feeLabel: '免费',
     categories: [] as Category[], categoryMeta: PUBLISH_CATEGORY_META,
     siteId: '2', siteName: '海珠区', sites: [] as Site[], siteIndex: 0,
     subSiteId: '', subSiteName: '', subSites: [] as Site[], subSiteIndex: 0,
@@ -36,7 +36,7 @@ Page({
       const category = ordered.find(item => item.code === requestedCode) || ordered[0]
       if (!category) return
       const code = category.code as PublishCategoryCode
-      this.setData({ categories: ordered, categoryId: String(category.id), categoryCode: code, categoryName: category.name, formTitle: PUBLISH_CATEGORY_META[code].title, feeLabel: PUBLISH_CATEGORY_META[code].feeLabel })
+      this.setData({ categories: ordered, categoryId: String(category.id), categoryCode: code, categoryName: category.name, formTitle: PUBLISH_CATEGORY_META[code].title, feeLabel: '免费' })
       wx.setNavigationBarTitle({ title: category.name })
       this.loadFilters(category.code)
     }).catch(() => this.setData({ error: '分类加载失败，请稍后重试' }))

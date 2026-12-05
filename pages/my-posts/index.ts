@@ -1,10 +1,11 @@
 import { api, MyPost } from '../../services/api'
 import { ensureLogin, getToken } from '../../services/session'
+import { MONETIZATION_ENABLED } from '../../config/features'
 
 type MyPostItem = MyPost & { statusLabel: string; expireLabel: string; pinLabel: string; contentPreview: string }
 
 Page({
-  data: { posts: [] as MyPostItem[], loading: true, error: '' },
+  data: { monetizationEnabled: MONETIZATION_ENABLED, posts: [] as MyPostItem[], loading: true, error: '' },
   onShow() {
     if (!getToken()) { this.setData({ loading: false }); ensureLogin(); return }
     this.load()
@@ -41,6 +42,7 @@ Page({
     wx.navigateTo({ url: `/pages/detail/index?id=${event.currentTarget.dataset.id}` })
   },
   openPin(event: WechatMiniprogram.TouchEvent) {
+    if (!MONETIZATION_ENABLED) { wx.showToast({ title: '暂未开放在线支付', icon: 'none' }); return }
     wx.navigateTo({ url: `/pages/pin-purchase/index?postId=${event.currentTarget.dataset.id}` })
   },
   renew(event: WechatMiniprogram.TouchEvent) {

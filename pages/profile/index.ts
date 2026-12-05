@@ -1,12 +1,14 @@
 import { api, AuthUser } from '../../services/api'
 import { clearSession, ensureLogin, getToken, getUser, saveSession } from '../../services/session'
+import { MONETIZATION_ENABLED } from '../../config/features'
 
 Page({
   data: {
+    monetizationEnabled: MONETIZATION_ENABLED,
     loggedIn: false,
     user: {} as AuthUser,
     nameLabel: '点击登录',
-    phoneLabel: '登录后管理发布和订单'
+    phoneLabel: '登录后管理发布'
   },
   onShow() {
     this.refresh()
@@ -14,7 +16,7 @@ Page({
   refresh() {
     const token = getToken()
     if (!token) {
-      this.setData({ loggedIn: false, user: {}, nameLabel: '点击登录', phoneLabel: '登录后管理发布和订单' })
+      this.setData({ loggedIn: false, user: {}, nameLabel: '点击登录', phoneLabel: '登录后管理发布' })
       return
     }
     const cached = getUser()
@@ -25,7 +27,7 @@ Page({
         this.setData({ loggedIn: true, user, ...this.labels(user) })
       })
       .catch(() => {
-        if (!getToken()) this.setData({ loggedIn: false, user: {}, nameLabel: '点击登录', phoneLabel: '登录后管理发布和订单' })
+        if (!getToken()) this.setData({ loggedIn: false, user: {}, nameLabel: '点击登录', phoneLabel: '登录后管理发布' })
       })
   },
   labels(user: AuthUser) {
@@ -41,6 +43,7 @@ Page({
     if (!this.data.loggedIn) this.login()
   },
   openWallet() {
+    if (!MONETIZATION_ENABLED) return
     if (!ensureLogin()) return
     wx.navigateTo({ url: '/pages/wallet/index' })
   },
@@ -49,6 +52,7 @@ Page({
     wx.navigateTo({ url: '/pages/my-posts/index' })
   },
   openOrders() {
+    if (!MONETIZATION_ENABLED) return
     if (!ensureLogin()) return
     wx.navigateTo({ url: '/pages/orders/index' })
   },
@@ -67,7 +71,7 @@ Page({
       success: result => {
         if (!result.confirm) return
         clearSession()
-        this.setData({ loggedIn: false, user: {}, nameLabel: '点击登录', phoneLabel: '登录后管理发布和订单' })
+        this.setData({ loggedIn: false, user: {}, nameLabel: '点击登录', phoneLabel: '登录后管理发布' })
         wx.showToast({ title: '已退出', icon: 'success' })
       }
     })

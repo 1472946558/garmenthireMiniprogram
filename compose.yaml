@@ -52,6 +52,7 @@ services:
       WECHAT_APP_ID: ${WECHAT_APP_ID:-}
       WECHAT_APP_SECRET: ${WECHAT_APP_SECRET:-}
       JWT_SECRET: ${JWT_SECRET:-dev-only-change-me}
+      MONETIZATION_ENABLED: ${MONETIZATION_ENABLED:-false}
     ports:
       - "${DEV_API_PORT:-18085}:8080"
     volumes:

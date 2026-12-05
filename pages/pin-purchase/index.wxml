@@ -1,4 +1,7 @@
-<view class="pin-page">
+<view wx:if="{{!monetizationEnabled}}" class="pin-page">
+  <view class="state-card">当前为免费发布期，暂未开放在线支付。置顶/充值等功能会在支付开通后上线。</view>
+</view>
+<view wx:else class="pin-page">
   <view wx:if="{{loading}}" class="state-card">正在加载置顶信息…</view>
   <view wx:elif="{{error && !success}}" class="state-card error" bindtap="retry">{{error}}</view>
   <block wx:else>

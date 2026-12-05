@@ -29,7 +29,7 @@
     </view>
   </view>
 
-  <view class="pin-banner" bindtap="openMyPosts">
+  <view wx:if="{{monetizationEnabled}}" class="pin-banner" bindtap="openMyPosts">
     <text>置顶刷新 10 元/天，让信息排前面</text>
     <text class="pin-cta">点击使用</text>
   </view>
@@ -46,7 +46,7 @@
       <text class="post-content">{{item.contentText || item.content}}</text>
       <view wx:if="{{item.addressText}}" class="post-line"><text class="line-icon">⌖</text>{{item.addressText}}</view>
       <view class="post-line"><text class="line-icon">☎</text>{{item.contactName}}<button class="phone-button" catchtap="callPhone" data-phone="{{item.contactPhone}}">拨打电话</button></view>
-      <view class="post-footer"><button class="footer-action {{item.isFavorited ? 'favorited' : ''}}" catchtap="toggleFavorite" data-id="{{item.id}}">{{item.isFavorited ? '♥ 已收藏' : '♡ 收藏'}}</button><button class="footer-action" catchtap="reportPost" data-id="{{item.id}}">♧ 举报</button><button wx:if="{{currentUserId && item.userId === currentUserId}}" class="footer-action pin-action" catchtap="openPin" data-id="{{item.id}}">置顶</button><text>{{item.timeLabel}}</text></view>
+      <view class="post-footer"><button class="footer-action {{item.isFavorited ? 'favorited' : ''}}" catchtap="toggleFavorite" data-id="{{item.id}}">{{item.isFavorited ? '♥ 已收藏' : '♡ 收藏'}}</button><button class="footer-action" catchtap="reportPost" data-id="{{item.id}}">♧ 举报</button><button wx:if="{{monetizationEnabled && currentUserId && item.userId === currentUserId}}" class="footer-action pin-action" catchtap="openPin" data-id="{{item.id}}">置顶</button><text>{{item.timeLabel}}</text></view>
     </view>
     <view class="feed-footer" wx:if="{{loadingMore}}">正在加载更多信息…</view>
     <view class="feed-footer" wx:elif="{{!hasMore}}">已加载全部信息</view>

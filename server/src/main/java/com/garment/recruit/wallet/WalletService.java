@@ -4,6 +4,7 @@ import com.garment.recruit.common.DbKeys;
 
 import com.garment.recruit.pin.PaymentGateway;
 import com.garment.recruit.pin.TestPaymentGateway;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,10 +19,13 @@ import java.util.UUID;
 public class WalletService {
     private final JdbcTemplate jdbc;
     private final PaymentGateway paymentGateway;
+    private final boolean monetizationEnabled;
 
-    public WalletService(JdbcTemplate jdbc, PaymentGateway paymentGateway) {
+    public WalletService(JdbcTemplate jdbc, PaymentGateway paymentGateway,
+                         @Value("${app.monetization-enabled:false}") boolean monetizationEnabled) {
         this.jdbc = jdbc;
         this.paymentGateway = paymentGateway;
+        this.monetizationEnabled = monetizationEnabled;
     }
 
     public List<PackageOption> packages() {
@@ -36,6 +40,7 @@ public class WalletService {
 
     @Transactional
     public RechargeOrder createOrder(CreateRechargeOrder request, long userId) {
+        if (!monetizationEnabled) throw new IllegalArgumentException("当前为免费发布期，暂未开放在线支付");
         long coins = request.coins();
         if (coins <= 0 || coins > 10000) throw new IllegalArgumentException("充值金币数量不合法");
         if (request.idempotencyKey() == null || request.idempotencyKey().isBlank()) throw new IllegalArgumentException("缺少幂等键");

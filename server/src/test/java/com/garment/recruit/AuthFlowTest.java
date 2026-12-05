@@ -126,8 +126,8 @@ class AuthFlowTest {
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"coins\":20,\"idempotencyKey\":\"auth-test-%d\",\"paymentMode\":\"TEST_SUCCESS\"}".formatted(System.nanoTime())))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.status").value("PAID"));
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("当前为免费发布期，暂未开放在线支付"));
     }
 
     private String login() throws Exception {

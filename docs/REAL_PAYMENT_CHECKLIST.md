@@ -1,5 +1,7 @@
 # 真实微信支付接入清单
 
+> **2026-12-05 更新**：客户确认首期免费，`MONETIZATION_ENABLED=false`；真实支付后置。本文档用于以后开通时准备参数。
+
 > 当前状态：代码侧已有订单/权益/TEST 支付闭环；真实微信支付 v3 未接入。
 >
 > 关联：[`P0-3_PIN_PAYMENT.md`](P0-3_PIN_PAYMENT.md)、[`CLIENT_REQUIREMENTS.md`](CLIENT_REQUIREMENTS.md)
