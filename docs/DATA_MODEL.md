@@ -281,7 +281,7 @@ system_configs（价格、有效期、客服海报等）
 | `reviewPriorityMinutes` | `15` | 付费置顶优先时效 |
 | `freeRefreshPerDay` | `0` | 免费刷新次数（不做） |
 | `supportShareTip` | `true` | 置顶页自行分享提示 |
-| `serviceWechatId` | `yangxianggen` | 客服微信号（可选） |
+| `serviceWechatId` | `fuzhuangxinxi` | 客服微信号（可选） |
 | `serviceWechatPoster` | URL | 客服海报图 |
 | `serviceWechatQrPath` | URL | 兼容旧二维码字段 |
 | `reviewMode` | `MACHINE_MANUAL_SPOT` | 机器+人工+抽查 |

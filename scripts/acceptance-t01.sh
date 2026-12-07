@@ -27,7 +27,7 @@ check "分类筛选" curl -fsS "$BASE_URL/posts?siteId=2&categoryId=1&page=1&pag
 node -e "const x=require('/tmp/garment-acceptance-result.json'); if(x.code!==0||x.data.list.some(p=>p.categoryId!=='1')) process.exit(1); console.log('  total='+x.data.total)"
 
 check "客服配置" curl -fsS "$BASE_URL/config/public"
-node -e "const x=require('/tmp/garment-acceptance-result.json'); if(x.data.serviceWechatId!=='yangxianggen') process.exit(1)"
+node -e "const x=require('/tmp/garment-acceptance-result.json'); if(x.data.serviceWechatId!=='fuzhuangxinxi') process.exit(1)"
 
 check "置顶配置" curl -fsS "$BASE_URL/pin/config"
 node -e "const x=require('/tmp/garment-acceptance-result.json'); if(x.data.priceFen!==1000) process.exit(1)"

@@ -17,7 +17,7 @@ public class PublicConfigController {
         String wechatId = config("serviceWechatId");
         String poster = config("serviceWechatPoster");
         return ApiResponse.ok(new PublicConfig(
-                wechatId == null || wechatId.isBlank() ? "yangxianggen" : wechatId,
+                wechatId == null || wechatId.isBlank() ? "fuzhuangxinxi" : wechatId,
                 "/assets/service-wechat-qr.jpg",
                 poster == null || poster.isBlank() ? "/assets/service-wechat-poster.jpg" : poster));
     }

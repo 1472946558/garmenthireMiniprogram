@@ -15,7 +15,7 @@ const FIELD_KEYS: Record<string, Array<{ key: string; label: string }>> = {
 }
 
 Page({
-  data: { monetizationEnabled: MONETIZATION_ENABLED, post: {} as PostSummary, postId: '', isOwner: false, currentUserId: '', expireLabel: '', statusLabel: '', isPreview: false, timeLabel: '', certBadgeList: [] as ReturnType<typeof parseCertBadges>, detailFields: [] as DetailField[], images: [] as string[], serviceWechatId: 'yangxianggen', serviceWechatQr: '/assets/service-wechat-qr.jpg', serviceWechatPoster: '/assets/service-wechat-poster.jpg', showWechatModal: false, loading: true, error: '' },
+  data: { monetizationEnabled: MONETIZATION_ENABLED, post: {} as PostSummary, postId: '', isOwner: false, currentUserId: '', expireLabel: '', statusLabel: '', isPreview: false, timeLabel: '', certBadgeList: [] as ReturnType<typeof parseCertBadges>, detailFields: [] as DetailField[], images: [] as string[], serviceWechatId: 'fuzhuangxinxi', serviceWechatQr: '/assets/service-wechat-qr.jpg', serviceWechatPoster: '/assets/service-wechat-poster.jpg', showWechatModal: false, loading: true, error: '' },
   lastToken: '',
   onLoad(query: { id?: string }) {
     this.lastToken = getToken()
@@ -44,7 +44,7 @@ Page({
       const statusLabel = this.statusLabel(status)
       const timeLabel = post.publishedAt ? this.formatDate(post.publishedAt) : (post.createdAt ? this.formatDate(post.createdAt) : '')
       if (isPreview) wx.hideShareMenu(); else wx.showShareMenu({ withShareTicket: true })
-      this.setData({ post, isOwner, expireLabel, statusLabel, isPreview, timeLabel, certBadgeList: parseCertBadges(post.certBadges), detailFields: fields, images, serviceWechatId: config.serviceWechatId || 'yangxianggen', serviceWechatQr: config.serviceWechatPoster || config.serviceWechatQrPath || '/assets/service-wechat-poster.jpg', serviceWechatPoster: config.serviceWechatPoster || '/assets/service-wechat-poster.jpg', loading: false })
+      this.setData({ post, isOwner, expireLabel, statusLabel, isPreview, timeLabel, certBadgeList: parseCertBadges(post.certBadges), detailFields: fields, images, serviceWechatId: config.serviceWechatId || 'fuzhuangxinxi', serviceWechatQr: config.serviceWechatPoster || config.serviceWechatQrPath || '/assets/service-wechat-poster.jpg', serviceWechatPoster: config.serviceWechatPoster || '/assets/service-wechat-poster.jpg', loading: false })
     }).catch(error => this.setData({ loading: false, error: error?.message || '信息加载失败，点击重试' }))
   },
   parseExtra(raw: string): Record<string, any> { try { return raw ? JSON.parse(raw) : {} } catch (_) { return {} } },

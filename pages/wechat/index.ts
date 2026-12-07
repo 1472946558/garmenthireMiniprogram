@@ -1,7 +1,7 @@
 import { api } from '../../services/api'
 
 Page({
-  data: { wechatId: 'yangxianggen', poster: '/assets/service-wechat-poster.jpg' },
+  data: { wechatId: 'fuzhuangxinxi', poster: '/assets/service-wechat-poster.jpg' },
   onLoad() {
     api.publicConfig().then(config => this.setData({
       wechatId: config.serviceWechatId,
