@@ -27,10 +27,14 @@ class Fix01FoundationTest {
     }
 
     @Test
-    void allSixGroupsAndTwentyNineChildStationsExist() {
-        assertEquals(6, jdbc.queryForObject("SELECT COUNT(*) FROM sites WHERE level=1", Integer.class));
-        assertEquals(29, jdbc.queryForObject("SELECT COUNT(*) FROM sites WHERE level=2", Integer.class));
-        assertEquals("狮岭镇", jdbc.queryForObject("SELECT name FROM sites WHERE id=38", String.class));
+    void curatedBusinessSitesExist() {
+        assertEquals(9, jdbc.queryForObject("SELECT COUNT(*) FROM sites WHERE level=1 AND enabled=TRUE", Integer.class));
+        assertEquals(7, jdbc.queryForObject("SELECT COUNT(*) FROM sites WHERE parent_id=1 AND level=2 AND enabled=TRUE", Integer.class));
+        assertEquals(5, jdbc.queryForObject("SELECT COUNT(*) FROM sites WHERE parent_id=3 AND level=3 AND enabled=TRUE", Integer.class));
+        assertEquals("赣州市", jdbc.queryForObject("SELECT name FROM sites WHERE id=43", String.class));
+        assertEquals("南康区", jdbc.queryForObject("SELECT name FROM sites WHERE id=49", String.class));
+        assertEquals("武汉市", jdbc.queryForObject("SELECT name FROM sites WHERE id=26", String.class));
+        assertEquals("化龙", jdbc.queryForObject("SELECT name FROM sites WHERE id=1036", String.class));
     }
 
     @Test

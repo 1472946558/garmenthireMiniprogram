@@ -66,12 +66,14 @@ Page({
   selectSite(e: WechatMiniprogram.TouchEvent) { this.applySite(String(e.currentTarget.dataset.siteId)) },
   confirmSite() { if (this.data.tempSiteId) this.applySite(this.data.tempSiteId) },
   applySite(siteId: string) {
-    const selected = this.data.siteGroups.flatMap(group => group.children).find(site => String(site.id) === siteId)
+    const group = this.data.siteGroups.find(item => item.children.some(site => String(site.id) === siteId))
+    const selected = group?.children.find(site => String(site.id) === siteId)
     if (!selected) return this.closeSitePicker()
-    const app = getApp<IAppOption>(); app.globalData.selectedSiteId = String(selected.id); app.globalData.selectedSiteName = selected.name
-    wx.setStorageSync('selectedSite', { id: String(selected.id), name: selected.name })
+    const displayName = selected.name === '全市' && group ? group.name : selected.name
+    const app = getApp<IAppOption>(); app.globalData.selectedSiteId = String(selected.id); app.globalData.selectedSiteName = displayName
+    wx.setStorageSync('selectedSite', { id: String(selected.id), name: displayName })
     this.requestSeq += 1
-    this.setData({ siteId: String(selected.id), siteName: selected.name, siteChildren: [], activeSubSiteId: '', showSitePicker: false, page: 1, posts: [], total: 0, hasMore: true })
+    this.setData({ siteId: String(selected.id), siteName: displayName, siteChildren: [], activeSubSiteId: '', showSitePicker: false, page: 1, posts: [], total: 0, hasMore: true })
     this.loadSites(); this.loadPosts(true)
   },
   openPost(e: WechatMiniprogram.TouchEvent) { wx.navigateTo({ url: `/pages/detail/index?id=${e.currentTarget.dataset.id}` }) },

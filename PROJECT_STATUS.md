@@ -78,6 +78,17 @@
 
 详细记录见 [`docs/REAL_DEVICE_ACCEPTANCE.md`](docs/REAL_DEVICE_ACCEPTANCE.md)。
 
+## P0-9 站点覆盖调整（2026-12-07）
+
+状态：`CODE_COMPLETE / DATA_MIGRATED`
+
+- 按客户清单落库：广州 7 区、番禺 5 镇、赣州 6 区县、湖北 8 市、广东 6 市。
+- 停用黄埔/新塘/狮岭/新桥/汉川/湖北/测试站等未列入站点。
+- 清远/肇庆/揭阳增加“全市”二级入口；首页显示城市名。
+- V11 迁移已应用 MySQL；42 项测试通过。
+
+详细记录见 [`docs/SITE_COVERAGE.md`](docs/SITE_COVERAGE.md)。
+
 ## P0-8 首期免费上线（2026-12-05）
 
 状态：`CODE_COMPLETE / MONETIZATION_DISABLED`
