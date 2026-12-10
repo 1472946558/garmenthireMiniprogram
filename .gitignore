@@ -31,3 +31,6 @@ preview*.png
 
 # Production deployment secrets
 deploy/env.prod
+
+# Local deployment credentials
+deploy-admin.txt

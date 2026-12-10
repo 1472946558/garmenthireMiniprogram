@@ -3,6 +3,7 @@ name: garment-recruit-prod
 services:
   mysql:
     image: mysql:8.4
+    pull_policy: never
     restart: unless-stopped
     environment:
       MYSQL_DATABASE: ${MYSQL_DATABASE:?MYSQL_DATABASE is required}
@@ -19,6 +20,8 @@ services:
       start_period: 30s
 
   backend:
+    image: garment-recruit-prod:latest
+    pull_policy: never
     build:
       context: ../server
       dockerfile: Dockerfile
@@ -51,10 +54,12 @@ services:
     # No host port: only Caddy is exposed to the internet.
 
   caddy:
-    image: caddy:2.8-alpine
+    image: caddy:2
+    pull_policy: never
     restart: unless-stopped
     environment:
       DOMAIN: ${DOMAIN:?DOMAIN is required}
+      GODEBUG: http2client=0
     ports:
       - "80:80"
       - "443:443"

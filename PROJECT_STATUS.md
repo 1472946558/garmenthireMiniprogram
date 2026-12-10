@@ -78,6 +78,18 @@
 
 详细记录见 [`docs/REAL_DEVICE_ACCEPTANCE.md`](docs/REAL_DEVICE_ACCEPTANCE.md)。
 
+## P0-11 生产环境已部署（2026-12-11）
+
+状态：`LIVE / HTTPS_VERIFIED`
+
+- 服务器：阿里云 ECS `8.138.181.206`，Alibaba Cloud Linux 3。
+- 域名：`api.yyfzq.cn`，DNS A 记录已生效。
+- Docker：后端 + MySQL + Caddy 常驻；只暴露 80/443。
+- 数据库：生产库 Flyway V1–V11 全部应用，管理员 admin/ops 已创建。
+- HTTPS：Caddy 已签发证书；`/actuator/health`、`/admin/`、分类/站点/客服配置均 200。
+- 小程序 `config/api.ts` 已切 `production=https://api.yyfzq.cn/api/v1`。
+- 待做：微信后台添加 request/uploadFile/downloadFile 域名；真机验收；认证材料私有化。
+
 ## P0-10 服务器生产部署包（2026-12-10）
 
 状态：`DEPLOY_KIT_READY`
