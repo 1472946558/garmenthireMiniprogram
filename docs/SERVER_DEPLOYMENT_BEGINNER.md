@@ -130,6 +130,39 @@ docker compose version
 apt install -y docker-compose-plugin
 ```
 
+### 如果你的系统是 Alibaba Cloud Linux 3
+
+`get.docker.com` 不支持 `alinux`，会报：
+
+```text
+ERROR: Unsupported distribution 'alinux'
+```
+
+用阿里云官方方式安装：
+
+```bash
+rm -f /etc/yum.repos.d/docker*.repo
+wget -O /etc/yum.repos.d/docker-ce.repo \
+  http://mirrors.cloud.aliyuncs.com/docker-ce/linux/centos/docker-ce.repo
+sed -i 's|https://mirrors.aliyun.com|http://mirrors.cloud.aliyuncs.com|g' \
+  /etc/yum.repos.d/docker-ce.repo
+dnf -y install dnf-plugin-releasever-adapter --repo alinux3-plus
+dnf -y install docker-ce docker-ce-cli containerd.io \
+  docker-buildx-plugin docker-compose-plugin
+systemctl start docker
+systemctl enable docker
+docker --version
+docker compose version
+```
+
+先确认版本：
+
+```bash
+cat /etc/os-release
+```
+
+如果是 Alibaba Cloud Linux 2，把 `alinux3-plus` 换成 `plus`，并参考阿里云对应版本文档。
+
 ---
 
 ## 5. 把代码放到服务器
