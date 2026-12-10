@@ -28,3 +28,6 @@ contract_final_v3.docx
 uploads/
 server/uploads/
 preview*.png
+
+# Production deployment secrets
+deploy/env.prod

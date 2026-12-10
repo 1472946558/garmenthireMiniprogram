@@ -78,6 +78,16 @@
 
 详细记录见 [`docs/REAL_DEVICE_ACCEPTANCE.md`](docs/REAL_DEVICE_ACCEPTANCE.md)。
 
+## P0-10 服务器生产部署包（2026-12-10）
+
+状态：`DEPLOY_KIT_READY`
+
+- 新增 `deploy/docker-compose.prod.yml`：MySQL + 后端 + Caddy，只暴露 80/443。
+- 新增 `deploy/Caddyfile`：自动申请 HTTPS 证书。
+- 新增 `deploy/env.prod.example`：域名、数据库、JWT、管理员、微信参数模板。
+- 新增 `docs/SERVER_DEPLOYMENT_BEGINNER.md`：域名解析、端口、Docker、HTTPS、微信域名、备份、更新。
+- 真实服务器/域名部署等待客户执行；生产密钥不提交 Git。
+
 ## P0-9 站点覆盖调整（2026-12-07）
 
 状态：`CODE_COMPLETE / DATA_MIGRATED`
