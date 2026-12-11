@@ -15,9 +15,14 @@ Page({
     sourceType: '', demandQuantity: '', priceRequirement: '', merchantName: '', service: '',
     resumeName: '', age: '', gender: '', jobSeeking: '', expectedLocation: '', experience: '',
     images: [] as string[], videoUrl: '', videoName: '', uploadingImage: false, uploadingVideo: false,
-    submitting: false, error: ''
+    editPostId: '', submitting: false, error: ''
   },
-  onLoad(query: { categoryId?: string; categoryCode?: string }) {
+  onLoad(query: { id?: string; categoryId?: string; categoryCode?: string }) {
+    if (query.id) {
+      this.setData({ editPostId: query.id })
+      this.loadEdit(query.id)
+      return
+    }
     const initialCode = query.categoryCode as PublishCategoryCode
     if (PUBLISH_CATEGORY_ORDER.includes(initialCode)) {
       this.setData({ categoryCode: initialCode, formTitle: PUBLISH_CATEGORY_META[initialCode].title, feeLabel: PUBLISH_CATEGORY_META[initialCode].feeLabel })
@@ -28,6 +33,48 @@ Page({
     this.loadCategories(query.categoryId, query.categoryCode)
     this.loadSites()
   },
+  loadEdit(postId: string) {
+    Promise.all([api.postDetail(postId), api.categories(), api.sites()])
+      .then(([post, categories, sites]) => {
+        const ordered = PUBLISH_CATEGORY_ORDER.map(code => categories.find(item => item.code === code)).filter(Boolean) as Category[]
+        const code = (post.categoryCode || 'RECRUIT') as PublishCategoryCode
+        const category = ordered.find(item => item.code === code) || ordered[0]
+        const levelTwo = sites.filter(site => site.level === 2)
+        const postSite = sites.find(site => String(site.id) === String(post.siteId))
+        const parent = postSite?.level === 3 ? sites.find(site => String(site.id) === String(postSite.parentId)) : postSite
+        let extra: Record<string, any> = {}
+        try { extra = post.extraData ? JSON.parse(post.extraData) : {} } catch (_) { extra = {} }
+        const selectedIds = Array.isArray(extra.filterOptionIds) ? extra.filterOptionIds.map(String) : []
+        const selectedNames = Array.isArray(extra.filterOptionNames) ? extra.filterOptionNames.map(String) : []
+        const contactName = post.contactName === '未填写' ? '' : (post.contactName || '')
+        this.setData({
+          editPostId: postId,
+          categories: ordered,
+          categoryId: String(post.categoryId), categoryCode: code, categoryName: post.categoryName,
+          formTitle: `编辑${post.categoryName}`, feeLabel: '免费',
+          sites: levelTwo, siteId: parent ? String(parent.id) : String(post.siteId), siteName: parent?.name || post.siteName,
+          subSiteId: postSite?.level === 3 ? String(post.siteId) : '', subSiteName: postSite?.level === 3 ? postSite.name : '',
+          subSites: [], subSiteIndex: 0,
+          title: post.title, content: post.content, contentText: post.contentText || '', contentFormat: post.contentFormat || 'PLAIN',
+          addressText: post.addressText || '', contactName, contactPhone: post.contactPhone || '',
+          images: post.images || [], videoUrl: post.videoUrl || '', videoName: '',
+          jobPosition: extra.jobPosition || '', jobCount: extra.jobCount || '', salary: extra.salary || '',
+          transferType: extra.transferType || '', area: extra.area || '', price: extra.price || '',
+          garmentType: extra.garmentType || '', process: extra.process || '', quantity: extra.quantity || '',
+          unitPrice: extra.unitPrice || '', deliveryDate: extra.deliveryDate || '',
+          sourceType: extra.sourceType || '', demandQuantity: extra.demandQuantity || '', priceRequirement: extra.priceRequirement || '',
+          merchantName: extra.merchantName || (code === 'PROMOTION' ? contactName : ''), service: extra.service || '',
+          resumeName: extra.resumeName || (code === 'RESUME' ? contactName : ''), age: extra.age || '', gender: extra.gender || '',
+          jobSeeking: extra.jobSeeking || '', expectedLocation: extra.expectedLocation || '', experience: extra.experience || '',
+          selectedFilterIds: selectedIds, selectedFilterNames: selectedNames, selectedFilterIndex: -1
+        })
+        wx.setNavigationBarTitle({ title: `编辑${post.categoryName}` })
+        this.loadFilters(code)
+        if (parent) api.siteChildren(String(parent.id)).then(subSites => this.setData({ subSites })).catch(() => {})
+      })
+      .catch((error: any) => this.setData({ error: error?.message || '信息加载失败' }))
+  },
+
   loadCategories(categoryId?: string, categoryCode?: string) {
     api.categories().then(categories => {
       const ordered = PUBLISH_CATEGORY_ORDER.map(code => categories.find(item => item.code === code)).filter(Boolean) as Category[]
@@ -204,12 +251,14 @@ Page({
       return
     }
     this.setData({ submitting: true, error: '' })
-    api.createPost({ siteId: Number(this.data.subSiteId || this.data.siteId), categoryId: Number(this.data.categoryId), title: value.title.trim(), content: this.data.content.trim(), contentFormat: this.data.contentFormat, addressText: this.data.addressText.trim(), contactName: value.contactName || '未填写', contactPhone: this.data.contactPhone.trim(), imagesJson: JSON.stringify(this.data.images), videoUrl: this.data.videoUrl, extraData: value.extraData })
+    const payload = { siteId: Number(this.data.subSiteId || this.data.siteId), categoryId: Number(this.data.categoryId), title: value.title.trim(), content: this.data.content.trim(), contentFormat: this.data.contentFormat, addressText: this.data.addressText.trim(), contactName: value.contactName || '未填写', contactPhone: this.data.contactPhone.trim(), imagesJson: JSON.stringify(this.data.images), videoUrl: this.data.videoUrl, extraData: value.extraData }
+    const request = this.data.editPostId ? api.updatePost(this.data.editPostId, payload) : api.createPost(payload)
+    request
       .then(result => wx.showModal({
-        title: result.status === 'PUBLISHED' ? '发布成功' : '提交成功',
+        title: result.status === 'PUBLISHED' ? (this.data.editPostId ? '修改成功' : '发布成功') : (this.data.editPostId ? '修改已提交' : '提交成功'),
         content: result.status === 'PUBLISHED' ? '信息已通过低风险自动审核，已展示在首页。' : '信息已提交审核，审核通过后会显示在对应站点首页。',
         showCancel: false,
-        success: () => wx.switchTab({ url: '/pages/home/index' })
+        success: () => this.data.editPostId ? wx.navigateBack({ delta: 1 }) : wx.switchTab({ url: '/pages/home/index' })
       }))
       .catch((error: any) => {
         const expired = error?.statusCode === 401

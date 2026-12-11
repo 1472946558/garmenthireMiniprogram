@@ -49,7 +49,7 @@
     </view>
     <view class="fee-card"><view><text class="fee-title">发布费用</text><text class="fee-note">当前为免费发布期，置顶等增值服务暂未开放。</text></view><text class="fee-value">{{feeLabel}}</text></view>
     <text wx:if="{{error}}" class="error">{{error}}</text>
-    <button class="submit" loading="{{submitting}}" bindtap="submit">提交审核</button>
+    <button class="submit" loading="{{submitting}}" bindtap="submit">{{editPostId ? '保存修改' : '提交审核'}}</button>
   </view>
   <view wx:if="{{showSitePicker}}" class="site-mask" catchtap="closeSitePicker">
     <view class="site-picker" catchtap="noop">

@@ -31,7 +31,7 @@ public class MePostController {
                 FROM posts p
                 JOIN categories c ON c.id=p.category_id
                 JOIN sites s ON s.id=p.site_id
-                WHERE p.user_id=?
+                WHERE p.user_id=? AND p.status<>'DELETED'
                 ORDER BY p.id DESC LIMIT 100
                 """, (rs, rowNum) -> new MyPost(
                 rs.getLong("id"), rs.getString("title"), PostFeedService.plainContent(rs.getString("content"), rs.getString("content_format")), rs.getString("status"), rs.getString("category_name"), rs.getString("site_name"),

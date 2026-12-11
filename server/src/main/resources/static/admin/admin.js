@@ -3,6 +3,9 @@ const state = {
   token: localStorage.getItem('adminToken') || '',
   admin: JSON.parse(localStorage.getItem('adminUser') || 'null'),
   reasons: [],
+  categories: [],
+  sites: [],
+  editingPostId: null,
   active: 'dashboard',
   currentReviewId: null
 };
@@ -85,7 +88,7 @@ async function login(event) {
 }
 
 async function loadAll() {
-  await Promise.allSettled([loadStats(), loadReasons(), loadPending(), loadReports(), loadAppeals(), loadCertifications(), loadSpot(), loadAudit()]);
+  await Promise.allSettled([loadStats(), loadReasons(), loadPending(), loadAdminPosts(), loadReports(), loadAppeals(), loadCertifications(), loadSpot(), loadAudit()]);
 }
 
 function switchTab(name) {
@@ -94,6 +97,7 @@ function switchTab(name) {
   $$('.tab-panel').forEach(panel => panel.classList.toggle('active', panel.id === `tab-${name}`));
   if (name === 'dashboard') loadStats();
   if (name === 'pending') loadPending();
+  if (name === 'content') loadAdminPosts();
   if (name === 'reports') loadReports();
   if (name === 'appeals') loadAppeals();
   if (name === 'certifications') loadCertifications();
@@ -234,6 +238,130 @@ function closeDetail() {
   $('#detail-modal').classList.add('hidden');
   state.currentReviewId = null;
   $('#review-note').value = '';
+}
+
+async function loadContentOptions() {
+  try {
+    const [categories, sites] = await Promise.all([api('/categories'), api('/sites')]);
+    state.categories = categories;
+    state.sites = sites;
+    const cat = $('#post-category');
+    if (cat) cat.innerHTML = categories.map(item => `<option value="${item.id}">${escapeHtml(item.name)}</option>`).join('');
+    const site = $('#post-site');
+    if (site) {
+      const levelTwo = sites.filter(item => item.level === 2);
+      const options = sites.filter(item => item.level === 2 || item.level === 3).map(item => {
+        const parent = item.level === 3 ? levelTwo.find(p => String(p.id) === String(item.parentId)) : null;
+        return `<option value="${item.id}">${escapeHtml(parent ? `${parent.name} / ${item.name}` : item.name)}</option>`;
+      });
+      site.innerHTML = options.join('');
+    }
+  } catch (err) { showToast(err.message); }
+}
+
+function resetPostForm(clear = true) {
+  state.editingPostId = null;
+  if (clear) {
+    $('#post-id').value = '';
+    $('#post-title').value = '';
+    $('#post-content').value = '';
+    $('#post-contact-name').value = '';
+    $('#post-contact-phone').value = '';
+    $('#post-address').value = '';
+    $('#post-images').value = '';
+    $('#post-video').value = '';
+    $('#post-extra').value = '{}';
+    $('#post-format').value = 'PLAIN';
+    if (state.categories.length) $('#post-category').value = state.categories[0].id;
+    if (state.sites.length) {
+      const first = state.sites.find(item => item.level === 2) || state.sites[0];
+      $('#post-site').value = first.id;
+    }
+  }
+  $('#post-form-title').textContent = '新增发布';
+  $('#save-post').textContent = '保存发布';
+}
+
+async function loadAdminPosts() {
+  try {
+    await loadContentOptions();
+    const list = await api('/admin/posts');
+    $('#admin-posts').innerHTML = list.length ? list.map(item => `
+      <div class="row">
+        <div class="row-head">
+          <div>
+            <div class="row-title">${escapeHtml(item.title)}</div>
+            <div class="row-meta">${escapeHtml(item.categoryName)} · ${escapeHtml(item.siteName)} · ${escapeHtml(item.nickname || '')} · ${formatTime(item.createdAt)}</div>
+            <div class="row-meta">联系电话：${escapeHtml(item.contactPhone || '-')} · 地址：${escapeHtml(item.addressText || '-')}</div>
+          </div>
+          <div><span class="status ${escapeHtml(item.status)}">${escapeHtml(item.status)}</span><span class="status ${escapeHtml(item.securityStatus)}">${escapeHtml(item.securityStatus)}</span></div>
+        </div>
+        <div class="row-actions">
+          <button class="primary" data-action="admin-post-edit" data-id="${item.id}">编辑</button>
+          <button class="danger" data-action="admin-post-delete" data-id="${item.id}">删除</button>
+        </div>
+      </div>
+    `).join('') : empty('暂无内容');
+  } catch (err) { $('#admin-posts').innerHTML = empty(err.message); }
+}
+
+async function editAdminPost(id) {
+  try {
+    const item = await api(`/admin/posts/${id}`);
+    state.editingPostId = id;
+    $('#post-id').value = id;
+    $('#post-category').value = item.categoryId;
+    $('#post-site').value = item.siteId;
+    $('#post-title').value = item.title || '';
+    $('#post-content').value = item.content || '';
+    $('#post-format').value = item.contentFormat || 'PLAIN';
+    $('#post-contact-name').value = item.contactName || '';
+    $('#post-contact-phone').value = item.contactPhone || '';
+    $('#post-address').value = item.addressText || '';
+    let images = [];
+    try { images = JSON.parse(item.imagesJson || '[]'); } catch (_) { images = []; }
+    $('#post-images').value = images.join(',');
+    $('#post-video').value = item.videoUrl || '';
+    $('#post-extra').value = item.extraData || '{}';
+    $('#post-form-title').textContent = `编辑：${item.title}`;
+    $('#save-post').textContent = '保存修改';
+    $('#tab-content').scrollIntoView({ behavior: 'smooth' });
+  } catch (err) { showToast(err.message); }
+}
+
+async function saveAdminPost() {
+  const categoryId = Number($('#post-category').value);
+  const siteId = Number($('#post-site').value);
+  const title = $('#post-title').value.trim();
+  const content = $('#post-content').value.trim();
+  const contactPhone = $('#post-contact-phone').value.trim();
+  const contactName = $('#post-contact-name').value.trim();
+  const addressText = $('#post-address').value.trim();
+  if (!categoryId || !siteId || !title || !content || !contactPhone) { showToast('请填写分类、站点、标题、正文、电话'); return; }
+  let extraData = $('#post-extra').value.trim() || '{}';
+  try { JSON.parse(extraData); } catch (_) { showToast('扩展数据必须是合法 JSON'); return; }
+  const images = $('#post-images').value.split(',').map(item => item.trim()).filter(Boolean);
+  const body = {
+    siteId, categoryId, title, content, contentFormat: $('#post-format').value,
+    contactName: contactName || '未填写', contactPhone, addressText,
+    imagesJson: JSON.stringify(images), videoUrl: $('#post-video').value.trim() || null, extraData
+  };
+  try {
+    if (state.editingPostId) await api(`/admin/posts/${state.editingPostId}`, { method: 'PUT', body });
+    else await api('/admin/posts', { method: 'POST', body });
+    showToast(state.editingPostId ? '已保存修改' : '已发布');
+    resetPostForm();
+    await loadAdminPosts();
+  } catch (err) { showToast(err.message); }
+}
+
+async function deleteAdminPost(id) {
+  if (!confirm('确定删除这条信息？删除后首页和我的发布都会移除。')) return;
+  try {
+    await api(`/admin/posts/${id}`, { method: 'DELETE' });
+    showToast('已删除');
+    await loadAdminPosts();
+  } catch (err) { showToast(err.message); }
 }
 
 async function loadReports() {
@@ -404,6 +532,10 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#refresh-certifications').addEventListener('click', loadCertifications);
   $('#refresh-spot').addEventListener('click', loadSpot);
   $('#refresh-audit').addEventListener('click', loadAudit);
+  $('#refresh-content').addEventListener('click', loadAdminPosts);
+  $('#new-post').addEventListener('click', () => resetPostForm());
+  $('#cancel-post').addEventListener('click', () => resetPostForm());
+  $('#save-post').addEventListener('click', saveAdminPost);
   $('#close-detail').addEventListener('click', closeDetail);
   $('#approve-btn').addEventListener('click', approveCurrent);
   $('#reject-btn').addEventListener('click', rejectCurrent);
@@ -413,6 +545,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!button) return;
     const id = Number(button.dataset.id);
     if (button.dataset.action === 'review') openReview(id);
+    if (button.dataset.action === 'admin-post-edit') editAdminPost(id);
+    if (button.dataset.action === 'admin-post-delete') deleteAdminPost(id);
     if (button.dataset.action === 'report-offline') resolveReport(id, 'OFFLINE');
     if (button.dataset.action === 'report-dismiss') resolveReport(id, 'DISMISS');
     if (button.dataset.action === 'appeal-approve') resolveAppeal(id, true);

@@ -34,6 +34,7 @@
     <nav class="tabs">
       <button data-tab="dashboard" class="active">概览</button>
       <button data-tab="pending">待审核 <span id="badge-pending" class="badge"></span></button>
+      <button data-tab="content">内容管理</button>
       <button data-tab="reports">举报 <span id="badge-reports" class="badge"></span></button>
       <button data-tab="appeals">申诉 <span id="badge-appeals" class="badge"></span></button>
       <button data-tab="certifications">认证 <span id="badge-certifications" class="badge"></span></button>
@@ -57,6 +58,36 @@
           <button id="refresh-pending" class="ghost">刷新</button>
         </div>
         <div id="pending-list" class="list"></div>
+      </section>
+
+      <section id="tab-content" class="tab-panel">
+        <div class="panel-head">
+          <h2>内容管理</h2>
+          <button id="new-post" class="primary">新增发布</button>
+        </div>
+        <div class="panel">
+          <h3 id="post-form-title">新增发布</h3>
+          <input id="post-id" type="hidden" />
+          <div class="post-form-grid">
+            <label>分类<select id="post-category"></select></label>
+            <label>站点<select id="post-site"></select></label>
+            <label>标题<input id="post-title" placeholder="请输入标题" /></label>
+            <label>联系人 / 商家名称<input id="post-contact-name" placeholder="招工/转让/推广必填" /></label>
+            <label>联系电话<input id="post-contact-phone" placeholder="必填" /></label>
+            <label>详细地址<input id="post-address" placeholder="招工/转让/推广必填" /></label>
+            <label>正文格式<select id="post-format"><option value="PLAIN">纯文本</option><option value="RICH">富文本</option></select></label>
+            <label>图片 URL（逗号分隔）<input id="post-images" placeholder="/uploads/a.jpg,https://..." /></label>
+            <label>视频 URL<input id="post-video" placeholder="可选" /></label>
+            <label class="wide">正文<textarea id="post-content" rows="5" placeholder="正文"></textarea></label>
+            <label class="wide">扩展数据 JSON<textarea id="post-extra" rows="4" placeholder='{"jobPosition":"平车工"}'></textarea></label>
+          </div>
+          <div class="row-actions">
+            <button id="save-post" class="primary">保存发布</button>
+            <button id="cancel-post" class="ghost">清空表单</button>
+          </div>
+        </div>
+        <div class="panel-head" style="margin-top:18px"><h3>已发布内容</h3><button id="refresh-content" class="ghost">刷新</button></div>
+        <div id="admin-posts" class="list"></div>
       </section>
 
       <section id="tab-reports" class="tab-panel">

@@ -45,6 +45,24 @@ Page({
     if (!MONETIZATION_ENABLED) { wx.showToast({ title: '暂未开放在线支付', icon: 'none' }); return }
     wx.navigateTo({ url: `/pages/pin-purchase/index?postId=${event.currentTarget.dataset.id}` })
   },
+  editPost(event: WechatMiniprogram.TouchEvent) {
+    wx.navigateTo({ url: `/pages/publish/index?id=${event.currentTarget.dataset.id}` })
+  },
+  deletePost(event: WechatMiniprogram.TouchEvent) {
+    const id = String(event.currentTarget.dataset.id)
+    wx.showModal({
+      title: '删除信息',
+      content: '删除后将从“我的发布”和首页移除，确定删除吗？',
+      confirmText: '删除',
+      confirmColor: '#d92d20',
+      success: result => {
+        if (!result.confirm) return
+        api.deletePost(id)
+          .then(() => { wx.showToast({ title: '已删除', icon: 'success' }); this.load() })
+          .catch((error: any) => wx.showToast({ title: error?.message || '删除失败', icon: 'none' }))
+      }
+    })
+  },
   renew(event: WechatMiniprogram.TouchEvent) {
     const id = String(event.currentTarget.dataset.id)
     wx.showModal({

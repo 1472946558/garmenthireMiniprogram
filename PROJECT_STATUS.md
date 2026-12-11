@@ -78,6 +78,19 @@
 
 详细记录见 [`docs/REAL_DEVICE_ACCEPTANCE.md`](docs/REAL_DEVICE_ACCEPTANCE.md)。
 
+## P0-14 六类信息商用 CRUD（2026-12-11）
+
+状态：`CODE_COMPLETE / ADMIN_UI_VERIFIED`
+
+- 用户：新增、查看、编辑、删除、过期重发；编辑后重新审核。
+- 管理后台新增“内容管理”：管理员新增/编辑/删除/查看，直接发布并写审计。
+- 六类业务共用真实接口，通过分类和 `extraData` 区分。
+- 删除为软删除 `DELETED`，首页/我的发布/admin 列表不再展示。
+- 后台内容管理页面已用无头 Chrome 验证。
+- 全量测试 45 项通过。
+
+详细记录见 [`docs/COMMERCIAL_CRUD.md`](docs/COMMERCIAL_CRUD.md)。
+
 ## P0-13 低风险发帖自动通过（2026-12-11）
 
 状态：`PRODUCTION_ENABLED / SAFE_LANE`

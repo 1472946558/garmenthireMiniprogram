@@ -84,7 +84,7 @@ public class PostFeedService {
                 "COALESCE(" + activeRefresh + ",p.refresh_at,p.published_at) ranking_at," +
                 "CASE WHEN ? IS NOT NULL AND EXISTS (SELECT 1 FROM favorites f WHERE f.post_id=p.id AND f.user_id=?) THEN TRUE ELSE FALSE END is_favorited" +
                 " FROM posts p JOIN categories c ON c.id=p.category_id JOIN sites s ON s.id=p.site_id JOIN users u ON u.id=p.user_id" +
-                " WHERE p.id=? AND s.enabled=TRUE AND c.enabled=TRUE AND ((p.status='PUBLISHED' AND p.published_at IS NOT NULL AND (p.expire_at IS NULL OR p.expire_at > CURRENT_TIMESTAMP)) OR p.user_id=?)";
+                " WHERE p.id=? AND s.enabled=TRUE AND c.enabled=TRUE AND ((p.status='PUBLISHED' AND p.published_at IS NOT NULL AND (p.expire_at IS NULL OR p.expire_at > CURRENT_TIMESTAMP)) OR (p.user_id=? AND p.status<>'DELETED'))";
         return jdbc.query(sql, (rs, n) -> {
             String content = rs.getString("content");
             String contentFormat = rs.getString("content_format");

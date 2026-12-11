@@ -75,3 +75,9 @@ h3 { font-size: 16px; margin: 0 0 10px; }
   .review-actions { grid-template-columns: 1fr; }
   .content { padding: 16px; }
 }
+
+.post-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; margin-top: 14px; }
+.post-form-grid label { display: flex; flex-direction: column; gap: 6px; color: #475467; font-size: 13px; }
+.post-form-grid label.wide { grid-column: 1 / -1; }
+.post-form-grid input, .post-form-grid select, .post-form-grid textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; font-size: 14px; background: #fff; }
+@media (max-width: 760px) { .post-form-grid { grid-template-columns: 1fr; } }
