@@ -41,6 +41,8 @@ public class PostMutationController {
         String sourceContent = request.content() == null ? "" : request.content();
         String content = "RICH".equals(contentFormat) ? RichTextSanitizer.sanitize(sourceContent) : sourceContent;
         if (content.isBlank()) throw new IllegalArgumentException("正文不能为空");
+        String contactPhone = request.contactPhone() == null ? "" : request.contactPhone().trim();
+        if (contactPhone.isBlank()) throw new IllegalArgumentException("请填写联系电话");
         ContentSafetyService.SafetyResult safety = contentSafetyService.check(request.title(), content);
         if (!safety.passed()) throw new IllegalArgumentException(safety.message());
         String imagesJson = normalizeImages(request.imagesJson());
@@ -57,7 +59,7 @@ public class PostMutationController {
                     """, Statement.RETURN_GENERATED_KEYS);
             ps.setLong(1, userId); ps.setLong(2, request.categoryId()); ps.setLong(3, request.siteId());
             ps.setString(4, request.title()); ps.setString(5, content); ps.setString(6, request.extraData() == null ? "{}" : request.extraData());
-            ps.setString(7, request.contactName()); ps.setString(8, request.contactPhone()); ps.setString(9, request.addressText());
+            ps.setString(7, request.contactName()); ps.setString(8, contactPhone); ps.setString(9, request.addressText());
             ps.setString(10, imagesJson); ps.setString(11, videoUrl); ps.setString(12, contentFormat); ps.setTimestamp(13, expireAt);
             return ps;
         }, keyHolder);
@@ -71,7 +73,7 @@ public class PostMutationController {
                     """, Statement.RETURN_GENERATED_KEYS);
             ps.setLong(1, postId); ps.setLong(2, userId); ps.setLong(3, request.siteId()); ps.setLong(4, request.categoryId());
             ps.setString(5, request.title()); ps.setString(6, content); ps.setString(7, request.addressText());
-            ps.setString(8, request.contactName()); ps.setString(9, request.contactPhone());
+            ps.setString(8, request.contactName()); ps.setString(9, contactPhone);
             ps.setString(10, imagesJson); ps.setString(11, videoUrl); ps.setString(12, contentFormat);
             return ps;
         }, revisionKey);
