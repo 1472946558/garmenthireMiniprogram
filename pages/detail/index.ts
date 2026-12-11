@@ -1,4 +1,4 @@
-import { api, PostSummary } from '../../services/api'
+import { api, CategoryField, PostSummary } from '../../services/api'
 import { ensureLogin, getToken, getUser } from '../../services/session'
 import { parseCertBadges } from '../../services/cert-badges'
 import { MONETIZATION_ENABLED } from '../../config/features'
@@ -33,9 +33,15 @@ Page({
   load() {
     if (!this.data.postId) return this.setData({ loading: false, error: '信息编号缺失' })
     this.setData({ loading: true, error: '' })
-    Promise.all([api.postDetail(this.data.postId), api.publicConfig()]).then(([post, config]) => {
+    api.postDetail(this.data.postId).then(post => {
+      const fieldsPromise = api.categoryFields(String(post.categoryId)).catch(() => [] as CategoryField[])
+      return Promise.all([Promise.resolve(post), api.publicConfig(), fieldsPromise])
+    }).then(([post, config, fieldDefs]) => {
       const extra = this.parseExtra(post.extraData)
-      const fields = (FIELD_KEYS[post.categoryCode] || []).map(item => ({ label: item.label, value: String(extra[item.key] || '') })).filter(item => item.value.trim())
+      const keys = fieldDefs.length
+        ? fieldDefs.map(field => ({ key: field.key, label: field.label }))
+        : (FIELD_KEYS[post.categoryCode] || [])
+      const fields = keys.map(item => ({ label: item.label, value: String(extra[item.key] || '') })).filter(item => item.value.trim())
       const images = Array.isArray(post.images) && post.images.length ? post.images.filter(item => typeof item === 'string') : (Array.isArray(extra.images) ? extra.images.filter(item => typeof item === 'string') : [])
       const expireLabel = post.expireAt ? this.formatDate(post.expireAt) : ''
       const isOwner = Boolean(getUser()?.id && String(getUser()?.id) === String(post.userId))

@@ -35,6 +35,7 @@
       <button data-tab="dashboard" class="active">概览</button>
       <button data-tab="pending">待审核 <span id="badge-pending" class="badge"></span></button>
       <button data-tab="content">内容管理</button>
+      <button data-tab="fields">字段管理</button>
       <button data-tab="reports">举报 <span id="badge-reports" class="badge"></span></button>
       <button data-tab="appeals">申诉 <span id="badge-appeals" class="badge"></span></button>
       <button data-tab="certifications">认证 <span id="badge-certifications" class="badge"></span></button>
@@ -88,6 +89,32 @@
         </div>
         <div class="panel-head" style="margin-top:18px"><h3>已发布内容</h3><button id="refresh-content" class="ghost">刷新</button></div>
         <div id="admin-posts" class="list"></div>
+      </section>
+
+      <section id="tab-fields" class="tab-panel">
+        <div class="panel-head"><h2>业务字段管理</h2><button id="refresh-fields" class="ghost">刷新</button></div>
+        <div class="panel">
+          <label class="field-category-label">选择分类<select id="field-category"></select></label>
+          <div id="fields-list" class="list" style="margin-top:14px"></div>
+        </div>
+        <div class="panel">
+          <h3 id="field-form-title">新增字段</h3>
+          <input id="field-id" type="hidden" />
+          <div class="post-form-grid">
+            <label>字段标识<input id="field-key" placeholder="如 jobPosition" /></label>
+            <label>字段名称<input id="field-label" placeholder="如 招聘职位" /></label>
+            <label>类型<select id="field-type"><option value="TEXT">文本</option><option value="TEXTAREA">多行文本</option><option value="NUMBER">数字</option><option value="SELECT">下拉选择</option></select></label>
+            <label>排序<input id="field-sort" type="number" value="10" /></label>
+            <label>选项（逗号分隔，仅下拉用）<input id="field-options" placeholder="男,女,不公开" /></label>
+            <label>占位提示<input id="field-placeholder" placeholder="选填" /></label>
+            <label class="inline-check"><input id="field-required" type="checkbox" /> 必填</label>
+            <label class="inline-check"><input id="field-enabled" type="checkbox" checked /> 启用</label>
+          </div>
+          <div class="row-actions">
+            <button id="save-field" class="primary">保存字段</button>
+            <button id="clear-field" class="ghost">清空</button>
+          </div>
+        </div>
       </section>
 
       <section id="tab-reports" class="tab-panel">

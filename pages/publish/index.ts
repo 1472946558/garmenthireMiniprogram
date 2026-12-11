@@ -1,11 +1,11 @@
-import { api, Category, FilterOption, Site } from '../../services/api'
+import { api, Category, CategoryField, FilterOption, Site } from '../../services/api'
 import { ensureLogin } from '../../services/session'
 import { PUBLISH_CATEGORY_META, PUBLISH_CATEGORY_ORDER, PublishCategoryCode } from './form-config'
 
 Page({
   data: {
     categoryId: '', categoryCode: 'RECRUIT' as PublishCategoryCode, categoryName: '招工', formTitle: '发布招工', feeLabel: '免费',
-    categories: [] as Category[], categoryMeta: PUBLISH_CATEGORY_META,
+    categories: [] as Category[], categoryMeta: PUBLISH_CATEGORY_META, businessFields: [] as Array<CategoryField & { value: string; optionIndex: number }>,
     siteId: '2', siteName: '海珠区', sites: [] as Site[], siteIndex: 0,
     subSiteId: '', subSiteName: '', subSites: [] as Site[], subSiteIndex: 0,
     showSitePicker: false, pickerSiteIndex: 0, pickerSubSites: [] as Site[], pickerSubSiteIndex: 0,
@@ -69,6 +69,7 @@ Page({
           selectedFilterIds: selectedIds, selectedFilterNames: selectedNames, selectedFilterIndex: -1
         })
         wx.setNavigationBarTitle({ title: `编辑${post.categoryName}` })
+        this.loadFields(String(post.categoryId), extra)
         this.loadFilters(code)
         if (parent) api.siteChildren(String(parent.id)).then(subSites => this.setData({ subSites })).catch(() => {})
       })
@@ -85,6 +86,7 @@ Page({
       const code = category.code as PublishCategoryCode
       this.setData({ categories: ordered, categoryId: String(category.id), categoryCode: code, categoryName: category.name, formTitle: PUBLISH_CATEGORY_META[code].title, feeLabel: '免费' })
       wx.setNavigationBarTitle({ title: category.name })
+      this.loadFields(String(category.id))
       this.loadFilters(category.code)
     }).catch(() => this.setData({ error: '分类加载失败，请稍后重试' }))
   },
@@ -121,6 +123,30 @@ Page({
     const parent = this.data.sites[this.data.pickerSiteIndex]
     if (!parent) return
     this.setData({ siteIndex: this.data.pickerSiteIndex, siteId: String(parent.id), siteName: parent.name, subSites: this.data.pickerSubSites, subSiteIndex: 0, subSiteId: '', subSiteName: '', showSitePicker: false })
+  },
+  loadFields(categoryId: string, values: Record<string, any> = {}) {
+    api.categoryFields(categoryId).then(fields => {
+      const businessFields = fields.map(field => {
+        const value = String(values[field.key] == null ? '' : values[field.key])
+        const optionIndex = field.fieldType === 'SELECT' ? Math.max(0, (field.options || []).indexOf(value)) : 0
+        return { ...field, value, optionIndex }
+      })
+      this.setData({ businessFields })
+    }).catch(() => this.setData({ error: '业务字段加载失败，请稍后重试' }))
+  },
+  onBusinessInput(event: WechatMiniprogram.Input) {
+    const index = Number(event.currentTarget.dataset.index)
+    this.setData({ [`businessFields[${index}].value`]: event.detail.value })
+  },
+  onBusinessPicker(event: WechatMiniprogram.PickerChange) {
+    const index = Number(event.currentTarget.dataset.index)
+    const field = this.data.businessFields[index]
+    if (!field) return
+    const optionIndex = Number(event.detail.value)
+    this.setData({
+      [`businessFields[${index}].optionIndex`]: optionIndex,
+      [`businessFields[${index}].value`]: field.options?.[optionIndex] || ''
+    })
   },
   loadFilters(categoryCode: string) {
     const needsDictionary = ['RENT_TRANSFER', 'OUTSOURCE'].includes(categoryCode)
@@ -225,16 +251,16 @@ Page({
   removeVideo() { this.setData({ videoUrl: '', videoName: '' }); },
   valueForSubmit() {
     const code = this.data.categoryCode
-    const title = code === 'RESUME' ? `${this.data.resumeName || '求职者'}${this.data.jobSeeking ? `｜求${this.data.jobSeeking}` : '｜求职信息'}` : this.data.title.trim()
-    const contactName = code === 'RESUME' ? this.data.resumeName.trim() : code === 'PROMOTION' ? this.data.merchantName.trim() : this.data.contactName.trim()
+    const dynamic: Record<string, string> = {}
+    this.data.businessFields.forEach(field => { dynamic[field.key] = String(field.value || '').trim() })
+    const resumeName = dynamic.resumeName || ''
+    const jobSeeking = dynamic.jobSeeking || ''
+    const title = code === 'RESUME' ? `${resumeName || '求职者'}${jobSeeking ? `｜求${jobSeeking}` : '｜求职信息'}` : this.data.title.trim()
+    const contactName = code === 'RESUME' ? resumeName : code === 'PROMOTION' ? (dynamic.merchantName || '') : this.data.contactName.trim()
     const extraData = {
+      ...dynamic,
       schemaVersion: 'T02-A', categoryCode: code, subSiteId: this.data.subSiteId || null, subSiteName: this.data.subSiteName || null,
-      filterOptionIds: this.data.selectedFilterIds, filterOptionNames: this.data.selectedFilterNames,
-      jobPosition: this.data.jobPosition, jobCount: this.data.jobCount, salary: this.data.salary, transferType: this.data.transferType, area: this.data.area, price: this.data.price,
-      garmentType: this.data.garmentType, process: this.data.process, quantity: this.data.quantity, unitPrice: this.data.unitPrice, deliveryDate: this.data.deliveryDate,
-      sourceType: this.data.sourceType, demandQuantity: this.data.demandQuantity, priceRequirement: this.data.priceRequirement,
-      resumeName: this.data.resumeName, age: this.data.age, gender: this.data.gender, jobSeeking: this.data.jobSeeking, expectedLocation: this.data.expectedLocation, experience: this.data.experience,
-      merchantName: this.data.merchantName, service: this.data.service
+      filterOptionIds: this.data.selectedFilterIds, filterOptionNames: this.data.selectedFilterNames
     }
     return { title, contactName, extraData: JSON.stringify(extraData) }
   },
@@ -245,9 +271,10 @@ Page({
     const value = this.valueForSubmit()
     const bodyText = this.data.contentFormat === 'RICH' ? this.data.contentText : this.data.content
     const contactRequired = ['RECRUIT', 'RENT_TRANSFER', 'PROMOTION'].includes(this.data.categoryCode)
+    const missingField = this.data.businessFields.find(field => field.required && !String(field.value || '').trim())
     if (!this.data.categoryId || !value.title.trim() || !bodyText.trim() || !this.data.contactPhone.trim()
-      || (contactRequired && !value.contactName.trim()) || (contactRequired && !this.data.addressText.trim())) {
-      this.setData({ error: '请填写标题、正文、联系电话、联系人和详细地址' })
+      || (contactRequired && !value.contactName.trim()) || (contactRequired && !this.data.addressText.trim()) || missingField) {
+      this.setData({ error: missingField ? `请填写${missingField.label}` : '请填写标题、正文、联系电话、联系人和详细地址' })
       return
     }
     this.setData({ submitting: true, error: '' })

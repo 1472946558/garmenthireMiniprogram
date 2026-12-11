@@ -78,6 +78,19 @@
 
 详细记录见 [`docs/REAL_DEVICE_ACCEPTANCE.md`](docs/REAL_DEVICE_ACCEPTANCE.md)。
 
+## P0-15 六大业务字段动态管理（2026-12-11）
+
+状态：`CODE_COMPLETE / FIELD_CRUD_ENABLED`
+
+- 新增 `category_fields`，管理员可新增/编辑/启用/删除六类业务字段。
+- 支持 TEXT / TEXTAREA / NUMBER / SELECT、必填、排序、下拉选项。
+- 前台发布页和详情页改为按后台字段配置动态渲染。
+- 后端校验必填业务字段。
+- 生产 V13 已应用；后台「字段管理」页面已验证。
+- 全量测试 46 项通过。
+
+详细记录见 [`docs/CATEGORY_FIELDS.md`](docs/CATEGORY_FIELDS.md)。
+
 ## P0-14 六类信息商用 CRUD（2026-12-11）
 
 状态：`CODE_COMPLETE / ADMIN_UI_VERIFIED`

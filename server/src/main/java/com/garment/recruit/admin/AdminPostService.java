@@ -23,11 +23,14 @@ public class AdminPostService {
     private final JdbcTemplate jdbc;
     private final ObjectMapper objectMapper;
     private final AdminAuditService audit;
+    private final CategoryFieldService categoryFieldService;
 
-    public AdminPostService(JdbcTemplate jdbc, ObjectMapper objectMapper, AdminAuditService audit) {
+    public AdminPostService(JdbcTemplate jdbc, ObjectMapper objectMapper, AdminAuditService audit,
+                            CategoryFieldService categoryFieldService) {
         this.jdbc = jdbc;
         this.objectMapper = objectMapper;
         this.audit = audit;
+        this.categoryFieldService = categoryFieldService;
     }
 
     @Transactional
@@ -156,6 +159,7 @@ public class AdminPostService {
         }
         String extraData = request.extraData() == null || request.extraData().isBlank() ? "{}" : request.extraData();
         try { objectMapper.readTree(extraData); } catch (Exception e) { throw new IllegalArgumentException("扩展数据必须是 JSON"); }
+        categoryFieldService.validateValues(request.categoryId(), extraData);
         return new Normalized(request.categoryId(), request.siteId(), categoryCode, title, content, format,
                 contactName, phone, address, normalizeImages(request.imagesJson()), emptyToNull(request.videoUrl()), extraData);
     }

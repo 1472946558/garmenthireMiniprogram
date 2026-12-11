@@ -3,6 +3,7 @@ package com.garment.recruit.post;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.garment.recruit.admin.CategoryFieldService;
 import com.garment.recruit.auth.AuthContext;
 import com.garment.recruit.common.ApiResponse;
 import com.garment.recruit.common.DbKeys;
@@ -27,16 +28,19 @@ public class PostMutationController {
     private final ContentSafetyService contentSafetyService;
     private final PostSecurityService postSecurityService;
     private final PostAutoApproveService autoApproveService;
+    private final CategoryFieldService categoryFieldService;
     private final ObjectMapper objectMapper;
 
     public PostMutationController(JdbcTemplate jdbc, ContentSafetyService contentSafetyService,
                                   PostSecurityService postSecurityService,
                                   PostAutoApproveService autoApproveService,
+                                  CategoryFieldService categoryFieldService,
                                   ObjectMapper objectMapper) {
         this.jdbc = jdbc;
         this.contentSafetyService = contentSafetyService;
         this.postSecurityService = postSecurityService;
         this.autoApproveService = autoApproveService;
+        this.categoryFieldService = categoryFieldService;
         this.objectMapper = objectMapper;
     }
 
@@ -58,6 +62,7 @@ public class PostMutationController {
         String addressText = request.addressText() == null ? "" : request.addressText().trim();
         if (contactRequired && contactName.isBlank()) throw new IllegalArgumentException("请填写联系人/商家名称");
         if (contactRequired && addressText.isBlank()) throw new IllegalArgumentException("请填写详细地址");
+        categoryFieldService.validateValues(request.categoryId(), request.extraData());
         ContentSafetyService.SafetyResult safety = contentSafetyService.check(request.title(), content);
         if (!safety.passed()) throw new IllegalArgumentException(safety.message());
         String openid = jdbc.queryForObject("SELECT openid FROM users WHERE id=?", String.class, userId);
@@ -127,6 +132,7 @@ public class PostMutationController {
         String addressText = request.addressText() == null ? "" : request.addressText().trim();
         if (contactRequired && contactName.isBlank()) throw new IllegalArgumentException("请填写联系人/商家名称");
         if (contactRequired && addressText.isBlank()) throw new IllegalArgumentException("请填写详细地址");
+        categoryFieldService.validateValues(request.categoryId(), request.extraData());
         ContentSafetyService.SafetyResult safety = contentSafetyService.check(request.title(), content);
         if (!safety.passed()) throw new IllegalArgumentException(safety.message());
         String openid = jdbc.queryForObject("SELECT openid FROM users WHERE id=?", String.class, userId);

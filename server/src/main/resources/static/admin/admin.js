@@ -6,6 +6,7 @@ const state = {
   categories: [],
   sites: [],
   editingPostId: null,
+  editingFieldId: null,
   active: 'dashboard',
   currentReviewId: null
 };
@@ -88,7 +89,7 @@ async function login(event) {
 }
 
 async function loadAll() {
-  await Promise.allSettled([loadStats(), loadReasons(), loadPending(), loadAdminPosts(), loadReports(), loadAppeals(), loadCertifications(), loadSpot(), loadAudit()]);
+  await Promise.allSettled([loadStats(), loadReasons(), loadPending(), loadAdminPosts(), loadCategoryFields(), loadReports(), loadAppeals(), loadCertifications(), loadSpot(), loadAudit()]);
 }
 
 function switchTab(name) {
@@ -98,6 +99,7 @@ function switchTab(name) {
   if (name === 'dashboard') loadStats();
   if (name === 'pending') loadPending();
   if (name === 'content') loadAdminPosts();
+  if (name === 'fields') loadCategoryFields();
   if (name === 'reports') loadReports();
   if (name === 'appeals') loadAppeals();
   if (name === 'certifications') loadCertifications();
@@ -247,6 +249,8 @@ async function loadContentOptions() {
     state.sites = sites;
     const cat = $('#post-category');
     if (cat) cat.innerHTML = categories.map(item => `<option value="${item.id}">${escapeHtml(item.name)}</option>`).join('');
+    const fieldCat = $('#field-category');
+    if (fieldCat && !fieldCat.options.length) fieldCat.innerHTML = categories.map(item => `<option value="${item.id}">${escapeHtml(item.name)}</option>`).join('');
     const site = $('#post-site');
     if (site) {
       const levelTwo = sites.filter(item => item.level === 2);
@@ -361,6 +365,86 @@ async function deleteAdminPost(id) {
     await api(`/admin/posts/${id}`, { method: 'DELETE' });
     showToast('已删除');
     await loadAdminPosts();
+  } catch (err) { showToast(err.message); }
+}
+
+async function loadCategoryFields() {
+  try {
+    await loadContentOptions();
+    const categoryId = $('#field-category').value;
+    if (!categoryId) return;
+    const fields = await api(`/admin/category-fields?categoryId=${encodeURIComponent(categoryId)}`);
+    $('#fields-list').innerHTML = fields.length ? fields.map(field => `
+      <div class="row">
+        <div class="row-head">
+          <div>
+            <div class="row-title">${escapeHtml(field.label)} <span class="status">${escapeHtml(field.key)}</span></div>
+            <div class="row-meta">类型：${escapeHtml(field.fieldType)} · 排序：${field.sortOrder} · ${field.required ? '必填' : '选填'} · ${field.enabled ? '启用' : '停用'}</div>
+          </div>
+          <div><button class="primary" data-action="field-edit" data-id="${field.id}">编辑</button> <button class="danger" data-action="field-delete" data-id="${field.id}">删除</button></div>
+        </div>
+        <div class="row-meta">选项：${escapeHtml((field.options || []).join(' / ') || '-')} · 提示：${escapeHtml(field.placeholder || '-')}</div>
+      </div>
+    `).join('') : empty('该分类还没有字段');
+  } catch (err) { $('#fields-list').innerHTML = empty(err.message); }
+}
+
+function clearFieldForm() {
+  state.editingFieldId = null;
+  $('#field-id').value = '';
+  $('#field-key').value = '';
+  $('#field-label').value = '';
+  $('#field-type').value = 'TEXT';
+  $('#field-sort').value = '10';
+  $('#field-options').value = '';
+  $('#field-placeholder').value = '';
+  $('#field-required').checked = false;
+  $('#field-enabled').checked = true;
+  $('#field-form-title').textContent = '新增字段';
+  $('#save-field').textContent = '保存字段';
+}
+
+function editField(field) {
+  state.editingFieldId = field.id;
+  $('#field-id').value = field.id;
+  $('#field-key').value = field.key;
+  $('#field-label').value = field.label;
+  $('#field-type').value = field.fieldType;
+  $('#field-sort').value = field.sortOrder;
+  $('#field-options').value = (field.options || []).join(',');
+  $('#field-placeholder').value = field.placeholder || '';
+  $('#field-required').checked = field.required;
+  $('#field-enabled').checked = field.enabled;
+  $('#field-form-title').textContent = `编辑字段：${field.label}`;
+  $('#save-field').textContent = '保存修改';
+  $('#tab-fields').scrollIntoView({ behavior: 'smooth' });
+}
+
+async function saveField() {
+  const categoryId = Number($('#field-category').value);
+  const fieldKey = $('#field-key').value.trim();
+  const label = $('#field-label').value.trim();
+  const fieldType = $('#field-type').value;
+  const options = $('#field-options').value.split(',').map(item => item.trim()).filter(Boolean);
+  if (!categoryId || !fieldKey || !label) { showToast('请填写分类、字段标识、字段名称'); return; }
+  if (!/^[A-Za-z][A-Za-z0-9_]{1,39}$/.test(fieldKey)) { showToast('字段标识必须以字母开头，2-40 位'); return; }
+  if (fieldType === 'SELECT' && !options.length) { showToast('下拉字段请填写选项'); return; }
+  const body = { categoryId, fieldKey, label, fieldType, required: $('#field-required').checked, enabled: $('#field-enabled').checked, placeholder: $('#field-placeholder').value.trim(), options, sortOrder: Number($('#field-sort').value) || 0 };
+  try {
+    if (state.editingFieldId) await api(`/admin/category-fields/${state.editingFieldId}`, { method: 'PUT', body });
+    else await api('/admin/category-fields', { method: 'POST', body });
+    showToast(state.editingFieldId ? '字段已修改' : '字段已新增');
+    clearFieldForm();
+    await loadCategoryFields();
+  } catch (err) { showToast(err.message); }
+}
+
+async function deleteField(id) {
+  if (!confirm('确定删除这个字段？已经填写过该字段的信息不会自动清空。')) return;
+  try {
+    await api(`/admin/category-fields/${id}`, { method: 'DELETE' });
+    showToast('字段已删除');
+    await loadCategoryFields();
   } catch (err) { showToast(err.message); }
 }
 
@@ -536,6 +620,10 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#new-post').addEventListener('click', () => resetPostForm());
   $('#cancel-post').addEventListener('click', () => resetPostForm());
   $('#save-post').addEventListener('click', saveAdminPost);
+  $('#refresh-fields').addEventListener('click', loadCategoryFields);
+  $('#field-category').addEventListener('change', loadCategoryFields);
+  $('#save-field').addEventListener('click', saveField);
+  $('#clear-field').addEventListener('click', clearFieldForm);
   $('#close-detail').addEventListener('click', closeDetail);
   $('#approve-btn').addEventListener('click', approveCurrent);
   $('#reject-btn').addEventListener('click', rejectCurrent);
@@ -547,6 +635,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (button.dataset.action === 'review') openReview(id);
     if (button.dataset.action === 'admin-post-edit') editAdminPost(id);
     if (button.dataset.action === 'admin-post-delete') deleteAdminPost(id);
+    if (button.dataset.action === 'field-edit') { const field = state.editingFieldId; api(`/admin/category-fields?categoryId=${encodeURIComponent($('#field-category').value)}`).then(list => { const item = list.find(x => String(x.id) === String(id)); if (item) editField(item); }); }
+    if (button.dataset.action === 'field-delete') deleteField(id);
     if (button.dataset.action === 'report-offline') resolveReport(id, 'OFFLINE');
     if (button.dataset.action === 'report-dismiss') resolveReport(id, 'DISMISS');
     if (button.dataset.action === 'appeal-approve') resolveAppeal(id, true);

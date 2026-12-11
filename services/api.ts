@@ -28,6 +28,7 @@ export interface WalletOrder { userId?: string; orderNo: string; coins: number; 
 export interface PinConfig { priceFen: number; dayHours: number; intervalMinutes: number; maxDays: number; maxTotalDays: number; shareTip: string }
 export interface PinStatus { postId: string; pinned: boolean; pinType: string; endAt?: string; remainingDays: number; config: PinConfig }
 export interface PinOrder { orderId: string; orderNo: string; postId: string; title: string; days: number; amountFen: number; status: string; paymentMode: string; createdAt?: string; paidAt?: string; pinEndAt?: string }
+export interface CategoryField { id: string; categoryId: string; key: string; label: string; fieldType: 'TEXT' | 'TEXTAREA' | 'NUMBER' | 'SELECT'; required: boolean; placeholder?: string; options?: string[]; sortOrder: number; enabled: boolean }
 export interface MyPost { id: string; title: string; contentText?: string; status: string; categoryName: string; siteName: string; createdAt?: string; publishedAt?: string; expireAt?: string; pinEndAt?: string }
 export interface UploadResult { url: string; mediaType: string; size: number }
 export interface MyCertification { id: number; type: string; status: string; rejectReason?: string; expireAt?: string; createdAt?: string; reviewedAt?: string }
@@ -93,6 +94,7 @@ export const api = {
   me: () => request<AuthUser>('/me'),
   logout: () => request<void>('/auth/logout', { method: 'POST' }),
   categories: () => request<Category[]>('/categories').then(categories => categories.map(category => ({ ...category, id: String(category.id) }))),
+  categoryFields: (categoryId: string) => request<CategoryField[]>(`/categories/${encodeURIComponent(categoryId)}/fields`).then(fields => fields.map(field => ({ ...field, id: String(field.id), categoryId: String(field.categoryId), options: field.options || [] }))),
   sites: () => request<Site[]>('/sites').then(sites => sites.map(site => ({
     ...site,
     id: String(site.id),

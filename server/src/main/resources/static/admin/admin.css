@@ -81,3 +81,5 @@ h3 { font-size: 16px; margin: 0 0 10px; }
 .post-form-grid label.wide { grid-column: 1 / -1; }
 .post-form-grid input, .post-form-grid select, .post-form-grid textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; font-size: 14px; background: #fff; }
 @media (max-width: 760px) { .post-form-grid { grid-template-columns: 1fr; } }
+
+.field-category-label { display: flex; align-items: center; gap: 10px; color: #475467; font-size: 14px; }.field-category-label select { padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }.inline-check { flex-direction: row !important; align-items: center; gap: 8px !important; }.inline-check input { width: auto !important; }
