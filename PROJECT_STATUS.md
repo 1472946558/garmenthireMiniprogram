@@ -78,6 +78,19 @@
 
 详细记录见 [`docs/REAL_DEVICE_ACCEPTANCE.md`](docs/REAL_DEVICE_ACCEPTANCE.md)。
 
+## P0-13 低风险发帖自动通过（2026-12-11）
+
+状态：`PRODUCTION_ENABLED / SAFE_LANE`
+
+- 无图片、无视频、手机号已绑定、微信文本 PASS、无举报/驳回/重复，自动 PUBLISHED。
+- 每天最多 3 条自动通过；超出、带图/视频、REVIEW/RISKY/ERROR 转人工。
+- 自动通过写审计日志 `AUTO_APPROVE_LOW_RISK`。
+- 前端提交成功弹窗区分“发布成功/提交审核”。
+- 生产实测无图信息自动发布；测试数据已清理。
+- 全量测试 43 项通过。
+
+详细记录见 [`docs/AUTO_APPROVE_LOW_RISK.md`](docs/AUTO_APPROVE_LOW_RISK.md)。
+
 ## P0-12 微信内容安全接入（2026-12-11）
 
 状态：`TEXT_ENABLED / MEDIA_CALLBACK_READY`

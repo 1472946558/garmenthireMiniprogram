@@ -205,7 +205,12 @@ Page({
     }
     this.setData({ submitting: true, error: '' })
     api.createPost({ siteId: Number(this.data.subSiteId || this.data.siteId), categoryId: Number(this.data.categoryId), title: value.title.trim(), content: this.data.content.trim(), contentFormat: this.data.contentFormat, addressText: this.data.addressText.trim(), contactName: value.contactName || '未填写', contactPhone: this.data.contactPhone.trim(), imagesJson: JSON.stringify(this.data.images), videoUrl: this.data.videoUrl, extraData: value.extraData })
-      .then(() => wx.showModal({ title: '提交成功', content: '信息已提交审核，审核通过后会显示在对应站点首页。', showCancel: false, success: () => wx.switchTab({ url: '/pages/home/index' }) }))
+      .then(result => wx.showModal({
+        title: result.status === 'PUBLISHED' ? '发布成功' : '提交成功',
+        content: result.status === 'PUBLISHED' ? '信息已通过低风险自动审核，已展示在首页。' : '信息已提交审核，审核通过后会显示在对应站点首页。',
+        showCancel: false,
+        success: () => wx.switchTab({ url: '/pages/home/index' })
+      }))
       .catch((error: any) => {
         const expired = error?.statusCode === 401
         this.setData({ error: expired ? '登录已失效，请重新微信登录后再提交' : (error?.message || '提交失败，请稍后重试') })

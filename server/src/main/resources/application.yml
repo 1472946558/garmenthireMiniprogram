@@ -21,6 +21,8 @@ management:
 app:
   payment-mode: WECHAT
   monetization-enabled: ${MONETIZATION_ENABLED:false}
+  auto-approve-low-risk: ${AUTO_APPROVE_LOW_RISK:false}
+  auto-approve-daily-limit: ${AUTO_APPROVE_DAILY_LIMIT:3}
   upload-dir: ${UPLOAD_DIR:uploads}
   public-base-url: ${PUBLIC_BASE_URL:https://api.yyfzq.cn}
   auth:

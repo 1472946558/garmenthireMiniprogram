@@ -25,13 +25,17 @@ public class PostMutationController {
     private final JdbcTemplate jdbc;
     private final ContentSafetyService contentSafetyService;
     private final PostSecurityService postSecurityService;
+    private final PostAutoApproveService autoApproveService;
     private final ObjectMapper objectMapper;
 
     public PostMutationController(JdbcTemplate jdbc, ContentSafetyService contentSafetyService,
-                                  PostSecurityService postSecurityService, ObjectMapper objectMapper) {
+                                  PostSecurityService postSecurityService,
+                                  PostAutoApproveService autoApproveService,
+                                  ObjectMapper objectMapper) {
         this.jdbc = jdbc;
         this.contentSafetyService = contentSafetyService;
         this.postSecurityService = postSecurityService;
+        this.autoApproveService = autoApproveService;
         this.objectMapper = objectMapper;
     }
 
@@ -93,7 +97,9 @@ public class PostMutationController {
         Long revisionId = DbKeys.requireId(revisionKey);
         jdbc.update("UPDATE posts SET pending_revision_id=? WHERE id=?", revisionId, postId);
         postSecurityService.recordChecks(postId, imagesJson, openid, textCheck);
-        return ApiResponse.ok(new PostMutation(String.valueOf(postId), "PENDING"));
+        boolean autoApproved = autoApproveService.tryApprove(postId, userId, revisionId, request.title(), content,
+                textCheck.status(), imagesJson, videoUrl);
+        return ApiResponse.ok(new PostMutation(String.valueOf(postId), autoApproved ? "PUBLISHED" : "PENDING"));
     }
 
     @PostMapping("/admin/posts/{id}/review")
