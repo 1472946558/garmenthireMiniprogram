@@ -7,7 +7,7 @@ Page({
   data: { monetizationEnabled: MONETIZATION_ENABLED, siteName: '海珠区', siteId: '', tempSiteId: '', activeSubSiteId: '', keyword: '', currentUserId: '', categories: [] as Category[], categoryTop: [] as Category[], categoryBottom: [] as Category[], siteGroups: [] as Array<{ id: string; name: string; children: Site[] }>, siteChildren: [] as Site[], showSitePicker: false, sitesLoading: false, sitesError: '', activeCategory: '', activeCategoryId: '', activeCategoryName: '首页', filterGroups: [] as FilterGroup[], filterOptions: [] as FilterOption[], visibleFilterOptions: [] as FilterOption[], activeFilterOptionId: '', filterExpanded: false, filterLoading: false, filterError: '', posts: [] as (PostSummary & { timeLabel: string; certBadgeList: ReturnType<typeof parseCertBadges> })[], total: 0, page: 1, hasMore: true, loading: false, loadingMore: false, error: '' },
   requestSeq: 0,
   lastToken: '',
-  onLoad() { this.lastToken = getToken(); this.setData({ currentUserId: getUser()?.id || '' }); this.syncSite(); this.loadCategories(); this.loadSites(); this.resetAndLoad() },
+  onLoad() { this.lastToken = getToken(); this.setData({ currentUserId: getUser()?.id || '' }); this.syncSite(); this.loadCategories(); this.loadSites(); this.resetAndLoad(); wx.showShareMenu({ withShareTicket: true }) },
   onShow() {
     const previousSiteId = this.data.siteId
     this.syncSite()
@@ -16,6 +16,17 @@ Page({
     this.lastToken = token
     this.setData({ currentUserId: getUser()?.id || '' })
     if (tokenChanged || (previousSiteId && previousSiteId !== this.data.siteId)) this.resetAndLoad()
+  },
+  onShareAppMessage(options: any) {
+    const id = options?.target?.dataset?.id
+    if (id) {
+      const post = this.data.posts.find(item => String(item.id) === String(id))
+      return { title: post?.title || '衣衣服装圈信息', path: `/pages/detail/index?id=${id}` }
+    }
+    return { title: '衣衣服装圈 · 服装行业信息', path: '/pages/home/index' }
+  },
+  onShareTimeline() {
+    return { title: '衣衣服装圈 · 服装行业信息' }
   },
   onPullDownRefresh() { this.resetAndLoad().finally(() => wx.stopPullDownRefresh()) },
   onReachBottom() { if (this.data.hasMore) this.loadPosts(false) },
@@ -76,6 +87,7 @@ Page({
     this.setData({ siteId: String(selected.id), siteName: displayName, siteChildren: [], activeSubSiteId: '', showSitePicker: false, page: 1, posts: [], total: 0, hasMore: true })
     this.loadSites(); this.loadPosts(true)
   },
+  noop() {},
   openPost(e: WechatMiniprogram.TouchEvent) { wx.navigateTo({ url: `/pages/detail/index?id=${e.currentTarget.dataset.id}` }) },
   openMyPosts() {
     if (!ensureLogin()) return

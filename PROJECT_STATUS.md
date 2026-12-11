@@ -78,6 +78,18 @@
 
 详细记录见 [`docs/REAL_DEVICE_ACCEPTANCE.md`](docs/REAL_DEVICE_ACCEPTANCE.md)。
 
+## P0-17 页面分享与落地页（2026-12-11）
+
+状态：`CODE_COMPLETE`
+
+- 首页/列表页补 `onShareAppMessage`、`onShareTimeline`。
+- 首页/列表卡片增加分享按钮，分享落地到对应详情。
+- 列表页分享保留站点/分类筛选。
+- 待审核本人预览仍隐藏分享。
+- 需要重新上传小程序版本。
+
+详细记录见 [`docs/SHARE.md`](docs/SHARE.md)。
+
 ## P0-16 手机号商家/老板身份（2026-12-11）
 
 状态：`PRODUCTION_ENABLED`
