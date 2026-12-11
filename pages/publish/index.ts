@@ -197,7 +197,12 @@ Page({
     if (!ensureLogin()) return
     const value = this.valueForSubmit()
     const bodyText = this.data.contentFormat === 'RICH' ? this.data.contentText : this.data.content
-    if (!this.data.categoryId || !value.title.trim() || !bodyText.trim() || !this.data.contactPhone.trim()) { this.setData({ error: '请填写标题、正文和联系电话' }); return }
+    const contactRequired = ['RECRUIT', 'RENT_TRANSFER', 'PROMOTION'].includes(this.data.categoryCode)
+    if (!this.data.categoryId || !value.title.trim() || !bodyText.trim() || !this.data.contactPhone.trim()
+      || (contactRequired && !value.contactName.trim()) || (contactRequired && !this.data.addressText.trim())) {
+      this.setData({ error: '请填写标题、正文、联系电话、联系人和详细地址' })
+      return
+    }
     this.setData({ submitting: true, error: '' })
     api.createPost({ siteId: Number(this.data.subSiteId || this.data.siteId), categoryId: Number(this.data.categoryId), title: value.title.trim(), content: this.data.content.trim(), contentFormat: this.data.contentFormat, addressText: this.data.addressText.trim(), contactName: value.contactName || '未填写', contactPhone: this.data.contactPhone.trim(), imagesJson: JSON.stringify(this.data.images), videoUrl: this.data.videoUrl, extraData: value.extraData })
       .then(() => wx.showModal({ title: '提交成功', content: '信息已提交审核，审核通过后会显示在对应站点首页。', showCancel: false, success: () => wx.switchTab({ url: '/pages/home/index' }) }))

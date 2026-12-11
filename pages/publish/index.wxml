@@ -42,7 +42,7 @@
         </view>
         <view wx:else class="media-add video-add" bindtap="chooseVideo">{{uploadingVideo ? '上传中…' : '+ 视频'}}</view>
       </view>
-      <input class="input" value="{{addressText}}" data-field="addressText" bindinput="onInput" placeholder="详细地址（选填）" />
+      <input class="input" value="{{addressText}}" data-field="addressText" bindinput="onInput" placeholder="详细地址（招工/转让/推广必填）" />
       <input class="input" value="{{contactPhone}}" data-field="contactPhone" bindinput="onInput" type="number" placeholder="联系电话" />
       <view wx:if="{{categoryCode !== 'RESUME' && categoryCode !== 'PROMOTION'}}" class="contact-name"><input class="input" value="{{contactName}}" data-field="contactName" bindinput="onInput" placeholder="联系人（选填）" /></view>
       <text class="privacy">联系方式将在审核通过后按授权公开展示，查看及拨打电话免费。</text>
