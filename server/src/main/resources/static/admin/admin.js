@@ -194,6 +194,7 @@ async function openReview(id) {
         <div class="k">联系人</div><div>${escapeHtml(item.contactName)} · ${escapeHtml(item.contactPhone)}</div>
         <div class="k">提交时间</div><div>${formatTime(item.createdAt)}</div>
         <div class="k">当前状态</div><div><span class="status ${escapeHtml(item.status)}">${escapeHtml(item.status)}</span></div>
+        <div class="k">机器审核</div><div>${escapeHtml(item.securityStatus || 'UNKNOWN')}</div>
         <div class="k">驳回记录</div><div>${escapeHtml(item.reviewReason || '-')}</div>
       </div>
       <div class="detail-content">${escapeHtml(item.content)}</div>

@@ -27,7 +27,7 @@ public class AdminReviewService {
                 SELECT p.id,p.title,p.content,c.name category_name,s.name site_name,
                        p.contact_name,p.contact_phone,p.user_id,u.nickname,u.openid,
                        p.created_at,p.status,COALESCE(r.images_json,'[]') images_json,
-                       p.extra_data,r.review_reason
+                       p.extra_data,r.review_reason,p.security_status
                 FROM posts p
                 JOIN categories c ON c.id=p.category_id
                 JOIN sites s ON s.id=p.site_id
@@ -45,7 +45,7 @@ public class AdminReviewService {
                 SELECT p.id,p.title,p.content,c.name category_name,s.name site_name,
                        p.contact_name,p.contact_phone,p.user_id,u.nickname,u.openid,
                        p.created_at,p.status,COALESCE(r.images_json,'[]') images_json,
-                       p.extra_data,r.review_reason
+                       p.extra_data,r.review_reason,p.security_status
                 FROM posts p
                 JOIN categories c ON c.id=p.category_id
                 JOIN sites s ON s.id=p.site_id
@@ -69,6 +69,8 @@ public class AdminReviewService {
 
     @Transactional
     public void approve(long postId, long adminId, String note) {
+        String security = jdbc.queryForObject("SELECT security_status FROM posts WHERE id=?", String.class, postId);
+        if ("RISKY".equals(security)) throw new IllegalArgumentException("微信内容安全检测未通过，不能通过审核");
         Long revisionId = pendingRevision(postId);
         if (revisionId == null) throw new IllegalArgumentException("没有待审核版本");
         int updated = jdbc.update("""
@@ -126,7 +128,8 @@ public class AdminReviewService {
                 rs.getString("contact_name"), rs.getString("contact_phone"),
                 rs.getLong("user_id"), rs.getString("nickname"), rs.getString("openid"),
                 iso(rs.getTimestamp("created_at")), rs.getString("status"),
-                rs.getString("images_json"), rs.getString("extra_data"), rs.getString("review_reason"));
+                rs.getString("images_json"), rs.getString("extra_data"), rs.getString("review_reason"),
+                rs.getString("security_status"));
     }
 
     private static String iso(Timestamp timestamp) {
@@ -135,7 +138,8 @@ public class AdminReviewService {
 
     public record ReviewItem(long id, String title, String content, String categoryName, String siteName,
                              String contactName, String contactPhone, long userId, String nickname, String openid,
-                             String createdAt, String status, String imagesJson, String extraData, String reviewReason) {}
+                             String createdAt, String status, String imagesJson, String extraData, String reviewReason,
+                             String securityStatus) {}
     public record ReviewRecord(long id, String actionType, String reasonCode, String note, String adminName, String createdAt) {}
     public record Detail(ReviewItem item, List<ReviewRecord> reviews) {}
     public record Page(List<ReviewItem> list, long total, int page, int pageSize, boolean hasMore) {}

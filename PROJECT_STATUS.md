@@ -78,6 +78,18 @@
 
 详细记录见 [`docs/REAL_DEVICE_ACCEPTANCE.md`](docs/REAL_DEVICE_ACCEPTANCE.md)。
 
+## P0-12 微信内容安全接入（2026-12-11）
+
+状态：`TEXT_ENABLED / MEDIA_CALLBACK_READY`
+
+- 文本 `msgSecCheck` v2 已接入发布流程；风险文本直接拒绝。
+- 图片 `mediaCheckAsync` v2 已接入；异步回调端点 `/api/v1/wechat/media-check-callback` 支持 GET 验证和 POST 结果。
+- 机器状态写 `posts.security_status` 和 `post_security_checks`；后台显示，RISKY 禁止通过。
+- 生产服务器已实测 `msgSecCheck` 可用；V12 迁移已应用。
+- 等待微信后台配置消息推送 URL/Token（明文 JSON）。
+
+详细记录见 [`docs/WECHAT_CONTENT_SECURITY.md`](docs/WECHAT_CONTENT_SECURITY.md)。
+
 ## P0-11 生产环境已部署（2026-12-11）
 
 状态：`LIVE / HTTPS_VERIFIED`

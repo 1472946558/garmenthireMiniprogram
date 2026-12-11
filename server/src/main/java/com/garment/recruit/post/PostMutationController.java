@@ -24,11 +24,14 @@ import java.time.temporal.ChronoUnit;
 public class PostMutationController {
     private final JdbcTemplate jdbc;
     private final ContentSafetyService contentSafetyService;
+    private final PostSecurityService postSecurityService;
     private final ObjectMapper objectMapper;
 
-    public PostMutationController(JdbcTemplate jdbc, ContentSafetyService contentSafetyService, ObjectMapper objectMapper) {
+    public PostMutationController(JdbcTemplate jdbc, ContentSafetyService contentSafetyService,
+                                  PostSecurityService postSecurityService, ObjectMapper objectMapper) {
         this.jdbc = jdbc;
         this.contentSafetyService = contentSafetyService;
+        this.postSecurityService = postSecurityService;
         this.objectMapper = objectMapper;
     }
 
@@ -45,6 +48,9 @@ public class PostMutationController {
         if (contactPhone.isBlank()) throw new IllegalArgumentException("请填写联系电话");
         ContentSafetyService.SafetyResult safety = contentSafetyService.check(request.title(), content);
         if (!safety.passed()) throw new IllegalArgumentException(safety.message());
+        String openid = jdbc.queryForObject("SELECT openid FROM users WHERE id=?", String.class, userId);
+        WechatContentSecurityClient.TextCheck textCheck = postSecurityService.checkText(request.title(), content, openid);
+        if ("RISKY".equals(textCheck.status())) throw new IllegalArgumentException("内容未通过微信安全检测");
         String imagesJson = normalizeImages(request.imagesJson());
         String videoUrl = normalizeVideoUrl(request.videoUrl());
         requireEnabled("SELECT COUNT(*) FROM sites WHERE id=? AND enabled=TRUE", request.siteId(), "站点不存在或已停用");
@@ -54,13 +60,14 @@ public class PostMutationController {
         jdbc.update(connection -> {
             PreparedStatement ps = connection.prepareStatement("""
                     INSERT INTO posts(user_id,category_id,site_id,title,content,extra_data,contact_name,contact_phone,address_text,
-                                      status,is_pinned,published_at,created_at,refresh_at,images_json,video_url,content_format,expire_at)
-                    VALUES (?,?,?,?,?,?,?,?,?,'PENDING',FALSE,NULL,CURRENT_TIMESTAMP,NULL,?,?,?,?)
+                                      status,is_pinned,published_at,created_at,refresh_at,images_json,video_url,content_format,expire_at,security_status)
+                    VALUES (?,?,?,?,?,?,?,?,?,'PENDING',FALSE,NULL,CURRENT_TIMESTAMP,NULL,?,?,?,?,?)
                     """, Statement.RETURN_GENERATED_KEYS);
             ps.setLong(1, userId); ps.setLong(2, request.categoryId()); ps.setLong(3, request.siteId());
             ps.setString(4, request.title()); ps.setString(5, content); ps.setString(6, request.extraData() == null ? "{}" : request.extraData());
             ps.setString(7, request.contactName()); ps.setString(8, contactPhone); ps.setString(9, request.addressText());
             ps.setString(10, imagesJson); ps.setString(11, videoUrl); ps.setString(12, contentFormat); ps.setTimestamp(13, expireAt);
+            ps.setString(14, textCheck.status());
             return ps;
         }, keyHolder);
         long postId = DbKeys.requireId(keyHolder);
@@ -79,6 +86,7 @@ public class PostMutationController {
         }, revisionKey);
         Long revisionId = DbKeys.requireId(revisionKey);
         jdbc.update("UPDATE posts SET pending_revision_id=? WHERE id=?", revisionId, postId);
+        postSecurityService.recordChecks(postId, imagesJson, openid, textCheck);
         return ApiResponse.ok(new PostMutation(String.valueOf(postId), "PENDING"));
     }
 
