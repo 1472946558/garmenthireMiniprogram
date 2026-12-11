@@ -199,6 +199,13 @@ Page({
     const bodyText = this.data.contentFormat === 'RICH' ? this.data.contentText : this.data.content
     if (!this.data.categoryId || !value.title.trim() || !bodyText.trim() || !this.data.contactPhone.trim()) { this.setData({ error: '请填写标题、正文和联系电话' }); return }
     this.setData({ submitting: true, error: '' })
-    api.createPost({ siteId: Number(this.data.subSiteId || this.data.siteId), categoryId: Number(this.data.categoryId), title: value.title.trim(), content: this.data.content.trim(), contentFormat: this.data.contentFormat, addressText: this.data.addressText.trim(), contactName: value.contactName || '未填写', contactPhone: this.data.contactPhone.trim(), imagesJson: JSON.stringify(this.data.images), videoUrl: this.data.videoUrl, extraData: value.extraData }).then(() => wx.showModal({ title: '提交成功', content: '信息已提交审核，审核通过后会显示在对应站点首页。', showCancel: false, success: () => wx.switchTab({ url: '/pages/home/index' }) })).catch(() => this.setData({ error: '提交失败，请稍后重试' })).finally(() => this.setData({ submitting: false }))
+    api.createPost({ siteId: Number(this.data.subSiteId || this.data.siteId), categoryId: Number(this.data.categoryId), title: value.title.trim(), content: this.data.content.trim(), contentFormat: this.data.contentFormat, addressText: this.data.addressText.trim(), contactName: value.contactName || '未填写', contactPhone: this.data.contactPhone.trim(), imagesJson: JSON.stringify(this.data.images), videoUrl: this.data.videoUrl, extraData: value.extraData })
+      .then(() => wx.showModal({ title: '提交成功', content: '信息已提交审核，审核通过后会显示在对应站点首页。', showCancel: false, success: () => wx.switchTab({ url: '/pages/home/index' }) }))
+      .catch((error: any) => {
+        const expired = error?.statusCode === 401
+        this.setData({ error: expired ? '登录已失效，请重新微信登录后再提交' : (error?.message || '提交失败，请稍后重试') })
+        if (expired) wx.showModal({ title: '登录已失效', content: '请重新微信登录后再提交。', showCancel: false, success: () => wx.navigateTo({ url: '/pages/login/index' }) })
+      })
+      .finally(() => this.setData({ submitting: false }))
   }
 })
