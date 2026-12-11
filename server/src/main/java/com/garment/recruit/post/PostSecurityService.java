@@ -67,7 +67,7 @@ public class PostSecurityService {
         }
         String status = mapSuggest(suggest);
         jdbc.update("UPDATE post_security_checks SET status=?,suggest=?,label=?,detail_json=?,updated_at=CURRENT_TIMESTAMP WHERE trace_id=?",
-                status, suggest, label, trim(detail), traceId);
+                status, suggest, label, jsonDetail(detail), traceId);
         for (Long postId : postIds) aggregate(postId);
     }
 
@@ -95,7 +95,7 @@ public class PostSecurityService {
         jdbc.update("""
                 INSERT INTO post_security_checks(post_id,check_type,media_url,trace_id,status,suggest,label,detail_json,created_at,updated_at)
                 VALUES (?,?,?,?,?,?,?,?,?,?)
-                """, postId, type, mediaUrl, traceId, status, suggest, label, trim(detail),
+                """, postId, type, mediaUrl, traceId, status, suggest, label, jsonDetail(detail),
                 Timestamp.from(Instant.now()), Timestamp.from(Instant.now()));
     }
 
@@ -110,8 +110,18 @@ public class PostSecurityService {
         return "REVIEW";
     }
 
-    private static String trim(String value) {
-        if (value == null) return null;
-        return value.length() > 3900 ? value.substring(0, 3900) : value;
+    private String jsonDetail(String value) {
+        if (value == null || value.isBlank()) return null;
+        String limited = value.length() > 3900 ? value.substring(0, 3900) : value;
+        try {
+            objectMapper.readTree(limited);
+            return limited;
+        } catch (Exception ignored) {
+            try {
+                return objectMapper.writeValueAsString(limited);
+            } catch (Exception e) {
+                return null;
+            }
+        }
     }
 }

@@ -46,6 +46,13 @@ public class PostMutationController {
         if (content.isBlank()) throw new IllegalArgumentException("正文不能为空");
         String contactPhone = request.contactPhone() == null ? "" : request.contactPhone().trim();
         if (contactPhone.isBlank()) throw new IllegalArgumentException("请填写联系电话");
+        requireEnabled("SELECT COUNT(*) FROM categories WHERE id=? AND enabled=TRUE", request.categoryId(), "分类不存在或已停用");
+        String categoryCode = jdbc.queryForObject("SELECT code FROM categories WHERE id=?", String.class, request.categoryId());
+        boolean contactRequired = categoryCode.equals("RECRUIT") || categoryCode.equals("RENT_TRANSFER") || categoryCode.equals("PROMOTION");
+        String contactName = request.contactName() == null ? "" : request.contactName().trim();
+        String addressText = request.addressText() == null ? "" : request.addressText().trim();
+        if (contactRequired && contactName.isBlank()) throw new IllegalArgumentException("请填写联系人/商家名称");
+        if (contactRequired && addressText.isBlank()) throw new IllegalArgumentException("请填写详细地址");
         ContentSafetyService.SafetyResult safety = contentSafetyService.check(request.title(), content);
         if (!safety.passed()) throw new IllegalArgumentException(safety.message());
         String openid = jdbc.queryForObject("SELECT openid FROM users WHERE id=?", String.class, userId);
@@ -54,7 +61,6 @@ public class PostMutationController {
         String imagesJson = normalizeImages(request.imagesJson());
         String videoUrl = normalizeVideoUrl(request.videoUrl());
         requireEnabled("SELECT COUNT(*) FROM sites WHERE id=? AND enabled=TRUE", request.siteId(), "站点不存在或已停用");
-        requireEnabled("SELECT COUNT(*) FROM categories WHERE id=? AND enabled=TRUE", request.categoryId(), "分类不存在或已停用");
         Timestamp expireAt = Timestamp.from(Instant.now().plus(30, ChronoUnit.DAYS));
         KeyHolder keyHolder = new GeneratedKeyHolder();
         jdbc.update(connection -> {
@@ -65,7 +71,7 @@ public class PostMutationController {
                     """, Statement.RETURN_GENERATED_KEYS);
             ps.setLong(1, userId); ps.setLong(2, request.categoryId()); ps.setLong(3, request.siteId());
             ps.setString(4, request.title()); ps.setString(5, content); ps.setString(6, request.extraData() == null ? "{}" : request.extraData());
-            ps.setString(7, request.contactName()); ps.setString(8, contactPhone); ps.setString(9, request.addressText());
+            ps.setString(7, contactName); ps.setString(8, contactPhone); ps.setString(9, addressText);
             ps.setString(10, imagesJson); ps.setString(11, videoUrl); ps.setString(12, contentFormat); ps.setTimestamp(13, expireAt);
             ps.setString(14, textCheck.status());
             return ps;
@@ -79,8 +85,8 @@ public class PostMutationController {
                     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,'PENDING',CURRENT_TIMESTAMP)
                     """, Statement.RETURN_GENERATED_KEYS);
             ps.setLong(1, postId); ps.setLong(2, userId); ps.setLong(3, request.siteId()); ps.setLong(4, request.categoryId());
-            ps.setString(5, request.title()); ps.setString(6, content); ps.setString(7, request.addressText());
-            ps.setString(8, request.contactName()); ps.setString(9, contactPhone);
+            ps.setString(5, request.title()); ps.setString(6, content); ps.setString(7, addressText);
+            ps.setString(8, contactName); ps.setString(9, contactPhone);
             ps.setString(10, imagesJson); ps.setString(11, videoUrl); ps.setString(12, contentFormat);
             return ps;
         }, revisionKey);

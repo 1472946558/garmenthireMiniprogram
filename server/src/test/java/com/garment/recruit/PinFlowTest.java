@@ -107,7 +107,7 @@ class PinFlowTest {
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"siteId":2,"categoryId":1,"title":"%s","content":"正常置顶测试内容","contactName":"置顶测试","contactPhone":"13800138000","extraData":"{}"}
+                                {"siteId":2,"categoryId":1,"title":"%s","content":"正常置顶测试内容","contactName":"置顶测试","contactPhone":"13800138000","addressText":"测试地址","extraData":"{}"}
                                 """.formatted(title)))
                 .andExpect(status().isOk())
                 .andReturn();

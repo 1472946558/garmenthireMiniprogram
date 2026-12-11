@@ -81,7 +81,7 @@ class CertificationFlowTest {
         MvcResult created = mvc.perform(post("/api/v1/posts")
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"siteId\":2,\"categoryId\":1,\"title\":\"%s\",\"content\":\"认证标签测试\",\"contactName\":\"认证测试\",\"contactPhone\":\"13800138000\",\"extraData\":\"{}\"}".formatted(title)))
+                        .content("{\"siteId\":2,\"categoryId\":1,\"title\":\"%s\",\"content\":\"认证标签测试\",\"contactName\":\"认证测试\",\"contactPhone\":\"13800138000\",\"addressText\":\"测试地址\",\"extraData\":\"{}\"}".formatted(title)))
                 .andExpect(status().isOk())
                 .andReturn();
         long postId = Long.parseLong(json(created).path("data").path("postId").asText());
