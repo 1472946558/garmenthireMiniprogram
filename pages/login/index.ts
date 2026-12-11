@@ -20,7 +20,11 @@ Page({
     error: '',
     isDev: API_ENV !== 'production'
   },
-  onLoad() {
+  onLoad(query: { bind?: string } = {}) {
+    if (query.bind === '1' && getToken()) {
+      this.setData({ step: 'phone' })
+      return
+    }
     if (getToken()) this.finish()
   },
   toggleAgree() {

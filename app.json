@@ -13,6 +13,7 @@
     "pages/my-posts/index",
     "pages/orders/index",
     "pages/certification/index",
+    "pages/merchant/index",
     "pages/profile/index"
   ],
   "window": {

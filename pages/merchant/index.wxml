@@ -1,0 +1,28 @@
+<view class="merchant-page">
+  <view class="merchant-hero">
+    <text class="hero-title">商家管理</text>
+    <text class="hero-sub">{{identity ? identity.name + ' · ' + identity.role : '正在验证商家身份…'}}</text>
+  </view>
+  <view class="status-tabs">
+    <view wx:for="{{tabs}}" wx:key="key" class="status-tab {{activeStatus === item.key ? 'active' : ''}}" data-status="{{item.key}}" bindtap="selectTab">{{item.label}}</view>
+  </view>
+  <view wx:if="{{loading}}" class="state">正在加载内容…</view>
+  <view wx:elif="{{error}}" class="state error">{{error}}</view>
+  <view wx:elif="{{!posts.length}}" class="state">暂无内容</view>
+  <view wx:else class="post-list">
+    <view wx:for="{{posts}}" wx:key="id" class="post-card">
+      <view class="post-top"><text class="post-title">{{item.title}}</text><text class="status {{item.status}}">{{item.statusLabel}}</text></view>
+      <view class="post-meta">{{item.categoryName}} · {{item.siteName}} · {{item.timeLabel}}</view>
+      <view class="post-meta">联系人：{{item.contactName || '-'}} · 电话：{{item.contactPhone || '-'}}</view>
+      <view class="post-meta">地址：{{item.addressText || '-'}}</view>
+      <view class="post-meta">机器审核：{{item.securityLabel}}</view>
+      <view class="post-actions">
+        <button class="ghost" data-id="{{item.id}}" bindtap="openPost">查看</button>
+        <button wx:if="{{item.status === 'PENDING'}}" class="primary" data-id="{{item.id}}" bindtap="approve">通过</button>
+        <button wx:if="{{item.status === 'PENDING'}}" class="danger" data-id="{{item.id}}" bindtap="reject">驳回</button>
+        <button wx:if="{{item.status === 'PUBLISHED'}}" class="danger" data-id="{{item.id}}" bindtap="offline">下架</button>
+        <button class="danger" data-id="{{item.id}}" bindtap="remove">删除</button>
+      </view>
+    </view>
+  </view>
+</view>

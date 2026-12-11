@@ -30,7 +30,7 @@ public class ProductionSecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/posts", "/api/v1/uploads").authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/v1/favorites", "/api/v1/reports", "/api/v1/appeals", "/api/v1/certifications").authenticated()
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/favorites/**").authenticated()
-                        .requestMatchers("/api/v1/me", "/api/v1/me/**", "/api/v1/orders/**", "/api/v1/wallet/**").authenticated()
+                        .requestMatchers("/api/v1/me", "/api/v1/me/**", "/api/v1/orders/**", "/api/v1/wallet/**", "/api/v1/merchant/**").authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/v1/posts/*/renew").authenticated()
                         .requestMatchers("/api/v1/admin/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_OPS")
                         .anyRequest().denyAll())

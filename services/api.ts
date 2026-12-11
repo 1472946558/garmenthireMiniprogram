@@ -10,7 +10,7 @@ export class ApiRequestError extends Error {
 }
 
 export interface ApiResponse<T> { code: number; message: string; data: T; requestId: string }
-export interface AuthUser { id: string; openid: string; nickname?: string; phone?: string; avatarUrl?: string; status?: string }
+export interface AuthUser { id: string; openid: string; nickname?: string; phone?: string; avatarUrl?: string; status?: string; merchantRole?: string }
 export interface LoginResult { token: string; user: AuthUser; needPhone: boolean }
 export interface Category { id: string; code: string; name: string; sortOrder: number; enabled: boolean }
 export interface Site { id: string; parentId?: string; level: number; name: string; officialName?: string; siteCode?: string; administrativeCode?: string; geoType?: string; aliases?: string; sourceUrl?: string; sortOrder: number; enabled: boolean; featured?: boolean; children?: Site[] }
@@ -28,6 +28,8 @@ export interface WalletOrder { userId?: string; orderNo: string; coins: number; 
 export interface PinConfig { priceFen: number; dayHours: number; intervalMinutes: number; maxDays: number; maxTotalDays: number; shareTip: string }
 export interface PinStatus { postId: string; pinned: boolean; pinType: string; endAt?: string; remainingDays: number; config: PinConfig }
 export interface PinOrder { orderId: string; orderNo: string; postId: string; title: string; days: number; amountFen: number; status: string; paymentMode: string; createdAt?: string; paidAt?: string; pinEndAt?: string }
+export interface MerchantIdentity { phone: string; name: string; role: string }
+export interface MerchantPost { id: string; userId: string; title: string; content: string; contactName: string; contactPhone?: string; addressText?: string; status: string; securityStatus?: string; imagesJson?: string; videoUrl?: string; extraData?: string; categoryName: string; siteName: string; createdAt?: string; publishedAt?: string; expireAt?: string }
 export interface CategoryField { id: string; categoryId: string; key: string; label: string; fieldType: 'TEXT' | 'TEXTAREA' | 'NUMBER' | 'SELECT'; required: boolean; placeholder?: string; options?: string[]; sortOrder: number; enabled: boolean }
 export interface MyPost { id: string; title: string; contentText?: string; status: string; categoryName: string; siteName: string; createdAt?: string; publishedAt?: string; expireAt?: string; pinEndAt?: string }
 export interface UploadResult { url: string; mediaType: string; size: number }
@@ -123,6 +125,12 @@ export const api = {
   createWalletRecharge: (data: { coins: number; idempotencyKey: string; paymentMode?: string }) => request<WalletOrder>('/wallet/recharge-orders', { method: 'POST', data }),
   myCertifications: () => request<MyCertification[]>('/me/certifications'),
   submitCertification: (data: CertificationPayload) => request<void>('/certifications', { method: 'POST', data }),
+  merchantMe: () => request<MerchantIdentity>('/merchant/me'),
+  merchantPosts: (status?: string) => request<MerchantPost[]>(`/merchant/posts${status ? `?status=${encodeURIComponent(status)}` : ''}`),
+  merchantApprove: (postId: string, note?: string) => request<void>(`/merchant/posts/${encodeURIComponent(postId)}/approve`, { method: 'POST', data: { note } }),
+  merchantReject: (postId: string, reason: string) => request<void>(`/merchant/posts/${encodeURIComponent(postId)}/reject`, { method: 'POST', data: { reason } }),
+  merchantOffline: (postId: string, reason?: string) => request<void>(`/merchant/posts/${encodeURIComponent(postId)}/offline`, { method: 'POST', data: { reason } }),
+  merchantDelete: (postId: string) => request<void>(`/merchant/posts/${encodeURIComponent(postId)}`, { method: 'DELETE' }),
   uploadFile: (filePath: string, mediaType: 'image' | 'video') => new Promise<UploadResult>((resolve, reject) => {
     const token = getToken()
     const origin = app.globalData.apiBaseUrl.replace(/\/api\/v1$/, '')

@@ -60,6 +60,14 @@ Page({
     if (!ensureLogin()) return
     wx.navigateTo({ url: '/pages/certification/index' })
   },
+  openPhoneBind() {
+    if (!ensureLogin()) return
+    wx.navigateTo({ url: '/pages/login/index?bind=1' })
+  },
+  openMerchant() {
+    if (!ensureLogin()) return
+    wx.navigateTo({ url: '/pages/merchant/index' })
+  },
   openService() {
     wx.switchTab({ url: '/pages/wechat/index' })
   },

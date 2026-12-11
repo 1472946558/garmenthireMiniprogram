@@ -80,28 +80,30 @@ public class AuthService {
 
     private User findByOpenid(String openid) {
         List<User> users = jdbc.query(
-                "SELECT id,openid,nickname,phone,avatar_url,status FROM users WHERE openid=?",
+                "SELECT u.id,u.openid,u.nickname,u.phone,u.avatar_url,u.status,(SELECT m.role FROM merchant_accounts m WHERE m.phone=u.phone AND m.enabled=TRUE) merchant_role FROM users u WHERE u.openid=?",
                 (rs, rowNum) -> new User(
                         String.valueOf(rs.getLong("id")),
                         rs.getString("openid"),
                         rs.getString("nickname"),
                         rs.getString("phone"),
                         rs.getString("avatar_url"),
-                        rs.getString("status")),
+                        rs.getString("status"),
+                        rs.getString("merchant_role")),
                 openid);
         return users.isEmpty() ? null : users.get(0);
     }
 
     private User findById(long userId) {
         List<User> users = jdbc.query(
-                "SELECT id,openid,nickname,phone,avatar_url,status FROM users WHERE id=?",
+                "SELECT u.id,u.openid,u.nickname,u.phone,u.avatar_url,u.status,(SELECT m.role FROM merchant_accounts m WHERE m.phone=u.phone AND m.enabled=TRUE) merchant_role FROM users u WHERE u.id=?",
                 (rs, rowNum) -> new User(
                         String.valueOf(rs.getLong("id")),
                         rs.getString("openid"),
                         rs.getString("nickname"),
                         rs.getString("phone"),
                         rs.getString("avatar_url"),
-                        rs.getString("status")),
+                        rs.getString("status"),
+                        rs.getString("merchant_role")),
                 userId);
         if (users.isEmpty()) throw AuthException.unauthorized("用户不存在，请重新登录");
         return users.get(0);
@@ -115,5 +117,5 @@ public class AuthService {
 
     public record LoginResult(String token, User user, boolean needPhone) {}
 
-    public record User(String id, String openid, String nickname, String phone, String avatarUrl, String status) {}
+    public record User(String id, String openid, String nickname, String phone, String avatarUrl, String status, String merchantRole) {}
 }

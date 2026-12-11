@@ -78,6 +78,19 @@
 
 详细记录见 [`docs/REAL_DEVICE_ACCEPTANCE.md`](docs/REAL_DEVICE_ACCEPTANCE.md)。
 
+## P0-16 手机号商家/老板身份（2026-12-11）
+
+状态：`PRODUCTION_ENABLED`
+
+- 新增 `merchant_accounts` 手机号白名单：17771276945、15118831785，角色 OWNER。
+- 微信手机号授权后 `/me` 返回 `merchantRole`；个人中心出现「商家管理」。
+- 商家管理可查看全部未删除内容，通过/驳回/下架/删除。
+- 所有商家接口重新校验手机号，不依赖前端。
+- 新增「绑定/更换手机号」入口。
+- 生产 V14 已应用；商家角色接口已实测；全量测试 47 项通过。
+
+详细记录见 [`docs/MERCHANT_ROLE.md`](docs/MERCHANT_ROLE.md)。
+
 ## P0-15 六大业务字段动态管理（2026-12-11）
 
 状态：`CODE_COMPLETE / FIELD_CRUD_ENABLED`
