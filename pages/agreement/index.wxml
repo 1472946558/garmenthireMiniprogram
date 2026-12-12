@@ -9,6 +9,6 @@
     <text wx:for="{{section.paragraphs}}" wx:key="*this" wx:for-item="paragraph" class="paragraph">{{paragraph}}</text>
   </view>
   <view class="doc-footer">
-    <text>如对本协议或隐私政策有疑问，请通过客服微信 fuzhuangxinxi 或电话 15118831785 联系我们。</text>
+    <text>如对本协议或隐私政策有疑问，请通过客服微信 fuzhuangxinxi 或电话 17771276945 联系我们。</text>
   </view>
 </view>
