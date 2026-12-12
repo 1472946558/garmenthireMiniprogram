@@ -1,0 +1,14 @@
+<view class="agreement-page">
+  <view class="doc-head">
+    <text class="doc-title">{{title}}</text>
+    <text class="doc-meta">生效日期：{{effectiveDate}}</text>
+    <text class="doc-org">衣衣传媒(宜昌)有限公司</text>
+  </view>
+  <view wx:for="{{sections}}" wx:key="title" wx:for-item="section" class="doc-section">
+    <text class="section-title">{{index + 1}}. {{section.title}}</text>
+    <text wx:for="{{section.paragraphs}}" wx:key="*this" wx:for-item="paragraph" class="paragraph">{{paragraph}}</text>
+  </view>
+  <view class="doc-footer">
+    <text>如对本协议或隐私政策有疑问，请通过客服微信 fuzhuangxinxi 或电话 15118831785 联系我们。</text>
+  </view>
+</view>

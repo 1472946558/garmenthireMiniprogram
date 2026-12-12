@@ -78,6 +78,18 @@
 
 详细记录见 [`docs/REAL_DEVICE_ACCEPTANCE.md`](docs/REAL_DEVICE_ACCEPTANCE.md)。
 
+## P0-19 用户协议/隐私政策补齐（2026-12-12）
+
+状态：`CODE_COMPLETE / WAIT_RESUBMIT`
+
+- 新增用户服务协议、隐私政策页面。
+- 登录页协议文字可点击，未勾选不能登录。
+- 隐私政策覆盖登录标识、手机号、发布内容、认证材料、设备日志、相册/剪切板/摄像头/麦克风、第三方、存储、用户权利等。
+- 个人中心增加协议入口。
+- 需要重新上传并提交审核。
+
+详细记录见 [`docs/AGREEMENT_PRIVACY.md`](docs/AGREEMENT_PRIVACY.md)。
+
 ## P0-18 微信审核登录页“微信”字样修复（2026-12-12）
 
 状态：`CODE_COMPLETE / WAIT_RESUBMIT`

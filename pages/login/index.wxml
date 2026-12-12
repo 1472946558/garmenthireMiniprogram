@@ -6,9 +6,14 @@
     <view class="welcome">登录后发布信息、收藏和联系商家</view>
     <view class="welcome-sub">一键登录，无需注册</view>
     <button class="primary" loading="{{loading}}" disabled="{{loading}}" bindtap="login">快捷登录</button>
-    <view class="agreement" bindtap="toggleAgree">
-      <view class="checkbox {{agreed ? 'checked' : ''}}">{{agreed ? '✓' : ''}}</view>
-      <text>我已阅读并同意《用户协议》和《隐私政策》</text>
+    <view class="agreement">
+      <view class="checkbox {{agreed ? 'checked' : ''}}" bindtap="toggleAgree">{{agreed ? '✓' : ''}}</view>
+      <view class="agreement-text">
+        <text bindtap="toggleAgree">我已阅读并同意</text>
+        <text class="agreement-link" catchtap="openAgreement" data-type="user">《用户服务协议》</text>
+        <text>和</text>
+        <text class="agreement-link" catchtap="openAgreement" data-type="privacy">《隐私政策》</text>
+      </view>
     </view>
     <view wx:if="{{error}}" class="error">{{error}}</view>
   </view>

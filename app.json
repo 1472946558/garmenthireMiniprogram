@@ -9,6 +9,7 @@
     "pages/wallet/index",
     "pages/wechat/index",
     "pages/login/index",
+    "pages/agreement/index",
     "pages/pin-purchase/index",
     "pages/my-posts/index",
     "pages/orders/index",

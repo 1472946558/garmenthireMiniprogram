@@ -60,6 +60,10 @@ Page({
     if (!ensureLogin()) return
     wx.navigateTo({ url: '/pages/certification/index' })
   },
+  openAgreement(event: WechatMiniprogram.TouchEvent) {
+    const type = event.currentTarget.dataset.type === 'privacy' ? 'privacy' : 'user'
+    wx.navigateTo({ url: `/pages/agreement/index?type=${type}` })
+  },
   openPhoneBind() {
     if (!ensureLogin()) return
     wx.navigateTo({ url: '/pages/login/index?bind=1' })

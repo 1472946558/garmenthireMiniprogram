@@ -30,10 +30,14 @@ Page({
   toggleAgree() {
     this.setData({ agreed: !this.data.agreed })
   },
+  openAgreement(event: WechatMiniprogram.TouchEvent) {
+    const type = event.currentTarget.dataset.type === 'privacy' ? 'privacy' : 'user'
+    wx.navigateTo({ url: `/pages/agreement/index?type=${type}` })
+  },
   login() {
     if (this.data.loading) return
     if (!this.data.agreed) {
-      this.setData({ error: '请先勾选并同意《用户协议》和《隐私政策》' })
+      this.setData({ error: '请先阅读并同意《用户服务协议》和《隐私政策》' })
       return
     }
     this.setData({ loading: true, error: '' })

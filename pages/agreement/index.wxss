@@ -1,0 +1,8 @@
+.agreement-page { min-height: 100vh; padding: 36rpx 32rpx 70rpx; box-sizing: border-box; background: #fff; }
+.doc-head { padding-bottom: 26rpx; border-bottom: 1rpx solid #eef1f5; }
+.doc-title { display: block; color: #101828; font-size: 40rpx; font-weight: 800; line-height: 1.4; }
+.doc-meta, .doc-org { display: block; margin-top: 10rpx; color: #98a2b3; font-size: 23rpx; }
+.doc-section { margin-top: 30rpx; }
+.section-title { display: block; color: #171717; font-size: 29rpx; font-weight: 700; line-height: 1.5; }
+.paragraph { display: block; margin-top: 12rpx; color: #475467; font-size: 25rpx; line-height: 1.85; text-align: justify; }
+.doc-footer { margin-top: 40rpx; padding-top: 24rpx; border-top: 1rpx solid #eef1f5; color: #7b8493; font-size: 23rpx; line-height: 1.7; }

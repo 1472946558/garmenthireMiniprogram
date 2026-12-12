@@ -15,6 +15,8 @@
   <view wx:if="{{monetizationEnabled}}" class="menu" bindtap="openOrders">我的订单<text>›</text></view>
   <view class="menu" bindtap="openCertification">认证中心<text>›</text></view>
   <view class="menu" bindtap="openPhoneBind">绑定/更换手机号<text>›</text></view>
+  <view class="menu" bindtap="openAgreement" data-type="user">用户服务协议<text>›</text></view>
+  <view class="menu" bindtap="openAgreement" data-type="privacy">隐私政策<text>›</text></view>
   <view class="menu" bindtap="openService">联系客服<text>›</text></view>
   <view wx:if="{{loggedIn}}" class="menu danger" bindtap="logout">退出登录<text>›</text></view>
 
