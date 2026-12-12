@@ -289,8 +289,8 @@ Page({
       }))
       .catch((error: any) => {
         const expired = error?.statusCode === 401
-        this.setData({ error: expired ? '登录已失效，请重新微信登录后再提交' : (error?.message || '提交失败，请稍后重试') })
-        if (expired) wx.showModal({ title: '登录已失效', content: '请重新微信登录后再提交。', showCancel: false, success: () => wx.navigateTo({ url: '/pages/login/index' }) })
+        this.setData({ error: expired ? '登录已失效，请重新登录后再提交' : (error?.message || '提交失败，请稍后重试') })
+        if (expired) wx.showModal({ title: '登录已失效', content: '请重新登录后再提交。', showCancel: false, success: () => wx.navigateTo({ url: '/pages/login/index' }) })
       })
       .finally(() => this.setData({ submitting: false }))
   }

@@ -4,8 +4,8 @@
 
   <view wx:if="{{step === 'login'}}" class="login-card">
     <view class="welcome">登录后发布信息、收藏和联系商家</view>
-    <view class="welcome-sub">微信一键登录，无需注册</view>
-    <button class="primary" loading="{{loading}}" disabled="{{loading}}" bindtap="login">微信一键登录</button>
+    <view class="welcome-sub">一键登录，无需注册</view>
+    <button class="primary" loading="{{loading}}" disabled="{{loading}}" bindtap="login">快捷登录</button>
     <view class="agreement" bindtap="toggleAgree">
       <view class="checkbox {{agreed ? 'checked' : ''}}">{{agreed ? '✓' : ''}}</view>
       <text>我已阅读并同意《用户协议》和《隐私政策》</text>
@@ -14,9 +14,9 @@
   </view>
 
   <view wx:else class="login-card">
-    <view class="welcome">绑定手机号</view>
-    <view class="welcome-sub">方便发布信息时联系，不会公开展示完整号码</view>
-    <button class="primary" open-type="getPhoneNumber" bindgetphonenumber="onGetPhone">微信手机号一键绑定</button>
+    <view class="welcome">手机号快捷登录</view>
+    <view class="welcome-sub">用于发布信息时联系，不会公开展示完整号码</view>
+    <button class="primary" open-type="getPhoneNumber" bindgetphonenumber="onGetPhone">手机号快捷登录</button>
     <button class="ghost" bindtap="skipPhone">稍后绑定</button>
     <view wx:if="{{error}}" class="error">{{error}}</view>
   </view>

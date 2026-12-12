@@ -5,8 +5,8 @@ import { API_ENV } from '../../config/api'
 function wechatLogin(): Promise<string> {
   return new Promise((resolve, reject) => {
     wx.login({
-      success: result => result.code ? resolve(result.code) : reject(new Error('微信登录未返回 code')),
-      fail: () => reject(new Error('微信登录失败，请重试'))
+      success: result => result.code ? resolve(result.code) : reject(new Error('登录未返回凭证')),
+      fail: () => reject(new Error('登录失败，请重试'))
     })
   })
 }

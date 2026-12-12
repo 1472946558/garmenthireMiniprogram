@@ -78,6 +78,19 @@
 
 详细记录见 [`docs/REAL_DEVICE_ACCEPTANCE.md`](docs/REAL_DEVICE_ACCEPTANCE.md)。
 
+## P0-18 微信审核登录页“微信”字样修复（2026-12-12）
+
+状态：`CODE_COMPLETE / WAIT_RESUBMIT`
+
+- 登录页移除“微信一键登录/微信手机号一键绑定”等字样。
+- 手机号授权按钮改为“手机号快捷登录”。
+- 登录错误提示、个人中心登录按钮、新用户昵称去除“微信”。
+- V15 迁移把存量“微信用户”昵称改为“用户”。
+- 后端已部署，健康检查 UP。
+- 需要重新上传小程序并提交审核。
+
+详细记录见 [`docs/WECHAT_REVIEW_LOGIN.md`](docs/WECHAT_REVIEW_LOGIN.md)。
+
 ## P0-17 页面分享与落地页（2026-12-11）
 
 状态：`CODE_COMPLETE`

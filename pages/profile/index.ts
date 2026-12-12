@@ -32,7 +32,7 @@ Page({
   },
   labels(user: AuthUser) {
     return {
-      nameLabel: user.nickname || '微信用户',
+      nameLabel: user.nickname || '用户',
       phoneLabel: user.phone ? `已绑定 ${user.phone}` : '未绑定手机号'
     }
   },

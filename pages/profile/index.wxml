@@ -18,6 +18,6 @@
   <view class="menu" bindtap="openService">联系客服<text>›</text></view>
   <view wx:if="{{loggedIn}}" class="menu danger" bindtap="logout">退出登录<text>›</text></view>
 
-  <button wx:if="{{!loggedIn}}" class="login-button" bindtap="login">微信登录</button>
-  <view wx:if="{{loggedIn}}" class="account-tip">登录状态已开启，发布信息会自动关联当前微信账号。</view>
+  <button wx:if="{{!loggedIn}}" class="login-button" bindtap="login">登录</button>
+  <view wx:if="{{loggedIn}}" class="account-tip">登录状态已开启，发布信息会自动关联当前账号。</view>
 </view>

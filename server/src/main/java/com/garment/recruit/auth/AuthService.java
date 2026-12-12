@@ -25,7 +25,7 @@ public class AuthService {
     }
 
     public LoginResult login(String code) {
-        if (code == null || code.isBlank()) throw AuthException.badRequest("缺少微信登录 code");
+        if (code == null || code.isBlank()) throw AuthException.badRequest("缺少登录凭证");
         WechatAuthClient.Session session = wechat.code2Session(code);
         User user = findOrCreate(session);
         if (!"ACTIVE".equals(user.status())) throw AuthException.forbidden("账号已被禁用");
@@ -64,7 +64,7 @@ public class AuthService {
                         "INSERT INTO users(openid,nickname,status,unionid,created_at,updated_at) VALUES (?,?,'ACTIVE',?,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)",
                         Statement.RETURN_GENERATED_KEYS);
                 ps.setString(1, session.openid());
-                ps.setString(2, "微信用户");
+                ps.setString(2, "用户");
                 ps.setString(3, session.unionid());
                 return ps;
             }, keyHolder);

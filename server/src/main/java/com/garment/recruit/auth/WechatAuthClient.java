@@ -56,12 +56,12 @@ public class WechatAuthClient {
     }
 
     public Session code2Session(String code) {
-        if (code == null || code.isBlank()) throw AuthException.badRequest("缺少微信登录 code");
+        if (code == null || code.isBlank()) throw AuthException.badRequest("缺少登录凭证");
         if (devFallback) {
             return new Session(devOpenId(code), null, null);
         }
         if (appId.isBlank() || appSecret.isBlank()) {
-            throw new AuthException(HttpStatus.SERVICE_UNAVAILABLE, "微信登录未配置 AppID/AppSecret");
+            throw new AuthException(HttpStatus.SERVICE_UNAVAILABLE, "登录服务未配置 AppID/AppSecret");
         }
         try {
             String body = rest.get()
@@ -75,19 +75,19 @@ public class WechatAuthClient {
                     .retrieve()
                     .body(String.class);
             JsonNode node = readJson(body);
-            if (node == null) throw AuthException.upstream("微信登录返回为空");
+            if (node == null) throw AuthException.upstream("登录服务返回为空");
             int errcode = node.path("errcode").asInt(0);
             if (errcode != 0) {
-                throw AuthException.badRequest("微信登录失败：" + node.path("errmsg").asText("未知错误"));
+                throw AuthException.badRequest("登录失败：" + node.path("errmsg").asText("未知错误"));
             }
             String openid = node.path("openid").asText(null);
-            if (openid == null || openid.isBlank()) throw AuthException.upstream("微信登录未返回 openid");
+            if (openid == null || openid.isBlank()) throw AuthException.upstream("登录服务未返回用户标识");
             return new Session(openid, node.path("session_key").asText(null), node.path("unionid").asText(null));
         } catch (AuthException e) {
             throw e;
         } catch (Exception e) {
             log.warn("WeChat code2Session failed", e);
-            throw AuthException.upstream("微信登录服务暂不可用");
+            throw AuthException.upstream("登录服务暂不可用");
         }
     }
 
