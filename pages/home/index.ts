@@ -4,7 +4,7 @@ import { parseCertBadges } from '../../services/cert-badges'
 import { MONETIZATION_ENABLED } from '../../config/features'
 
 Page({
-  data: { monetizationEnabled: MONETIZATION_ENABLED, siteName: '海珠区', siteId: '', tempSiteId: '', activeSubSiteId: '', keyword: '', currentUserId: '', categories: [] as Category[], categoryTop: [] as Category[], categoryBottom: [] as Category[], siteGroups: [] as Array<{ id: string; name: string; section?: string; children: Site[] }>, siteChildren: [] as Site[], showSitePicker: false, sitesLoading: false, sitesError: '', activeCategory: '', activeCategoryId: '', activeCategoryName: '首页', filterGroups: [] as FilterGroup[], filterOptions: [] as FilterOption[], visibleFilterOptions: [] as FilterOption[], activeFilterOptionId: '', filterExpanded: false, filterLoading: false, filterError: '', posts: [] as (PostSummary & { timeLabel: string; certBadgeList: ReturnType<typeof parseCertBadges> })[], total: 0, page: 1, hasMore: true, loading: false, loadingMore: false, error: '' },
+  data: { monetizationEnabled: MONETIZATION_ENABLED, siteName: '海珠区', siteId: '', tempSiteId: '', activeSubSiteId: '', keyword: '', currentUserId: '', categories: [] as Category[], categoryTop: [] as Category[], categoryBottom: [] as Category[], siteGroups: [] as Array<{ id: string; name: string; children: Site[] }>, siteChildren: [] as Site[], showSitePicker: false, sitesLoading: false, sitesError: '', activeCategory: '', activeCategoryId: '', activeCategoryName: '首页', filterGroups: [] as FilterGroup[], filterOptions: [] as FilterOption[], visibleFilterOptions: [] as FilterOption[], activeFilterOptionId: '', filterExpanded: false, filterLoading: false, filterError: '', posts: [] as (PostSummary & { timeLabel: string; certBadgeList: ReturnType<typeof parseCertBadges> })[], total: 0, page: 1, hasMore: true, loading: false, loadingMore: false, error: '' },
   requestSeq: 0,
   lastToken: '',
   onLoad() { this.lastToken = getToken(); this.setData({ currentUserId: getUser()?.id || '' }); this.syncSite(); this.loadCategories(); this.loadSites(); this.resetAndLoad(); wx.showShareMenu({ withShareTicket: true }) },
@@ -36,7 +36,7 @@ Page({
     this.setData({ sitesLoading: true, sitesError: '' })
     return api.sites().then(sites => {
       const roots = sites.filter(site => site.level === 1)
-      const siteGroups = roots.map(root => ({ id: String(root.id), name: root.name, section: root.name === '佛山市' ? '广东省' : undefined, children: sites.filter(site => site.parentId === root.id && site.level === 2) }))
+      const siteGroups = roots.map(root => ({ id: String(root.id), name: root.name, children: sites.filter(site => site.parentId === root.id && site.level === 2) }))
       this.setData({ siteGroups, siteChildren: sites.filter(site => String(site.parentId || '') === this.data.siteId && site.level === 3), sitesLoading: false })
     }).catch(() => this.setData({ sitesLoading: false, sitesError: '站点加载失败，请检查后端服务后重试' }))
   },

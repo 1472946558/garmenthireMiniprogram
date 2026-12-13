@@ -28,9 +28,13 @@ class Fix01FoundationTest {
 
     @Test
     void curatedBusinessSitesExist() {
-        assertEquals(9, jdbc.queryForObject("SELECT COUNT(*) FROM sites WHERE level=1 AND enabled=TRUE", Integer.class));
+        assertEquals(4, jdbc.queryForObject("SELECT COUNT(*) FROM sites WHERE level=1 AND enabled=TRUE", Integer.class));
         assertEquals(7, jdbc.queryForObject("SELECT COUNT(*) FROM sites WHERE parent_id=1 AND level=2 AND enabled=TRUE", Integer.class));
         assertEquals(5, jdbc.queryForObject("SELECT COUNT(*) FROM sites WHERE parent_id=3 AND level=3 AND enabled=TRUE", Integer.class));
+        assertEquals(6, jdbc.queryForObject("SELECT COUNT(*) FROM sites WHERE parent_id=10000 AND level=2 AND enabled=TRUE", Integer.class));
+        assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM sites WHERE parent_id IN (2,33) AND level=3 AND enabled=TRUE", Integer.class));
+        var roots = jdbc.query("SELECT name FROM sites WHERE level=1 AND enabled=TRUE ORDER BY sort_order,id", (rs, n) -> rs.getString(1));
+        assertEquals(java.util.List.of("广州市", "赣州市", "广东省", "湖北省"), roots);
         assertEquals("赣州市", jdbc.queryForObject("SELECT name FROM sites WHERE id=43", String.class));
         assertEquals("南康区", jdbc.queryForObject("SELECT name FROM sites WHERE id=49", String.class));
         assertEquals("武汉市", jdbc.queryForObject("SELECT name FROM sites WHERE id=26", String.class));
