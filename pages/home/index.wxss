@@ -70,3 +70,5 @@
 .cert-badge.FACTORY { background: #e7f7f0; color: #0e9f6e; }
 .cert-badge.ENTERPRISE { background: #e8eeff; color: #1745ed; }
 .cert-badge.REAL_NAME { background: #eef1f6; color: #5b6b8c; }
+
+.site-section-title { display: block; margin: 14rpx 0 8rpx; color: #98a2b3; font-size: 24rpx; font-weight: 600; }

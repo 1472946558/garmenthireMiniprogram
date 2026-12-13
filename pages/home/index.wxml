@@ -59,6 +59,7 @@
       <view wx:elif="{{sitesError}}" class="site-picker-state error" bindtap="retrySites">{{sitesError}}，点击重试</view>
       <view wx:elif="{{!siteGroups.length}}" class="site-picker-state">暂无可选站点</view>
       <view wx:for="{{siteGroups}}" wx:key="id" class="site-group">
+        <text wx:if="{{item.section}}" class="site-section-title">{{item.section}}</text>
         <text class="group-title">{{item.name}}</text>
         <view class="site-options">
           <button wx:for="{{item.children}}" wx:key="id" class="site-option {{siteId === item.id ? 'selected' : ''}}" data-site-id="{{item.id}}" bindtap="selectSite">{{item.name}}<text wx:if="{{siteId === item.id}}" class="check">✓</text></button>

@@ -78,6 +78,18 @@
 
 详细记录见 [`docs/REAL_DEVICE_ACCEPTANCE.md`](docs/REAL_DEVICE_ACCEPTANCE.md)。
 
+## P0-20 站点选择顺序调整（2026-12-13）
+
+状态：`CODE_COMPLETE`
+
+- 广州市第一、赣州市第二、广东省城市第三、湖北省第四。
+- 广州/赣州/番禺/湖北子站点顺序按业务给定顺序显式校正。
+- 首页站点选择增加“广东省”分组标题。
+- 列表页站点下拉按父子顺序重排。
+- V16 数据迁移已准备，待随镜像部署。
+
+详细记录见 [`docs/SITE_ORDER.md`](docs/SITE_ORDER.md)。
+
 ## P0-19 用户协议/隐私政策补齐（2026-12-12）
 
 状态：`CODE_COMPLETE / WAIT_RESUBMIT`
