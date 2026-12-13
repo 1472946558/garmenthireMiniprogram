@@ -1,5 +1,6 @@
 package com.garment.recruit.admin;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.garment.recruit.common.DbKeys;
@@ -90,6 +91,7 @@ public class AdminPostService {
         return jdbc.query("""
                 SELECT p.id,p.category_id,p.site_id,p.title,p.content,p.content_format,p.address_text,p.contact_name,p.contact_phone,
                        p.images_json,p.video_url,p.extra_data,p.status,p.security_status,p.created_at,p.published_at,
+                       EXISTS (SELECT 1 FROM pin_entitlements pe WHERE pe.post_id=p.id AND pe.status='ACTIVE' AND pe.cancelled_at IS NULL AND pe.start_at<=CURRENT_TIMESTAMP AND pe.end_at>CURRENT_TIMESTAMP) is_pinned,
                        p.user_id,c.name category_name,s.name site_name,COALESCE(u.nickname,'平台') nickname
                 FROM posts p JOIN categories c ON c.id=p.category_id JOIN sites s ON s.id=p.site_id
                 LEFT JOIN users u ON u.id=p.user_id
@@ -101,6 +103,7 @@ public class AdminPostService {
         List<AdminPostView> rows = jdbc.query("""
                 SELECT p.id,p.category_id,p.site_id,p.title,p.content,p.content_format,p.address_text,p.contact_name,p.contact_phone,
                        p.images_json,p.video_url,p.extra_data,p.status,p.security_status,p.created_at,p.published_at,
+                       EXISTS (SELECT 1 FROM pin_entitlements pe WHERE pe.post_id=p.id AND pe.status='ACTIVE' AND pe.cancelled_at IS NULL AND pe.start_at<=CURRENT_TIMESTAMP AND pe.end_at>CURRENT_TIMESTAMP) is_pinned,
                        p.user_id,c.name category_name,s.name site_name,COALESCE(u.nickname,'平台') nickname
                 FROM posts p JOIN categories c ON c.id=p.category_id JOIN sites s ON s.id=p.site_id
                 LEFT JOIN users u ON u.id=p.user_id WHERE p.id=? AND p.status<>'DELETED'
@@ -180,7 +183,7 @@ public class AdminPostService {
     private static String emptyToNull(String value) { return value == null || value.isBlank() ? null : value.trim(); }
 
     private AdminPostView map(java.sql.ResultSet rs) throws java.sql.SQLException {
-        return new AdminPostView(rs.getLong("id"), rs.getLong("category_id"), rs.getLong("site_id"), rs.getString("title"), rs.getString("content"), rs.getString("content_format"),
+        return new AdminPostView(rs.getLong("id"), rs.getLong("category_id"), rs.getLong("site_id"), rs.getBoolean("is_pinned"), rs.getString("title"), rs.getString("content"), rs.getString("content_format"),
                 rs.getString("address_text"), rs.getString("contact_name"), rs.getString("contact_phone"), rs.getString("images_json"),
                 rs.getString("video_url"), rs.getString("extra_data"), rs.getString("status"), rs.getString("security_status"),
                 rs.getString("category_name"), rs.getString("site_name"), rs.getString("nickname"),
@@ -191,7 +194,7 @@ public class AdminPostService {
     public record AdminPostRequest(long siteId, long categoryId, String title, String content, String contentFormat,
                                    String addressText, String contactName, String contactPhone, String imagesJson,
                                    String videoUrl, String extraData) {}
-    public record AdminPostView(long id, long categoryId, long siteId, String title, String content, String contentFormat, String addressText,
+    public record AdminPostView(long id, long categoryId, long siteId, @JsonProperty("isPinned") boolean isPinned, String title, String content, String contentFormat, String addressText,
                                 String contactName, String contactPhone, String imagesJson, String videoUrl, String extraData,
                                 String status, String securityStatus, String categoryName, String siteName, String nickname,
                                 String createdAt, String publishedAt) {}

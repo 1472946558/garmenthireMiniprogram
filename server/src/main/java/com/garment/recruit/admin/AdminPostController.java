@@ -2,6 +2,7 @@ package com.garment.recruit.admin;
 
 import com.garment.recruit.auth.AuthContext;
 import com.garment.recruit.common.ApiResponse;
+import com.garment.recruit.pin.PinService;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -10,9 +11,11 @@ import java.util.List;
 @RequestMapping("/api/v1/admin/posts")
 public class AdminPostController {
     private final AdminPostService service;
+    private final PinService pinService;
 
-    public AdminPostController(AdminPostService service) {
+    public AdminPostController(AdminPostService service, PinService pinService) {
         this.service = service;
+        this.pinService = pinService;
     }
 
     @GetMapping
@@ -48,4 +51,26 @@ public class AdminPostController {
         service.delete(id, adminId);
         return ApiResponse.ok(null);
     }
+
+    @PostMapping("/{id}/pin")
+    public ApiResponse<Long> pin(@PathVariable long id, @RequestBody(required = false) PinRequest request) {
+        long adminId = AuthContext.requireAdminId();
+        return ApiResponse.ok(pinService.freePin(id, request == null ? 30 : request.days(), adminId));
+    }
+
+    @DeleteMapping("/{id}/pin")
+    public ApiResponse<Void> cancelPin(@PathVariable long id) {
+        long adminId = AuthContext.requireAdminId();
+        pinService.cancelFree(id, adminId, "管理员取消置顶");
+        return ApiResponse.ok(null);
+    }
+
+    @PostMapping("/{id}/refresh")
+    public ApiResponse<Void> refresh(@PathVariable long id) {
+        long adminId = AuthContext.requireAdminId();
+        pinService.refreshPost(id, adminId);
+        return ApiResponse.ok(null);
+    }
+
+    public record PinRequest(int days) {}
 }

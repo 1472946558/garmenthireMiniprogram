@@ -302,6 +302,8 @@ async function loadAdminPosts() {
         </div>
         <div class="row-actions">
           <button class="primary" data-action="admin-post-edit" data-id="${item.id}">编辑</button>
+          <button data-action="admin-post-refresh" data-id="${item.id}" ${item.status !== 'PUBLISHED' ? 'disabled' : ''}>刷新</button>
+          <button data-action="${item.isPinned ? 'admin-post-unpin' : 'admin-post-pin'}" data-id="${item.id}" ${item.status !== 'PUBLISHED' ? 'disabled' : ''}>${item.isPinned ? '取消置顶' : '置顶30天'}</button>
           <button class="danger" data-action="admin-post-delete" data-id="${item.id}">删除</button>
         </div>
       </div>
@@ -357,6 +359,21 @@ async function saveAdminPost() {
     resetPostForm();
     await loadAdminPosts();
   } catch (err) { showToast(err.message); }
+}
+
+async function pinAdminPost(id) {
+  try { await api(`/admin/posts/${id}/pin`, { method: 'POST', body: { days: 30 } }); showToast('已置顶 30 天'); await loadAdminPosts(); }
+  catch (err) { showToast(err.message); }
+}
+
+async function unpinAdminPost(id) {
+  try { await api(`/admin/posts/${id}/pin`, { method: 'DELETE' }); showToast('已取消置顶'); await loadAdminPosts(); }
+  catch (err) { showToast(err.message); }
+}
+
+async function refreshAdminPost(id) {
+  try { await api(`/admin/posts/${id}/refresh`, { method: 'POST' }); showToast('已刷新，前台排序已更新'); await loadAdminPosts(); }
+  catch (err) { showToast(err.message); }
 }
 
 async function deleteAdminPost(id) {
@@ -635,6 +652,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (button.dataset.action === 'review') openReview(id);
     if (button.dataset.action === 'admin-post-edit') editAdminPost(id);
     if (button.dataset.action === 'admin-post-delete') deleteAdminPost(id);
+    if (button.dataset.action === 'admin-post-pin') pinAdminPost(id);
+    if (button.dataset.action === 'admin-post-unpin') unpinAdminPost(id);
+    if (button.dataset.action === 'admin-post-refresh') refreshAdminPost(id);
     if (button.dataset.action === 'field-edit') { const field = state.editingFieldId; api(`/admin/category-fields?categoryId=${encodeURIComponent($('#field-category').value)}`).then(list => { const item = list.find(x => String(x.id) === String(id)); if (item) editField(item); }); }
     if (button.dataset.action === 'field-delete') deleteField(id);
     if (button.dataset.action === 'report-offline') resolveReport(id, 'OFFLINE');

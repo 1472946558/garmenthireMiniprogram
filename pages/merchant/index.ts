@@ -55,6 +55,30 @@ Page({
   openPost(event: WechatMiniprogram.TouchEvent) {
     wx.navigateTo({ url: `/pages/detail/index?id=${event.currentTarget.dataset.id}` })
   },
+  pin(event: WechatMiniprogram.TouchEvent) {
+    const id = String(event.currentTarget.dataset.id)
+    wx.showModal({
+      title: '置顶信息', content: '置顶 30 天，让信息排到前面。确认？', confirmText: '置顶',
+      success: result => {
+        if (!result.confirm) return
+        api.merchantPin(id, 30).then(() => { wx.showToast({ title: '已置顶', icon: 'success' }); this.load() }).catch((error: any) => wx.showToast({ title: error?.message || '置顶失败', icon: 'none' }))
+      }
+    })
+  },
+  cancelPin(event: WechatMiniprogram.TouchEvent) {
+    const id = String(event.currentTarget.dataset.id)
+    wx.showModal({
+      title: '取消置顶', content: '取消后不再排在前面，确认？', confirmText: '取消置顶',
+      success: result => {
+        if (!result.confirm) return
+        api.merchantCancelPin(id).then(() => { wx.showToast({ title: '已取消置顶', icon: 'success' }); this.load() }).catch((error: any) => wx.showToast({ title: error?.message || '操作失败', icon: 'none' }))
+      }
+    })
+  },
+  refresh(event: WechatMiniprogram.TouchEvent) {
+    const id = String(event.currentTarget.dataset.id)
+    api.merchantRefresh(id).then(() => { wx.showToast({ title: '已刷新', icon: 'success' }); this.load() }).catch((error: any) => wx.showToast({ title: error?.message || '刷新失败', icon: 'none' }))
+  },
   approve(event: WechatMiniprogram.TouchEvent) {
     const id = String(event.currentTarget.dataset.id)
     wx.showModal({

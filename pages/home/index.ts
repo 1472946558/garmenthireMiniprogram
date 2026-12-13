@@ -7,6 +7,7 @@ Page({
   data: { monetizationEnabled: MONETIZATION_ENABLED, siteName: '海珠区', siteId: '', tempSiteId: '', activeSubSiteId: '', keyword: '', currentUserId: '', categories: [] as Category[], categoryTop: [] as Category[], categoryBottom: [] as Category[], siteGroups: [] as Array<{ id: string; name: string; children: Site[] }>, siteChildren: [] as Site[], showSitePicker: false, sitesLoading: false, sitesError: '', activeCategory: '', activeCategoryId: '', activeCategoryName: '首页', filterGroups: [] as FilterGroup[], filterOptions: [] as FilterOption[], visibleFilterOptions: [] as FilterOption[], activeFilterOptionId: '', filterExpanded: false, filterLoading: false, filterError: '', posts: [] as (PostSummary & { timeLabel: string; certBadgeList: ReturnType<typeof parseCertBadges> })[], total: 0, page: 1, hasMore: true, loading: false, loadingMore: false, error: '' },
   requestSeq: 0,
   lastToken: '',
+  autoRefreshTimer: 0 as any,
   onLoad() { this.lastToken = getToken(); this.setData({ currentUserId: getUser()?.id || '' }); this.syncSite(); this.loadCategories(); this.loadSites(); this.resetAndLoad(); wx.showShareMenu({ withShareTicket: true }) },
   onShow() {
     const previousSiteId = this.data.siteId
@@ -16,6 +17,16 @@ Page({
     this.lastToken = token
     this.setData({ currentUserId: getUser()?.id || '' })
     if (tokenChanged || (previousSiteId && previousSiteId !== this.data.siteId)) this.resetAndLoad()
+    this.startAutoRefresh()
+  },
+  onHide() { this.stopAutoRefresh() },
+  onUnload() { this.stopAutoRefresh() },
+  startAutoRefresh() {
+    if (this.autoRefreshTimer) return
+    this.autoRefreshTimer = setInterval(() => { if (!this.data.loading) this.resetAndLoad() }, 60000)
+  },
+  stopAutoRefresh() {
+    if (this.autoRefreshTimer) { clearInterval(this.autoRefreshTimer); this.autoRefreshTimer = 0 }
   },
   onShareAppMessage(options: any) {
     const id = options?.target?.dataset?.id

@@ -1,6 +1,8 @@
 package com.garment.recruit.merchant;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.garment.recruit.common.JsonDetails;
+import com.garment.recruit.pin.PinService;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -15,8 +17,12 @@ import java.util.List;
 @Service
 public class MerchantService {
     private final JdbcTemplate jdbc;
+    private final PinService pinService;
 
-    public MerchantService(JdbcTemplate jdbc) { this.jdbc = jdbc; }
+    public MerchantService(JdbcTemplate jdbc, PinService pinService) {
+        this.jdbc = jdbc;
+        this.pinService = pinService;
+    }
 
     public MerchantIdentity requireMerchant(long userId) {
         String phone = jdbc.queryForObject("SELECT phone FROM users WHERE id=?", String.class, userId);
@@ -32,6 +38,7 @@ public class MerchantService {
         StringBuilder sql = new StringBuilder("""
                 SELECT p.id,p.user_id,p.title,p.content,p.contact_name,p.contact_phone,p.address_text,p.status,
                        p.security_status,p.images_json,p.video_url,p.extra_data,p.created_at,p.published_at,p.expire_at,
+                       EXISTS (SELECT 1 FROM pin_entitlements pe WHERE pe.post_id=p.id AND pe.status='ACTIVE' AND pe.cancelled_at IS NULL AND pe.start_at<=CURRENT_TIMESTAMP AND pe.end_at>CURRENT_TIMESTAMP) is_pinned,
                        c.name category_name,s.name site_name
                 FROM posts p JOIN categories c ON c.id=p.category_id JOIN sites s ON s.id=p.site_id
                 WHERE p.status<>'DELETED'
@@ -48,8 +55,26 @@ public class MerchantService {
                 rs.getLong("id"), rs.getLong("user_id"), rs.getString("title"), rs.getString("content"),
                 rs.getString("contact_name"), rs.getString("contact_phone"), rs.getString("address_text"),
                 rs.getString("status"), rs.getString("security_status"), rs.getString("images_json"), rs.getString("video_url"),
-                rs.getString("extra_data"), rs.getString("category_name"), rs.getString("site_name"),
+                rs.getString("extra_data"), rs.getString("category_name"), rs.getString("site_name"), rs.getBoolean("is_pinned"),
                 iso(rs.getTimestamp("created_at")), iso(rs.getTimestamp("published_at")), iso(rs.getTimestamp("expire_at"))), args.toArray());
+    }
+
+    @Transactional
+    public void pin(long postId, long userId, int days) {
+        requireMerchant(userId);
+        pinService.freePin(postId, days, userId);
+    }
+
+    @Transactional
+    public void cancelPin(long postId, long userId) {
+        requireMerchant(userId);
+        pinService.cancelFree(postId, userId, "商家取消置顶");
+    }
+
+    @Transactional
+    public void refresh(long postId, long userId) {
+        requireMerchant(userId);
+        pinService.refreshPost(postId, userId);
     }
 
     @Transactional
@@ -110,5 +135,5 @@ public class MerchantService {
     public record MerchantIdentity(String phone, String name, String role) {}
     public record MerchantPost(long id, long userId, String title, String content, String contactName, String contactPhone,
                                String addressText, String status, String securityStatus, String imagesJson, String videoUrl,
-                               String extraData, String categoryName, String siteName, String createdAt, String publishedAt, String expireAt) {}
+                               String extraData, String categoryName, String siteName, @JsonProperty("isPinned") boolean isPinned, String createdAt, String publishedAt, String expireAt) {}
 }

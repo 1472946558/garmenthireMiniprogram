@@ -20,6 +20,9 @@
         <button class="ghost" data-id="{{item.id}}" bindtap="openPost">查看</button>
         <button wx:if="{{item.status === 'PENDING'}}" class="primary" data-id="{{item.id}}" bindtap="approve">通过</button>
         <button wx:if="{{item.status === 'PENDING'}}" class="danger" data-id="{{item.id}}" bindtap="reject">驳回</button>
+        <button wx:if="{{item.status === 'PUBLISHED' && !item.isPinned}}" class="primary" data-id="{{item.id}}" bindtap="pin">置顶30天</button>
+        <button wx:if="{{item.status === 'PUBLISHED' && item.isPinned}}" class="ghost" data-id="{{item.id}}" bindtap="cancelPin">取消置顶</button>
+        <button wx:if="{{item.status === 'PUBLISHED'}}" class="ghost" data-id="{{item.id}}" bindtap="refresh">刷新</button>
         <button wx:if="{{item.status === 'PUBLISHED'}}" class="danger" data-id="{{item.id}}" bindtap="offline">下架</button>
         <button class="danger" data-id="{{item.id}}" bindtap="remove">删除</button>
       </view>

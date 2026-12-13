@@ -78,6 +78,18 @@
 
 详细记录见 [`docs/REAL_DEVICE_ACCEPTANCE.md`](docs/REAL_DEVICE_ACCEPTANCE.md)。
 
+## P0-21 老板置顶与刷新（2026-12-13）
+
+状态：`CODE_COMPLETE`
+
+- 管理后台内容列表增加置顶 30 天/取消置顶/刷新。
+- 商家管理页老板可置顶/取消置顶/刷新。
+- 刷新更新排序时间；首页每 60 秒自动刷新，并保留下拉刷新。
+- 生产管理员置顶/刷新/取消置顶接口已实测。
+- 全量测试 47 项通过。
+
+详细记录见 [`docs/PIN_REFRESH.md`](docs/PIN_REFRESH.md)。
+
 ## P0-20 站点选择顺序调整（2026-12-13）
 
 状态：`CODE_COMPLETE`

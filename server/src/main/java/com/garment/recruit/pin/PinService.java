@@ -134,9 +134,30 @@ public class PinService {
 
     @Transactional
     public long freePin(long postId, int days, long adminId) {
+        if (days < 1 || days > config().maxDays()) throw new IllegalArgumentException("置顶天数不合法");
         String status = jdbc.queryForObject("SELECT status FROM posts WHERE id=?", String.class, postId);
         if (!"PUBLISHED".equals(status)) throw new IllegalArgumentException("只有已公开信息可以置顶");
         return grant("FREE", null, adminId, postId, days);
+    }
+
+    @Transactional
+    public void cancelFree(long postId, long actorId, String reason) {
+        List<Long> ids = jdbc.query("SELECT id FROM pin_entitlements WHERE post_id=? AND pin_type='FREE' AND status='ACTIVE' AND cancelled_at IS NULL",
+                (rs, n) -> rs.getLong(1), postId);
+        for (Long id : ids) {
+            jdbc.update("UPDATE pin_entitlements SET status='CANCELLED',cancelled_at=CURRENT_TIMESTAMP,cancel_reason=? WHERE id=?", reason, id);
+        }
+        jdbc.update("INSERT INTO audit_logs(actor_id,action,target_type,target_id,detail,created_at) VALUES (?, 'PIN_CANCEL_BY_OWNER', 'POST', ?, ?, CURRENT_TIMESTAMP)",
+                actorId, postId, JsonDetails.note(reason));
+    }
+
+    @Transactional
+    public void refreshPost(long postId, long actorId) {
+        String status = jdbc.queryForObject("SELECT status FROM posts WHERE id=?", String.class, postId);
+        if (!"PUBLISHED".equals(status)) throw new IllegalArgumentException("只有已公开信息可以刷新");
+        jdbc.update("UPDATE posts SET published_at=CURRENT_TIMESTAMP,refresh_at=CURRENT_TIMESTAMP WHERE id=? AND status='PUBLISHED'", postId);
+        jdbc.update("UPDATE pin_entitlements SET refresh_at=CURRENT_TIMESTAMP WHERE post_id=? AND status='ACTIVE' AND cancelled_at IS NULL", postId);
+        jdbc.update("INSERT INTO audit_logs(actor_id,action,target_type,target_id,detail,created_at) VALUES (?, 'POST_REFRESH_BY_OWNER', 'POST', ?, '{}', CURRENT_TIMESTAMP)", actorId, postId);
     }
 
     @Transactional

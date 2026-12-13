@@ -48,6 +48,26 @@ public class MerchantController {
         return ApiResponse.ok(null);
     }
 
+    @PostMapping("/posts/{id}/pin")
+    public ApiResponse<Long> pin(@PathVariable long id, @RequestBody(required = false) PinRequest request) {
+        service.pin(id, AuthContext.requireUserId(), request == null ? 30 : request.days());
+        return ApiResponse.ok(null);
+    }
+
+    @DeleteMapping("/posts/{id}/pin")
+    public ApiResponse<Void> cancelPin(@PathVariable long id) {
+        service.cancelPin(id, AuthContext.requireUserId());
+        return ApiResponse.ok(null);
+    }
+
+    @PostMapping("/posts/{id}/refresh")
+    public ApiResponse<Void> refresh(@PathVariable long id) {
+        service.refresh(id, AuthContext.requireUserId());
+        return ApiResponse.ok(null);
+    }
+
+    public record PinRequest(int days) {}
+
     public record NoteRequest(String note) {}
     public record ReasonRequest(String reason) {}
 }
