@@ -31,7 +31,7 @@ export interface PinOrder { orderId: string; orderNo: string; postId: string; ti
 export interface MerchantIdentity { phone: string; name: string; role: string }
 export interface MerchantPost { id: string; userId: string; title: string; content: string; contactName: string; contactPhone?: string; addressText?: string; status: string; securityStatus?: string; imagesJson?: string; videoUrl?: string; extraData?: string; categoryName: string; siteName: string; isPinned?: boolean; createdAt?: string; publishedAt?: string; expireAt?: string }
 export interface CategoryField { id: string; categoryId: string; key: string; label: string; fieldType: 'TEXT' | 'TEXTAREA' | 'NUMBER' | 'SELECT'; required: boolean; placeholder?: string; options?: string[]; sortOrder: number; enabled: boolean }
-export interface MyPost { id: string; title: string; contentText?: string; status: string; categoryName: string; siteName: string; createdAt?: string; publishedAt?: string; expireAt?: string; pinEndAt?: string }
+export interface MyPost { id: string; title: string; contentText: string; status: string; categoryName: string; siteName: string; createdAt?: string; publishedAt?: string; expireAt?: string; pinEndAt?: string; rejectReason?: string }
 export interface UploadResult { url: string; mediaType: string; size: number }
 export interface MyCertification { id: number; type: string; status: string; rejectReason?: string; expireAt?: string; createdAt?: string; reviewedAt?: string }
 export interface CertificationPayload { type: string; realName?: string; idNo?: string; idFrontUrl?: string; idBackUrl?: string; companyName?: string; creditCode?: string; licenseUrl?: string; legalPerson?: string; factoryName?: string; factoryAddress?: string; factoryPhotosJson?: string; contactPhone?: string; fieldVisit?: boolean }
@@ -129,6 +129,7 @@ export const api = {
   merchantPosts: (status?: string) => request<MerchantPost[]>(`/merchant/posts${status ? `?status=${encodeURIComponent(status)}` : ''}`),
   merchantApprove: (postId: string, note?: string) => request<void>(`/merchant/posts/${encodeURIComponent(postId)}/approve`, { method: 'POST', data: { note } }),
   merchantReject: (postId: string, reason: string) => request<void>(`/merchant/posts/${encodeURIComponent(postId)}/reject`, { method: 'POST', data: { reason } }),
+  merchantBulkApprove: () => request<{ approved: number; skipped: number }>('/merchant/posts/approve-machine-passed', { method: 'POST' }),
   merchantPin: (postId: string, days = 30) => request<unknown>(`/merchant/posts/${encodeURIComponent(postId)}/pin`, { method: 'POST', data: { days } }),
   merchantCancelPin: (postId: string) => request<void>(`/merchant/posts/${encodeURIComponent(postId)}/pin`, { method: 'DELETE' }),
   merchantRefresh: (postId: string) => request<void>(`/merchant/posts/${encodeURIComponent(postId)}/refresh`, { method: 'POST' }),

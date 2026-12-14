@@ -53,23 +53,20 @@ public class PostMutationController {
         String sourceContent = request.content() == null ? "" : request.content();
         String content = "RICH".equals(contentFormat) ? RichTextSanitizer.sanitize(sourceContent) : sourceContent;
         if (content.isBlank()) throw new IllegalArgumentException("正文不能为空");
+        String title = normalizeTitle(request.title(), content);
         String contactPhone = request.contactPhone() == null ? "" : request.contactPhone().trim();
-        if (contactPhone.isBlank()) throw new IllegalArgumentException("请填写联系电话");
         requireEnabled("SELECT COUNT(*) FROM categories WHERE id=? AND enabled=TRUE", request.categoryId(), "分类不存在或已停用");
         String categoryCode = jdbc.queryForObject("SELECT code FROM categories WHERE id=?", String.class, request.categoryId());
-        boolean contactRequired = categoryCode.equals("RECRUIT") || categoryCode.equals("RENT_TRANSFER") || categoryCode.equals("PROMOTION");
         String contactName = request.contactName() == null ? "" : request.contactName().trim();
         String addressText = request.addressText() == null ? "" : request.addressText().trim();
-        if (contactRequired && contactName.isBlank()) throw new IllegalArgumentException("请填写联系人/商家名称");
-        if (contactRequired && addressText.isBlank()) throw new IllegalArgumentException("请填写详细地址");
         categoryFieldService.validateValues(request.categoryId(), request.extraData());
-        ContentSafetyService.SafetyResult safety = contentSafetyService.check(request.title(), content);
+        ContentSafetyService.SafetyResult safety = contentSafetyService.check(title, content);
         if (!safety.passed()) throw new IllegalArgumentException(safety.message());
         String openid = jdbc.queryForObject("SELECT openid FROM users WHERE id=?", String.class, userId);
-        WechatContentSecurityClient.TextCheck textCheck = postSecurityService.checkText(request.title(), content, openid);
+        WechatContentSecurityClient.TextCheck textCheck = postSecurityService.checkText(title, content, openid);
         if ("RISKY".equals(textCheck.status())) throw new IllegalArgumentException("内容未通过微信安全检测");
-        String imagesJson = normalizeImages(request.imagesJson());
-        String videoUrl = normalizeVideoUrl(request.videoUrl());
+        String imagesJson = "RESUME".equals(categoryCode) ? "[]" : normalizeImages(request.imagesJson());
+        String videoUrl = "RESUME".equals(categoryCode) ? null : normalizeVideoUrl(request.videoUrl());
         requireEnabled("SELECT COUNT(*) FROM sites WHERE id=? AND enabled=TRUE", request.siteId(), "站点不存在或已停用");
         Timestamp expireAt = Timestamp.from(Instant.now().plus(30, ChronoUnit.DAYS));
         KeyHolder keyHolder = new GeneratedKeyHolder();
@@ -80,7 +77,7 @@ public class PostMutationController {
                     VALUES (?,?,?,?,?,?,?,?,?,'PENDING',FALSE,NULL,CURRENT_TIMESTAMP,NULL,?,?,?,?,?)
                     """, Statement.RETURN_GENERATED_KEYS);
             ps.setLong(1, userId); ps.setLong(2, request.categoryId()); ps.setLong(3, request.siteId());
-            ps.setString(4, request.title()); ps.setString(5, content); ps.setString(6, request.extraData() == null ? "{}" : request.extraData());
+            ps.setString(4, title); ps.setString(5, content); ps.setString(6, request.extraData() == null ? "{}" : request.extraData());
             ps.setString(7, contactName); ps.setString(8, contactPhone); ps.setString(9, addressText);
             ps.setString(10, imagesJson); ps.setString(11, videoUrl); ps.setString(12, contentFormat); ps.setTimestamp(13, expireAt);
             ps.setString(14, textCheck.status());
@@ -95,7 +92,7 @@ public class PostMutationController {
                     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,'PENDING',CURRENT_TIMESTAMP)
                     """, Statement.RETURN_GENERATED_KEYS);
             ps.setLong(1, postId); ps.setLong(2, userId); ps.setLong(3, request.siteId()); ps.setLong(4, request.categoryId());
-            ps.setString(5, request.title()); ps.setString(6, content); ps.setString(7, addressText);
+            ps.setString(5, title); ps.setString(6, content); ps.setString(7, addressText);
             ps.setString(8, contactName); ps.setString(9, contactPhone);
             ps.setString(10, imagesJson); ps.setString(11, videoUrl); ps.setString(12, contentFormat);
             return ps;
@@ -103,7 +100,7 @@ public class PostMutationController {
         Long revisionId = DbKeys.requireId(revisionKey);
         jdbc.update("UPDATE posts SET pending_revision_id=? WHERE id=?", revisionId, postId);
         postSecurityService.recordChecks(postId, imagesJson, openid, textCheck);
-        boolean autoApproved = autoApproveService.tryApprove(postId, userId, revisionId, request.title(), content,
+        boolean autoApproved = autoApproveService.tryApprove(postId, userId, revisionId, title, content,
                 textCheck.status(), imagesJson, videoUrl);
         return ApiResponse.ok(new PostMutation(String.valueOf(postId), autoApproved ? "PUBLISHED" : "PENDING"));
     }
@@ -122,24 +119,21 @@ public class PostMutationController {
         String sourceContent = request.content() == null ? "" : request.content();
         String content = "RICH".equals(contentFormat) ? RichTextSanitizer.sanitize(sourceContent) : sourceContent;
         if (content.isBlank()) throw new IllegalArgumentException("正文不能为空");
+        String title = normalizeTitle(request.title(), content);
         String contactPhone = request.contactPhone() == null ? "" : request.contactPhone().trim();
-        if (contactPhone.isBlank()) throw new IllegalArgumentException("请填写联系电话");
         requireEnabled("SELECT COUNT(*) FROM categories WHERE id=? AND enabled=TRUE", request.categoryId(), "分类不存在或已停用");
         requireEnabled("SELECT COUNT(*) FROM sites WHERE id=? AND enabled=TRUE", request.siteId(), "站点不存在或已停用");
         String categoryCode = jdbc.queryForObject("SELECT code FROM categories WHERE id=?", String.class, request.categoryId());
-        boolean contactRequired = categoryCode.equals("RECRUIT") || categoryCode.equals("RENT_TRANSFER") || categoryCode.equals("PROMOTION");
         String contactName = request.contactName() == null ? "" : request.contactName().trim();
         String addressText = request.addressText() == null ? "" : request.addressText().trim();
-        if (contactRequired && contactName.isBlank()) throw new IllegalArgumentException("请填写联系人/商家名称");
-        if (contactRequired && addressText.isBlank()) throw new IllegalArgumentException("请填写详细地址");
         categoryFieldService.validateValues(request.categoryId(), request.extraData());
-        ContentSafetyService.SafetyResult safety = contentSafetyService.check(request.title(), content);
+        ContentSafetyService.SafetyResult safety = contentSafetyService.check(title, content);
         if (!safety.passed()) throw new IllegalArgumentException(safety.message());
         String openid = jdbc.queryForObject("SELECT openid FROM users WHERE id=?", String.class, userId);
-        WechatContentSecurityClient.TextCheck textCheck = postSecurityService.checkText(request.title(), content, openid);
+        WechatContentSecurityClient.TextCheck textCheck = postSecurityService.checkText(title, content, openid);
         if ("RISKY".equals(textCheck.status())) throw new IllegalArgumentException("内容未通过微信安全检测");
-        String imagesJson = normalizeImages(request.imagesJson());
-        String videoUrl = normalizeVideoUrl(request.videoUrl());
+        String imagesJson = "RESUME".equals(categoryCode) ? "[]" : normalizeImages(request.imagesJson());
+        String videoUrl = "RESUME".equals(categoryCode) ? null : normalizeVideoUrl(request.videoUrl());
 
         KeyHolder revisionKey = new GeneratedKeyHolder();
         jdbc.update(connection -> {
@@ -149,7 +143,7 @@ public class PostMutationController {
                     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,'PENDING',CURRENT_TIMESTAMP)
                     """, Statement.RETURN_GENERATED_KEYS);
             ps.setLong(1, id); ps.setLong(2, userId); ps.setLong(3, request.siteId()); ps.setLong(4, request.categoryId());
-            ps.setString(5, request.title()); ps.setString(6, content); ps.setString(7, addressText);
+            ps.setString(5, title); ps.setString(6, content); ps.setString(7, addressText);
             ps.setString(8, contactName); ps.setString(9, contactPhone);
             ps.setString(10, imagesJson); ps.setString(11, videoUrl); ps.setString(12, contentFormat);
             return ps;
@@ -160,12 +154,12 @@ public class PostMutationController {
                        images_json=?,video_url=?,content_format=?,status='PENDING',security_status=?,
                        published_at=NULL,refresh_at=NULL,expire_at=NULL,published_revision_id=NULL,pending_revision_id=?
                 WHERE id=? AND user_id=? AND status<>'DELETED'
-                """, request.categoryId(), request.siteId(), request.title(), content,
+                """, request.categoryId(), request.siteId(), title, content,
                 request.extraData() == null ? "{}" : request.extraData(), contactName, contactPhone, addressText,
                 imagesJson, videoUrl, contentFormat, textCheck.status(), revisionId, id, userId);
         if (changed == 0) throw new IllegalArgumentException("信息状态已变化，请刷新后重试");
         postSecurityService.recordChecks(id, imagesJson, openid, textCheck);
-        boolean autoApproved = autoApproveService.tryApprove(id, userId, revisionId, request.title(), content,
+        boolean autoApproved = autoApproveService.tryApprove(id, userId, revisionId, title, content,
                 textCheck.status(), imagesJson, videoUrl);
         jdbc.update("INSERT INTO audit_logs(actor_id,action,target_type,target_id,detail,created_at) VALUES (?,'POST_UPDATE','POST',?,?,CURRENT_TIMESTAMP)",
                 userId, id, JsonDetails.of("auto", autoApproved));
@@ -181,6 +175,14 @@ public class PostMutationController {
         jdbc.update("UPDATE pin_entitlements SET status='CANCELLED',cancelled_at=CURRENT_TIMESTAMP,cancel_reason='用户删除' WHERE post_id=? AND status='ACTIVE'", id);
         jdbc.update("INSERT INTO audit_logs(actor_id,action,target_type,target_id,detail,created_at) VALUES (?,'POST_DELETE','POST',?,'{}',CURRENT_TIMESTAMP)", userId, id);
         return ApiResponse.ok(null);
+    }
+
+    private static String normalizeTitle(String raw, String content) {
+        String title = raw == null ? "" : raw.trim();
+        if (!title.isBlank()) return title.length() > 60 ? title.substring(0, 60) : title;
+        String plain = content == null ? "" : content.replaceAll("<[^>]+>", " ").replaceAll("\\s+", " ").trim();
+        if (plain.isBlank()) return "信息";
+        return plain.length() > 30 ? plain.substring(0, 30) : plain;
     }
 
     @PostMapping("/admin/posts/{id}/review")

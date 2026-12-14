@@ -78,6 +78,22 @@
 
 详细记录见 [`docs/REAL_DEVICE_ACCEPTANCE.md`](docs/REAL_DEVICE_ACCEPTANCE.md)。
 
+## P0-22 发布表单/一键审核/站点收口（2026-12-14）
+
+状态：`CODE_COMPLETE / LOCAL_VERIFIED`
+
+- 商家和后台增加「一键通过机器审核通过」，作者手机号必须已绑定。
+- 招工隐藏职位筛选。
+- 标题、联系人、电话、地址改为选填。
+- 删除发布费用、联系方式说明、地址必填提示。
+- 简历库隐藏图片/视频；出租/转让和寻找货源删除指定字段。
+- 客服改为电话 17771276945，删除微信二维码。
+- 我的发布显示驳回原因。
+- V18 字段迁移、V19 旧广东子站点清理。
+- 全量测试 48 项通过。
+
+详细记录见 [`docs/FORM_AND_APPROVAL_CHANGES.md`](docs/FORM_AND_APPROVAL_CHANGES.md)。
+
 ## P0-21 老板置顶与刷新（2026-12-13）
 
 状态：`CODE_COMPLETE`

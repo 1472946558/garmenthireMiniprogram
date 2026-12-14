@@ -143,28 +143,27 @@ public class AdminPostService {
         if (request == null) throw new IllegalArgumentException("信息不能为空");
         if (request.categoryId() <= 0 || request.siteId() <= 0) throw new IllegalArgumentException("请选择分类和站点");
         String title = request.title() == null ? "" : request.title().trim();
-        if (title.isBlank()) throw new IllegalArgumentException("标题不能为空");
         String format = request.contentFormat() == null || request.contentFormat().isBlank() ? "PLAIN" : request.contentFormat().trim().toUpperCase();
         if (!format.equals("PLAIN") && !format.equals("RICH")) throw new IllegalArgumentException("内容格式不合法");
         String content = format.equals("RICH") ? RichTextSanitizer.sanitize(request.content()) : request.content();
         if (content == null || content.isBlank()) throw new IllegalArgumentException("正文不能为空");
+        if (title.isBlank()) {
+            String plain = content.replaceAll("<[^>]+>", " ").replaceAll("\\s+", " ").trim();
+            title = plain.isBlank() ? "信息" : (plain.length() > 30 ? plain.substring(0, 30) : plain);
+        }
         String phone = request.contactPhone() == null ? "" : request.contactPhone().trim();
-        if (phone.isBlank()) throw new IllegalArgumentException("请填写联系电话");
         String categoryCode = jdbc.queryForObject("SELECT code FROM categories WHERE id=? AND enabled=TRUE", String.class, request.categoryId());
         if (categoryCode == null) throw new IllegalArgumentException("分类不存在或已停用");
         Integer siteExists = jdbc.queryForObject("SELECT COUNT(*) FROM sites WHERE id=? AND enabled=TRUE", Integer.class, request.siteId());
         if (siteExists == null || siteExists == 0) throw new IllegalArgumentException("站点不存在或已停用");
         String contactName = request.contactName() == null ? "" : request.contactName().trim();
         String address = request.addressText() == null ? "" : request.addressText().trim();
-        if (List.of("RECRUIT", "RENT_TRANSFER", "PROMOTION").contains(categoryCode)) {
-            if (contactName.isBlank()) throw new IllegalArgumentException("请填写联系人/商家名称");
-            if (address.isBlank()) throw new IllegalArgumentException("请填写详细地址");
-        }
         String extraData = request.extraData() == null || request.extraData().isBlank() ? "{}" : request.extraData();
         try { objectMapper.readTree(extraData); } catch (Exception e) { throw new IllegalArgumentException("扩展数据必须是 JSON"); }
         categoryFieldService.validateValues(request.categoryId(), extraData);
+        boolean resume = "RESUME".equals(categoryCode);
         return new Normalized(request.categoryId(), request.siteId(), categoryCode, title, content, format,
-                contactName, phone, address, normalizeImages(request.imagesJson()), emptyToNull(request.videoUrl()), extraData);
+                contactName, phone, address, resume ? "[]" : normalizeImages(request.imagesJson()), resume ? null : emptyToNull(request.videoUrl()), extraData);
     }
 
     private String normalizeImages(String raw) {

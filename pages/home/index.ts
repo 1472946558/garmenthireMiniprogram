@@ -69,7 +69,7 @@ Page({
   onKeywordInput(e: WechatMiniprogram.Input) { this.setData({ keyword: e.detail.value }) },
   search() { this.resetAndLoad() },
   loadFilters(categoryCode = this.data.activeCategory) {
-    if (!categoryCode) { this.setData({ filterGroups: [], filterOptions: [], visibleFilterOptions: [], filterError: '' }); return Promise.resolve() }
+    if (!categoryCode || categoryCode === 'RECRUIT') { this.setData({ filterGroups: [], filterOptions: [], visibleFilterOptions: [], filterError: '' }); return Promise.resolve() }
     this.setData({ filterLoading: true, filterError: '', activeFilterOptionId: '', filterExpanded: false })
     return api.filterDictionaries(categoryCode).then(groups => {
       const options = groups.flatMap(group => group.options)

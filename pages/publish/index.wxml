@@ -3,9 +3,9 @@
     <view class="form-card">
       <view class="field-row site-entry" bindtap="openSitePicker"><text class="label">发布站点</text><text class="value">{{siteName}}<text wx:if="{{subSiteName}}"> / {{subSiteName}}</text></text><text class="site-arrow">›</text></view>
 
-      <view wx:if="{{categoryCode !== 'RESUME'}}" class="business-section">
+      <view wx:if="{{categoryCode !== 'RESUME' && categoryCode !== 'RENT_TRANSFER' && categoryCode !== 'SOURCE'}}" class="business-section">
         <text class="section-label">标题</text>
-        <input class="input first" value="{{title}}" data-field="title" bindinput="onInput" maxlength="60" placeholder="请输入标题" />
+        <input class="input first" value="{{title}}" data-field="title" bindinput="onInput" maxlength="60" placeholder="标题（选填）" />
       </view>
       <view wx:if="{{businessFields.length}}" class="business-section">
         <view wx:for="{{businessFields}}" wx:key="key" class="business-field">
@@ -31,7 +31,7 @@
         </view>
         <editor id="editor" class="editor" placeholder="请输入正文，可加粗、斜体、下划线或列表" bindinput="onEditorInput"></editor>
       </block>
-      <view class="media-card">
+      <view wx:if="{{categoryCode !== 'RESUME'}}" class="media-card">
         <view class="media-title">图片（最多 6 张）</view>
         <view class="media-grid">
           <view wx:for="{{images}}" wx:key="*this" class="media-item">
@@ -47,12 +47,10 @@
         </view>
         <view wx:else class="media-add video-add" bindtap="chooseVideo">{{uploadingVideo ? '上传中…' : '+ 视频'}}</view>
       </view>
-      <input class="input" value="{{addressText}}" data-field="addressText" bindinput="onInput" placeholder="详细地址（招工/转让/推广必填）" />
-      <input class="input" value="{{contactPhone}}" data-field="contactPhone" bindinput="onInput" type="number" placeholder="联系电话" />
+      <input class="input" value="{{addressText}}" data-field="addressText" bindinput="onInput" placeholder="详细地址" />
+      <input class="input" value="{{contactPhone}}" data-field="contactPhone" bindinput="onInput" type="number" placeholder="联系电话（选填）" />
       <view wx:if="{{categoryCode !== 'RESUME' && categoryCode !== 'PROMOTION'}}" class="contact-name"><input class="input" value="{{contactName}}" data-field="contactName" bindinput="onInput" placeholder="联系人（选填）" /></view>
-      <text class="privacy">联系方式将在审核通过后按授权公开展示，查看及拨打电话免费。</text>
     </view>
-    <view class="fee-card"><view><text class="fee-title">发布费用</text><text class="fee-note">当前为免费发布期，置顶等增值服务暂未开放。</text></view><text class="fee-value">{{feeLabel}}</text></view>
     <text wx:if="{{error}}" class="error">{{error}}</text>
     <button class="submit" loading="{{submitting}}" bindtap="submit">{{editPostId ? '保存修改' : '提交审核'}}</button>
   </view>

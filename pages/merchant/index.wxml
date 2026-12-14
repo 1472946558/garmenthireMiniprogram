@@ -3,6 +3,7 @@
     <text class="hero-title">商家管理</text>
     <text class="hero-sub">{{identity ? identity.name + ' · ' + identity.role : '正在验证商家身份…'}}</text>
   </view>
+  <button wx:if="{{machinePassCount}}" class="bulk-approve" bindtap="bulkApprove">一键通过机器审核通过（{{machinePassCount}} 条）</button>
   <view class="status-tabs">
     <view wx:for="{{tabs}}" wx:key="key" class="status-tab {{activeStatus === item.key ? 'active' : ''}}" data-status="{{item.key}}" bindtap="selectTab">{{item.label}}</view>
   </view>

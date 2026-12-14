@@ -343,7 +343,7 @@ async function saveAdminPost() {
   const contactPhone = $('#post-contact-phone').value.trim();
   const contactName = $('#post-contact-name').value.trim();
   const addressText = $('#post-address').value.trim();
-  if (!categoryId || !siteId || !title || !content || !contactPhone) { showToast('请填写分类、站点、标题、正文、电话'); return; }
+  if (!categoryId || !siteId || !content) { showToast('请填写分类、站点、正文'); return; }
   let extraData = $('#post-extra').value.trim() || '{}';
   try { JSON.parse(extraData); } catch (_) { showToast('扩展数据必须是合法 JSON'); return; }
   const images = $('#post-images').value.split(',').map(item => item.trim()).filter(Boolean);
@@ -357,6 +357,15 @@ async function saveAdminPost() {
     else await api('/admin/posts', { method: 'POST', body });
     showToast(state.editingPostId ? '已保存修改' : '已发布');
     resetPostForm();
+    await loadAdminPosts();
+  } catch (err) { showToast(err.message); }
+}
+
+async function bulkApproveMachinePassed() {
+  if (!confirm('将通过所有“待审核且机器审核 PASS、作者已绑定手机号”的信息，确认？')) return;
+  try {
+    const result = await api('/admin/posts/approve-machine-passed', { method: 'POST' });
+    showToast(`通过 ${result.approved} 条，跳过 ${result.skipped} 条`);
     await loadAdminPosts();
   } catch (err) { showToast(err.message); }
 }
@@ -634,6 +643,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#refresh-spot').addEventListener('click', loadSpot);
   $('#refresh-audit').addEventListener('click', loadAudit);
   $('#refresh-content').addEventListener('click', loadAdminPosts);
+  $('#bulk-approve').addEventListener('click', bulkApproveMachinePassed);
   $('#new-post').addEventListener('click', () => resetPostForm());
   $('#cancel-post').addEventListener('click', () => resetPostForm());
   $('#save-post').addEventListener('click', saveAdminPost);

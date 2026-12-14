@@ -255,7 +255,8 @@ Page({
     this.data.businessFields.forEach(field => { dynamic[field.key] = String(field.value || '').trim() })
     const resumeName = dynamic.resumeName || ''
     const jobSeeking = dynamic.jobSeeking || ''
-    const title = code === 'RESUME' ? `${resumeName || '求职者'}${jobSeeking ? `｜求${jobSeeking}` : '｜求职信息'}` : this.data.title.trim()
+    const plain = (this.data.contentFormat === 'RICH' ? this.data.contentText : this.data.content).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
+    const title = code === 'RESUME' ? `${resumeName || '求职者'}${jobSeeking ? `｜求${jobSeeking}` : '｜求职信息'}` : (this.data.title.trim() || plain.slice(0, 30) || '信息')
     const contactName = code === 'RESUME' ? resumeName : code === 'PROMOTION' ? (dynamic.merchantName || '') : this.data.contactName.trim()
     const extraData = {
       ...dynamic,
@@ -270,15 +271,13 @@ Page({
     if (!ensureLogin()) return
     const value = this.valueForSubmit()
     const bodyText = this.data.contentFormat === 'RICH' ? this.data.contentText : this.data.content
-    const contactRequired = ['RECRUIT', 'RENT_TRANSFER', 'PROMOTION'].includes(this.data.categoryCode)
     const missingField = this.data.businessFields.find(field => field.required && !String(field.value || '').trim())
-    if (!this.data.categoryId || !value.title.trim() || !bodyText.trim() || !this.data.contactPhone.trim()
-      || (contactRequired && !value.contactName.trim()) || (contactRequired && !this.data.addressText.trim()) || missingField) {
-      this.setData({ error: missingField ? `请填写${missingField.label}` : '请填写标题、正文、联系电话、联系人和详细地址' })
+    if (!this.data.categoryId || !bodyText.trim() || missingField) {
+      this.setData({ error: missingField ? `请填写${missingField.label}` : '请填写正文' })
       return
     }
     this.setData({ submitting: true, error: '' })
-    const payload = { siteId: Number(this.data.subSiteId || this.data.siteId), categoryId: Number(this.data.categoryId), title: value.title.trim(), content: this.data.content.trim(), contentFormat: this.data.contentFormat, addressText: this.data.addressText.trim(), contactName: value.contactName || '未填写', contactPhone: this.data.contactPhone.trim(), imagesJson: JSON.stringify(this.data.images), videoUrl: this.data.videoUrl, extraData: value.extraData }
+    const payload = { siteId: Number(this.data.subSiteId || this.data.siteId), categoryId: Number(this.data.categoryId), title: value.title.trim(), content: this.data.content.trim(), contentFormat: this.data.contentFormat, addressText: this.data.addressText.trim(), contactName: value.contactName || '', contactPhone: this.data.contactPhone.trim(), imagesJson: JSON.stringify(this.data.categoryCode === 'RESUME' ? [] : this.data.images), videoUrl: this.data.categoryCode === 'RESUME' ? '' : this.data.videoUrl, extraData: value.extraData }
     const request = this.data.editPostId ? api.updatePost(this.data.editPostId, payload) : api.createPost(payload)
     request
       .then(result => wx.showModal({

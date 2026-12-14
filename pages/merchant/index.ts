@@ -15,6 +15,7 @@ Page({
       { key: 'REJECTED', label: '已驳回' },
       { key: 'OFFLINE', label: '已下架' }
     ],
+    machinePassCount: 0,
     loading: true,
     error: ''
   },
@@ -25,7 +26,7 @@ Page({
   load() {
     this.setData({ loading: true, error: '' })
     Promise.all([api.merchantMe(), api.merchantPosts(this.data.activeStatus)])
-      .then(([identity, posts]) => this.setData({ identity, posts: posts.map(item => this.decorate(item)), loading: false }))
+      .then(([identity, posts]) => this.setData({ identity, posts: posts.map(item => this.decorate(item)), machinePassCount: posts.filter(item => item.status === 'PENDING' && item.securityStatus === 'PASS').length, loading: false }))
       .catch((error: any) => this.setData({ loading: false, error: error?.message || '商家信息加载失败' }))
   },
   decorate(post: MerchantPost): MerchantItem {
@@ -54,6 +55,21 @@ Page({
   },
   openPost(event: WechatMiniprogram.TouchEvent) {
     wx.navigateTo({ url: `/pages/detail/index?id=${event.currentTarget.dataset.id}` })
+  },
+  bulkApprove() {
+    const count = this.data.machinePassCount
+    if (!count) return
+    wx.showModal({
+      title: '一键通过',
+      content: `将一次通过 ${count} 条机器审核通过的信息，确认？`,
+      confirmText: '全部通过',
+      success: result => {
+        if (!result.confirm) return
+        api.merchantBulkApprove()
+          .then(res => { wx.showToast({ title: `通过 ${res.approved} 条，跳过 ${res.skipped} 条`, icon: 'none' }); this.load() })
+          .catch((error: any) => wx.showToast({ title: error?.message || '操作失败', icon: 'none' }))
+      }
+    })
   },
   pin(event: WechatMiniprogram.TouchEvent) {
     const id = String(event.currentTarget.dataset.id)

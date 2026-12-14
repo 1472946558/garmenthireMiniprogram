@@ -24,6 +24,12 @@ public class MerchantController {
         return ApiResponse.ok(service.posts(AuthContext.requireUserId(), status, keyword));
     }
 
+
+    @PostMapping("/posts/approve-machine-passed")
+    public ApiResponse<MerchantService.BulkResult> approveMachinePassed() {
+        return ApiResponse.ok(service.approveMachinePassed(AuthContext.requireUserId()));
+    }
+
     @PostMapping("/posts/{id}/approve")
     public ApiResponse<Void> approve(@PathVariable long id, @RequestBody(required = false) NoteRequest request) {
         service.approve(id, AuthContext.requireUserId(), request == null ? null : request.note());

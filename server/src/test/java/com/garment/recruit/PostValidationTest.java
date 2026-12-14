@@ -15,7 +15,6 @@ import org.springframework.test.web.servlet.MvcResult;
 import java.util.List;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
@@ -27,7 +26,7 @@ class PostValidationTest {
     @Autowired ObjectMapper objectMapper;
 
     @Test
-    void contactPhoneIsRequiredForAllSixCategories() throws Exception {
+    void contactFieldsAreOptionalForAllSixCategories() throws Exception {
         String token = login();
         List<Long> categoryIds = jdbc.query("SELECT id FROM categories WHERE enabled=TRUE ORDER BY id", (rs, row) -> rs.getLong(1));
         for (Long categoryId : categoryIds) {
@@ -35,10 +34,9 @@ class PostValidationTest {
                             .header("Authorization", "Bearer " + token)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("""
-                                    {"siteId":2,"categoryId":%d,"title":"PHONE REQUIRED","content":"phone required test","contactName":"tester","extraData":"{}"}
+                                    {"siteId":2,"categoryId":%d,"content":"只有正文，没有标题、联系人、电话和地址","extraData":"{}"}
                                     """.formatted(categoryId)))
-                    .andExpect(status().isBadRequest())
-                    .andExpect(jsonPath("$.message").value("请填写联系电话"));
+                    .andExpect(status().isOk());
         }
     }
 

@@ -12,16 +12,24 @@ import java.util.List;
 public class AdminPostController {
     private final AdminPostService service;
     private final PinService pinService;
+    private final AdminReviewService reviewService;
 
-    public AdminPostController(AdminPostService service, PinService pinService) {
+    public AdminPostController(AdminPostService service, PinService pinService, AdminReviewService reviewService) {
         this.service = service;
         this.pinService = pinService;
+        this.reviewService = reviewService;
     }
 
     @GetMapping
     public ApiResponse<List<AdminPostService.AdminPostView>> list() {
         AuthContext.requireAdmin();
         return ApiResponse.ok(service.list());
+    }
+
+
+    @PostMapping("/approve-machine-passed")
+    public ApiResponse<AdminReviewService.BulkResult> approveMachinePassed() {
+        return ApiResponse.ok(reviewService.approveMachinePassed(AuthContext.requireAdminId()));
     }
 
     @GetMapping("/{id}")

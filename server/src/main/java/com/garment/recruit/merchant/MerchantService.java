@@ -60,6 +60,23 @@ public class MerchantService {
     }
 
     @Transactional
+    public BulkResult approveMachinePassed(long userId) {
+        requireMerchant(userId);
+        Integer total = jdbc.queryForObject("SELECT COUNT(*) FROM posts WHERE status='PENDING' AND security_status='PASS'", Integer.class);
+        List<Long> ids = jdbc.query("""
+                SELECT p.id FROM posts p JOIN users u ON u.id=p.user_id
+                WHERE p.status='PENDING' AND p.security_status='PASS' AND u.phone IS NOT NULL AND TRIM(u.phone)<>''
+                ORDER BY p.id
+                """, (rs, n) -> rs.getLong(1));
+        int approved = 0;
+        for (Long id : ids) {
+            try { approve(id, userId, "老板一键通过机器审核通过信息"); approved++; }
+            catch (Exception ignored) { }
+        }
+        return new BulkResult(approved, Math.max(0, (total == null ? 0 : total) - approved));
+    }
+
+    @Transactional
     public void pin(long postId, long userId, int days) {
         requireMerchant(userId);
         pinService.freePin(postId, days, userId);
@@ -132,6 +149,7 @@ public class MerchantService {
 
     private static String iso(Timestamp timestamp) { return timestamp == null ? null : timestamp.toInstant().toString(); }
 
+    public record BulkResult(int approved, int skipped) {}
     public record MerchantIdentity(String phone, String name, String role) {}
     public record MerchantPost(long id, long userId, String title, String content, String contactName, String contactPhone,
                                String addressText, String status, String securityStatus, String imagesJson, String videoUrl,

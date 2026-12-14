@@ -44,7 +44,7 @@
       },
       {
         "pagePath": "pages/wechat/index",
-        "text": "客服微信",
+        "text": "客服电话",
         "iconPath": "assets/tabbar/wechat-normal.png",
         "selectedIconPath": "assets/tabbar/wechat-active.png"
       },

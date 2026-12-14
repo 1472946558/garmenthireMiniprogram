@@ -27,7 +27,10 @@ public class MePostController {
         List<MyPost> posts = jdbc.query("""
                 SELECT p.id,p.title,p.content,p.content_format,p.status,p.created_at,p.published_at,p.expire_at,c.name category_name,s.name site_name,
                        (SELECT MAX(pe.end_at) FROM pin_entitlements pe
-                        WHERE pe.post_id=p.id AND pe.status='ACTIVE' AND pe.end_at>CURRENT_TIMESTAMP) pin_end_at
+                        WHERE pe.post_id=p.id AND pe.status='ACTIVE' AND pe.end_at>CURRENT_TIMESTAMP) pin_end_at,
+                       (SELECT pr.review_reason FROM post_revisions pr
+                        WHERE pr.post_id=p.id AND pr.review_status='REJECTED'
+                        ORDER BY pr.id DESC LIMIT 1) reject_reason
                 FROM posts p
                 JOIN categories c ON c.id=p.category_id
                 JOIN sites s ON s.id=p.site_id
@@ -38,7 +41,8 @@ public class MePostController {
                 rs.getTimestamp("created_at") == null ? null : rs.getTimestamp("created_at").toInstant().toString(),
                 rs.getTimestamp("published_at") == null ? null : rs.getTimestamp("published_at").toInstant().toString(),
                 rs.getTimestamp("expire_at") == null ? null : rs.getTimestamp("expire_at").toInstant().toString(),
-                rs.getTimestamp("pin_end_at") == null ? null : rs.getTimestamp("pin_end_at").toInstant().toString()), userId);
+                rs.getTimestamp("pin_end_at") == null ? null : rs.getTimestamp("pin_end_at").toInstant().toString(),
+                rs.getString("reject_reason")), userId);
         return ApiResponse.ok(posts);
     }
 
@@ -79,7 +83,7 @@ public class MePostController {
     }
 
     public record MyPost(long id, String title, String contentText, String status, String categoryName, String siteName,
-                         String createdAt, String publishedAt, String expireAt, String pinEndAt) {}
+                         String createdAt, String publishedAt, String expireAt, String pinEndAt, String rejectReason) {}
     public record PostMutation(String postId, String status) {}
     private record PostRow(long userId, String status, long siteId, long categoryId, String title, String content,
                            String addressText, String contactName, String contactPhone, String imagesJson, String videoUrl, String contentFormat) {}

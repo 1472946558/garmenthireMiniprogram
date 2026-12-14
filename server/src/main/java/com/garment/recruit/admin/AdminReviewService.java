@@ -68,6 +68,22 @@ public class AdminReviewService {
     }
 
     @Transactional
+    public BulkResult approveMachinePassed(long adminId) {
+        Integer total = jdbc.queryForObject("SELECT COUNT(*) FROM posts WHERE status='PENDING' AND security_status='PASS'", Integer.class);
+        var ids = jdbc.query("""
+                SELECT p.id FROM posts p JOIN users u ON u.id=p.user_id
+                WHERE p.status='PENDING' AND p.security_status='PASS' AND u.phone IS NOT NULL AND TRIM(u.phone)<>''
+                ORDER BY p.id
+                """, (rs, n) -> rs.getLong(1));
+        int approved = 0;
+        for (Long id : ids) {
+            try { approve(id, adminId, "管理员一键通过机器审核通过信息"); approved++; }
+            catch (Exception ignored) { }
+        }
+        return new BulkResult(approved, Math.max(0, (total == null ? 0 : total) - approved));
+    }
+
+    @Transactional
     public void approve(long postId, long adminId, String note) {
         String security = jdbc.queryForObject("SELECT security_status FROM posts WHERE id=?", String.class, postId);
         if ("RISKY".equals(security)) throw new IllegalArgumentException("微信内容安全检测未通过，不能通过审核");
@@ -143,4 +159,6 @@ public class AdminReviewService {
     public record ReviewRecord(long id, String actionType, String reasonCode, String note, String adminName, String createdAt) {}
     public record Detail(ReviewItem item, List<ReviewRecord> reviews) {}
     public record Page(List<ReviewItem> list, long total, int page, int pageSize, boolean hasMore) {}
+
+    public record BulkResult(int approved, int skipped) {}
 }
