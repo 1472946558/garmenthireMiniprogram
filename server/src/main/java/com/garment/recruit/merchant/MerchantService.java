@@ -65,7 +65,10 @@ public class MerchantService {
         Integer total = jdbc.queryForObject("SELECT COUNT(*) FROM posts WHERE status='PENDING' AND security_status='PASS'", Integer.class);
         List<Long> ids = jdbc.query("""
                 SELECT p.id FROM posts p JOIN users u ON u.id=p.user_id
-                WHERE p.status='PENDING' AND p.security_status='PASS' AND u.phone IS NOT NULL AND TRIM(u.phone)<>''
+                WHERE p.status='PENDING' AND p.security_status='PASS'
+                  AND (p.images_json IS NULL OR TRIM(p.images_json) IN ('', '[]'))
+                  AND (p.video_url IS NULL OR TRIM(p.video_url)='')
+                  AND u.phone IS NOT NULL AND TRIM(u.phone)<>''
                 ORDER BY p.id
                 """, (rs, n) -> rs.getLong(1));
         int approved = 0;

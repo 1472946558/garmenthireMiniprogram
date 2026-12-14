@@ -26,7 +26,7 @@ Page({
   load() {
     this.setData({ loading: true, error: '' })
     Promise.all([api.merchantMe(), api.merchantPosts(this.data.activeStatus)])
-      .then(([identity, posts]) => this.setData({ identity, posts: posts.map(item => this.decorate(item)), machinePassCount: posts.filter(item => item.status === 'PENDING' && item.securityStatus === 'PASS').length, loading: false }))
+      .then(([identity, posts]) => this.setData({ identity, posts: posts.map(item => this.decorate(item)), machinePassCount: posts.filter(item => item.status === 'PENDING' && item.securityStatus === 'PASS' && (!item.imagesJson || item.imagesJson === '[]') && !item.videoUrl).length, loading: false }))
       .catch((error: any) => this.setData({ loading: false, error: error?.message || '商家信息加载失败' }))
   },
   decorate(post: MerchantPost): MerchantItem {
