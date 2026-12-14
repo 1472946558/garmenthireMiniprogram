@@ -78,6 +78,15 @@
 
 详细记录见 [`docs/REAL_DEVICE_ACCEPTANCE.md`](docs/REAL_DEVICE_ACCEPTANCE.md)。
 
+## P0-23 微信隐私保护指引修复（2026-12-14）
+
+状态：`WAIT_PLATFORM_GUIDE`
+
+- 审核驳回原因是微信后台「用户隐私保护指引」未逐项写清，不是代码空白。
+- 小程序内隐私政策已与代码对齐：删除相册/剪切板声明，保留手机号、摄像头、麦克风、选中的文件、照片视频、身份证、地址、发布内容、认证联系信息。
+- 已整理后台填写文本：`docs/WECHAT_PRIVACY_GUIDE.md`。
+- 需要先在微信后台保存隐私保护指引，再上传 1.4.0 并提交审核。
+
 ## P0-22 发布表单/一键审核/站点收口（2026-12-14）
 
 状态：`CODE_COMPLETE / LOCAL_VERIFIED`
