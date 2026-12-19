@@ -4,13 +4,13 @@
   "libVersion": "3.8.8",
   "appid": "wx2b9bf1886c514bb0",
   "projectname": "衣衣服装圈",
-  "miniprogramRoot": "./",
+  "miniprogramRoot": "miniprogram/",
   "setting": {
     "urlCheck": false,
     "es6": true,
     "enhance": true,
     "postcss": true,
-    "minified": false,
+    "minified": true,
     "compileHotReLoad": true,
     "lazyloadPlaceholderEnable": false,
     "useCompilerPlugins": [

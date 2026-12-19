@@ -18,6 +18,7 @@
     "pages/merchant/index",
     "pages/profile/index"
   ],
+  "lazyCodeLoading": "requiredComponents",
   "window": {
     "navigationBarTitleText": "衣衣服装圈",
     "navigationBarBackgroundColor": "#F6F8FC",

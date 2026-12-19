@@ -1,5 +1,15 @@
 # PROJECT_STATUS
 
+## P0-25 代码质量修复（2026-12-19）
+
+状态：`CODE_COMPLETE / RESCAN_PENDING`
+
+- `minified` 开启，JS 上传压缩检查通过；`app.json` 增加 `lazyCodeLoading: requiredComponents`。
+- 小程序源码移入 `miniprogram/`，文档、证据、服务端和本地预览图不再进入小程序根目录。
+- 客服二维码图片压缩到 460×680，每张 64.1 KiB；小程序图片总量约 168.8 KiB，低于 200 KiB 上限。
+- 需在微信开发者工具「代码质量」点击重新扫描确认三项全部通过。
+
+
 ## P0-24 客户第二轮需求修复（2026-12-19）
 
 状态：`CODE_COMPLETE / PRODUCTION_VERIFIED / MINI_PROGRAM_RELEASE_PENDING`
