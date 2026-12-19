@@ -1,6 +1,6 @@
 # TEST_REPORT
 
-更新时间：2026-12-02
+更新时间：2026-12-19
 
 ## 环境
 
@@ -111,3 +111,10 @@
 - 生产 `api.yyfzq.cn`：健康检查 UP，Flyway 已到 V21；招工 `expire_at` 非空 0 条，简历非空地址 0 条；筛选接口已按需求返回空；字段接口已返回新字段。
 - 微信开发者工具（生产接口）：检查首页、简历详情、商业推广详情、求职登记页、简历/推广发布页、发布站点选择器、微信群页和详情客服弹层。
 - 仍需在微信开发者工具重新上传/提审小程序版本，线上才会展示前端改动。
+
+## 2026-12-19 工程化与架构整理
+
+- `npm ci && npm run verify:miniprogram`：PASS（TypeScript 类型检查 + ESLint）。
+- `mvn -f server/pom.xml test`：PASS，51 项，0 失败，0 错误。
+- 微信开发者工具重载项目：PASS，首页渲染正常；`pages/list`、`pages/sites` 移除后无页面注册错误。
+- 新增 `.github/workflows/ci.yml`，把上述小程序检查与后端测试接入 push/PR（本地已验证命令，GitHub 远端执行待首次推送后确认）。

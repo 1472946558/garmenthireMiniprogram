@@ -1,7 +1,5 @@
 import { PostSummary } from './api'
-
-// 这些分类不再提供标题输入框，发布页自动生成的标题只用于审核/搜索，不在前台重复展示。
-export const TITLELESS_CATEGORIES = ['RESUME', 'RENT_TRANSFER', 'SOURCE', 'PROMOTION']
+import { TITLELESS_CATEGORIES } from '../config/category'
 
 export interface ResumeField {
   label: string

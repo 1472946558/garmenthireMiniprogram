@@ -1,4 +1,7 @@
 import { clearSession, getToken } from './session'
+import type { AuthUser } from './session'
+
+export type { AuthUser } from './session'
 
 const app = getApp<IAppOption>()
 
@@ -10,7 +13,6 @@ export class ApiRequestError extends Error {
 }
 
 export interface ApiResponse<T> { code: number; message: string; data: T; requestId: string }
-export interface AuthUser { id: string; openid: string; nickname?: string; phone?: string; avatarUrl?: string; status?: string; merchantRole?: string }
 export interface LoginResult { token: string; user: AuthUser; needPhone: boolean }
 export interface Category { id: string; code: string; name: string; sortOrder: number; enabled: boolean }
 export interface Site { id: string; parentId?: string; level: number; name: string; officialName?: string; siteCode?: string; administrativeCode?: string; geoType?: string; aliases?: string; sourceUrl?: string; sortOrder: number; enabled: boolean; featured?: boolean; children?: Site[] }
@@ -36,7 +38,7 @@ export interface UploadResult { url: string; mediaType: string; size: number }
 export interface MyCertification { id: number; type: string; status: string; rejectReason?: string; expireAt?: string; createdAt?: string; reviewedAt?: string }
 export interface CertificationPayload { type: string; realName?: string; idNo?: string; idFrontUrl?: string; idBackUrl?: string; companyName?: string; creditCode?: string; licenseUrl?: string; legalPerson?: string; factoryName?: string; factoryAddress?: string; factoryPhotosJson?: string; contactPhone?: string; fieldVisit?: boolean }
 
-type RequestOptions = WechatMiniprogram.RequestOption & { auth?: boolean }
+type RequestOptions = Omit<WechatMiniprogram.RequestOption, 'url'> & { auth?: boolean }
 function absoluteMediaUrl(value?: string): string | undefined {
   if (!value) return value
   if (/^(https?:|wxfile:|data:)/.test(value)) return value

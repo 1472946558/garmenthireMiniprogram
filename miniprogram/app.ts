@@ -1,5 +1,4 @@
 import { API_BASE_URL } from './config/api'
-import type { AuthUser } from './services/session'
 import { DEFAULT_SITE_ID, DEFAULT_SITE_NAME } from './config/site'
 
 App<IAppOption>({
@@ -8,7 +7,7 @@ App<IAppOption>({
     selectedSiteId: DEFAULT_SITE_ID,
     selectedSiteName: DEFAULT_SITE_NAME,
     token: '',
-    user: null as AuthUser | null
+    user: null
   },
   onLaunch() {
     const storedSite = wx.getStorageSync('selectedSite') as { id: string; name: string } | undefined
@@ -20,13 +19,3 @@ App<IAppOption>({
     this.globalData.user = wx.getStorageSync('authUser') || null
   }
 })
-
-export interface IAppOption {
-  globalData: {
-    apiBaseUrl: string
-    selectedSiteId: string
-    selectedSiteName: string
-    token: string
-    user: AuthUser | null
-  }
-}

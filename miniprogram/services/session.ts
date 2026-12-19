@@ -5,6 +5,7 @@ export interface AuthUser {
   phone?: string
   avatarUrl?: string
   status?: string
+  merchantRole?: string
 }
 
 const TOKEN_KEY = 'authToken'

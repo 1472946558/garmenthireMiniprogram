@@ -1,4 +1,9 @@
+import { SERVICE_PHONE, SERVICE_WECHAT_ID } from '../../config/service'
+
 type Section = { title: string; paragraphs: string[] }
+
+const CONTACT_PARAGRAPH = `运营主体：衣衣传媒(宜昌)有限公司。客服微信：${SERVICE_WECHAT_ID}。客服电话：${SERVICE_PHONE}。联系地址：湖北省宜昌市。`
+const CONTACT_FOOTER = `如对本协议或隐私政策有疑问，请通过客服微信 ${SERVICE_WECHAT_ID} 或电话 ${SERVICE_PHONE} 联系我们。`
 
 const USER_SECTIONS: Section[] = [
   {
@@ -72,7 +77,7 @@ const USER_SECTIONS: Section[] = [
     title: '协议更新与联系',
     paragraphs: [
       '平台可根据业务和法律法规变化更新本协议，更新后在小程序内公布。继续使用即表示接受更新后的协议。',
-      '运营主体：衣衣传媒(宜昌)有限公司。客服微信：fuzhuangxinxi。客服电话：17771276945。联系地址：湖北省宜昌市。'
+      CONTACT_PARAGRAPH
     ]
   }
 ]
@@ -152,14 +157,14 @@ const PRIVACY_SECTIONS: Section[] = [
     title: '政策更新与联系',
     paragraphs: [
       '我们可根据业务和法律法规变化更新本政策，并在小程序内公布。重大变化将通过显著方式提示。',
-      '运营主体：衣衣传媒(宜昌)有限公司。客服微信：fuzhuangxinxi。客服电话：17771276945。联系地址：湖北省宜昌市。',
+      CONTACT_PARAGRAPH,
       '生效日期：2026年12月12日。'
     ]
   }
 ]
 
 Page({
-  data: { title: '', sections: [] as Section[], effectiveDate: '2026-12-12' },
+  data: { title: '', sections: [] as Section[], effectiveDate: '2026-12-12', contactFooter: CONTACT_FOOTER },
   onLoad(query: { type?: string } = {}) {
     const privacy = query.type === 'privacy'
     const title = privacy ? '隐私政策' : '用户服务协议'

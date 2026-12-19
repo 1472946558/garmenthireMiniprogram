@@ -3,6 +3,7 @@ import { ensureLogin, getToken, getUser } from '../../services/session'
 import { parseCertBadges } from '../../services/cert-badges'
 import { MONETIZATION_ENABLED } from '../../config/features'
 import { DEFAULT_SITE_NAME } from '../../config/site'
+import { CATEGORY_ORDER, NO_FILTER_CATEGORIES } from '../../config/category'
 import { buildSiteGroups, canHaveThirdLevel, SiteGroup } from '../../services/sites'
 import { decoratePost, PostDisplay } from '../../services/post-display'
 
@@ -45,7 +46,7 @@ Page({
   onPullDownRefresh() { this.resetAndLoad().finally(() => wx.stopPullDownRefresh()) },
   onReachBottom() { if (this.data.hasMore) this.loadPosts(false) },
   syncSite() { const app = getApp<IAppOption>(); this.setData({ siteId: app.globalData.selectedSiteId, siteName: app.globalData.selectedSiteName || DEFAULT_SITE_NAME }) },
-  loadCategories() { api.categories().then(categories => { const order = ['RECRUIT', 'OUTSOURCE', 'SOURCE', 'RENT_TRANSFER', 'RESUME', 'PROMOTION']; const sorted = order.map(code => categories.find(item => item.code === code)).filter(Boolean) as Category[]; this.setData({ categories: sorted, categoryTop: sorted.filter(item => ['RECRUIT', 'OUTSOURCE'].includes(item.code)), categoryBottom: sorted.filter(item => ['SOURCE', 'RENT_TRANSFER', 'RESUME', 'PROMOTION'].includes(item.code)) }) }).catch(() => this.setData({ error: '分类加载失败' })) },
+  loadCategories() { api.categories().then(categories => { const sorted = CATEGORY_ORDER.map(code => categories.find(item => item.code === code)).filter(Boolean) as Category[]; this.setData({ categories: sorted, categoryTop: sorted.slice(0, 2), categoryBottom: sorted.slice(2) }) }).catch(() => this.setData({ error: '分类加载失败' })) },
   loadSites() {
     this.setData({ sitesLoading: true, sitesError: '' })
     return api.sites().then(sites => {
@@ -73,7 +74,7 @@ Page({
   onKeywordInput(e: WechatMiniprogram.Input) { this.setData({ keyword: e.detail.value }) },
   search() { this.resetAndLoad() },
   loadFilters(categoryCode = this.data.activeCategory) {
-    if (!categoryCode || ['RECRUIT', 'RENT_TRANSFER', 'RESUME'].includes(categoryCode)) { this.setData({ filterGroups: [], filterOptions: [], visibleFilterOptions: [], filterError: '' }); return Promise.resolve() }
+    if (!categoryCode || NO_FILTER_CATEGORIES.includes(categoryCode)) { this.setData({ filterGroups: [], filterOptions: [], visibleFilterOptions: [], filterError: '' }); return Promise.resolve() }
     this.setData({ filterLoading: true, filterError: '', activeFilterOptionId: '', filterExpanded: false })
     return api.filterDictionaries(categoryCode).then(groups => {
       const options = groups.flatMap(group => group.options)

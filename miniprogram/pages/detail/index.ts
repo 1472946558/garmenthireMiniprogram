@@ -2,7 +2,8 @@ import { api, CategoryField, PostSummary } from '../../services/api'
 import { ensureLogin, getToken, getUser } from '../../services/session'
 import { parseCertBadges } from '../../services/cert-badges'
 import { MONETIZATION_ENABLED } from '../../config/features'
-import { displayTitleFor, resumeDisplayFor } from '../../services/post-display'
+import { SERVICE_PHONE, SERVICE_WECHAT_ID, SERVICE_WECHAT_POSTER } from '../../config/service'
+import { displayTitleFor, parseExtraData, resumeDisplayFor } from '../../services/post-display'
 
 type DetailField = { label: string; value: string }
 
@@ -25,7 +26,7 @@ Page({
     expireLabel: '', statusLabel: '', isPreview: false, timeLabel: '', certBadgeList: [] as ReturnType<typeof parseCertBadges>,
     detailFields: [] as DetailField[], images: [] as string[], showTitle: false, displayTitle: '',
     resume: { nameLine: '', dateLabel: '', fields: [] } as ReturnType<typeof resumeDisplayFor>,
-    servicePhone: '17771276945', serviceWechatId: 'fuzhuangxinxi', serviceWechatPoster: '/assets/service-wechat-poster.jpg',
+    servicePhone: SERVICE_PHONE, serviceWechatId: SERVICE_WECHAT_ID, serviceWechatPoster: SERVICE_WECHAT_POSTER,
     showWechatModal: false, loading: true, error: ''
   },
   lastToken: '',
@@ -50,7 +51,7 @@ Page({
       const configPromise = api.publicConfig().catch(() => null)
       return Promise.all([Promise.resolve(post), configPromise, fieldsPromise])
     }).then(([post, config, fieldDefs]) => {
-      const extra = this.parseExtra(post.extraData)
+      const extra = parseExtraData(post.extraData)
       const keys = fieldDefs.length
         ? fieldDefs.map(field => ({ key: field.key, label: field.label }))
         : (FIELD_KEYS[post.categoryCode] || [])
@@ -69,13 +70,12 @@ Page({
         post, isOwner, expireLabel, statusLabel, isPreview, timeLabel,
         certBadgeList: parseCertBadges(post.certBadges), detailFields: fields, images,
         showTitle: Boolean(displayTitle), displayTitle, resume,
-        serviceWechatId: config?.serviceWechatId || 'fuzhuangxinxi',
-        serviceWechatPoster: config?.serviceWechatPoster || '/assets/service-wechat-poster.jpg',
+        serviceWechatId: config?.serviceWechatId || SERVICE_WECHAT_ID,
+        serviceWechatPoster: config?.serviceWechatPoster || SERVICE_WECHAT_POSTER,
         loading: false
       })
     }).catch(error => this.setData({ loading: false, error: error?.message || '信息加载失败，点击重试' }))
   },
-  parseExtra(raw: string): Record<string, any> { try { return raw ? JSON.parse(raw) : {} } catch (_) { return {} } },
   statusLabel(status: string) {
     const labels: Record<string, string> = { DRAFT: '草稿', PENDING: '待审核', PUBLISHED: '已发布', REJECTED: '已驳回', OFFLINE: '已下架', EXPIRED: '已过期', APPEALING: '申诉中' }
     return labels[status] || status

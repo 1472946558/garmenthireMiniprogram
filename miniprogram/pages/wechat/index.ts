@@ -1,15 +1,12 @@
 import { api } from '../../services/api'
-
-const DEFAULT_PHONE = '17771276945'
-const DEFAULT_WECHAT_ID = 'fuzhuangxinxi'
-const DEFAULT_POSTER = '/assets/service-wechat-poster.jpg'
+import { SERVICE_PHONE, SERVICE_WECHAT_ID, SERVICE_WECHAT_POSTER } from '../../config/service'
 
 Page({
-  data: { phone: DEFAULT_PHONE, wechatId: DEFAULT_WECHAT_ID, poster: DEFAULT_POSTER },
+  data: { phone: SERVICE_PHONE, wechatId: SERVICE_WECHAT_ID, poster: SERVICE_WECHAT_POSTER },
   onLoad() {
     api.publicConfig().then(config => this.setData({
-      wechatId: config.serviceWechatId || DEFAULT_WECHAT_ID,
-      poster: config.serviceWechatPoster || DEFAULT_POSTER
+      wechatId: config.serviceWechatId || SERVICE_WECHAT_ID,
+      poster: config.serviceWechatPoster || SERVICE_WECHAT_POSTER
     })).catch(() => {})
   },
   callPhone() {

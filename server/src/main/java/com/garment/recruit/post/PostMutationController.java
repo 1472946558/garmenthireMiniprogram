@@ -23,18 +23,20 @@ import java.util.List;
 @RequestMapping("/api/v1")
 public class PostMutationController {
     private final JdbcTemplate jdbc;
+    private final PostPublicationService publicationService;
     private final ContentSafetyService contentSafetyService;
     private final PostSecurityService postSecurityService;
     private final PostAutoApproveService autoApproveService;
     private final CategoryFieldService categoryFieldService;
     private final ObjectMapper objectMapper;
 
-    public PostMutationController(JdbcTemplate jdbc, ContentSafetyService contentSafetyService,
+    public PostMutationController(JdbcTemplate jdbc, PostPublicationService publicationService, ContentSafetyService contentSafetyService,
                                   PostSecurityService postSecurityService,
                                   PostAutoApproveService autoApproveService,
                                   CategoryFieldService categoryFieldService,
                                   ObjectMapper objectMapper) {
         this.jdbc = jdbc;
+        this.publicationService = publicationService;
         this.contentSafetyService = contentSafetyService;
         this.postSecurityService = postSecurityService;
         this.autoApproveService = autoApproveService;
@@ -192,13 +194,7 @@ public class PostMutationController {
         Long pendingRevision = jdbc.queryForObject("SELECT pending_revision_id FROM posts WHERE id=?", Long.class, id);
         if (pendingRevision == null) throw new IllegalArgumentException("没有待审核版本");
         if (Boolean.TRUE.equals(request.approved())) {
-            String categoryCode = jdbc.queryForObject("SELECT c.code FROM post_revisions pr JOIN categories c ON c.id=pr.category_id WHERE pr.id=?", String.class, pendingRevision);
-            Timestamp expireAt = PostValidityPolicy.expireAt(categoryCode);
-            jdbc.update("""
-                    UPDATE posts SET status='PUBLISHED',published_at=CURRENT_TIMESTAMP,refresh_at=CURRENT_TIMESTAMP,
-                           expire_at=?,published_revision_id=?,pending_revision_id=NULL
-                    WHERE id=?
-                    """, expireAt, pendingRevision, id);
+            publicationService.publishCurrent(id, pendingRevision);
             jdbc.update("UPDATE post_revisions SET review_status='APPROVED',review_reason=? WHERE id=?", request.reason(), pendingRevision);
         } else {
             jdbc.update("UPDATE posts SET status='REJECTED',pending_revision_id=NULL WHERE id=?", id);

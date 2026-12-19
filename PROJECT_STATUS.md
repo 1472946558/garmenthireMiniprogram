@@ -1,5 +1,17 @@
 # PROJECT_STATUS
 
+## P0-26 工程化与架构整理（2026-12-19）
+
+状态：`CODE_COMPLETE / VERIFIED`
+
+- 新增根目录 `package.json`、`tsconfig.json`、`eslint.config.mjs`，小程序支持 `npm run verify:miniprogram`（TypeScript + ESLint）。
+- 统一 `IAppOption` 全局类型、请求参数类型和 `AuthUser` 类型来源，移除重复声明。
+- 新增 `config/category.ts`、`config/service.ts`；首页、发布页、详情页、客服页和协议页改为复用共享配置。
+- 删除无入口的 `pages/list`、`pages/sites`，小程序页面注册缩减为 15 个。
+- 新增后端 `PostPublicationService`，统一发布、自动审核、商家审核、后台审核和申诉恢复的发布状态 SQL；`mvn test` 51 项全部通过。
+- 新增架构说明 `docs/ARCHITECTURE.md`，并更新 `README.md` 的检查命令和目录约定。
+
+
 ## P0-25 代码质量修复（2026-12-19）
 
 状态：`CODE_COMPLETE / RESCAN_PENDING`

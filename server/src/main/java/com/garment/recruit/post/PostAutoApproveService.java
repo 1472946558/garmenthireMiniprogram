@@ -13,13 +13,15 @@ import java.time.temporal.ChronoUnit;
 @Service
 public class PostAutoApproveService {
     private final JdbcTemplate jdbc;
+    private final PostPublicationService publicationService;
     private final boolean enabled;
     private final int dailyLimit;
 
-    public PostAutoApproveService(JdbcTemplate jdbc,
+    public PostAutoApproveService(JdbcTemplate jdbc, PostPublicationService publicationService,
                                   @Value("${app.auto-approve-low-risk:false}") boolean enabled,
                                   @Value("${app.auto-approve-daily-limit:3}") int dailyLimit) {
         this.jdbc = jdbc;
+        this.publicationService = publicationService;
         this.enabled = enabled;
         this.dailyLimit = Math.max(1, dailyLimit);
     }
@@ -60,13 +62,7 @@ public class PostAutoApproveService {
                 """, Integer.class, userId, title.trim(), content.trim(), dayAgo, postId);
         if (duplicate != null && duplicate > 0) return false;
 
-        String categoryCode = jdbc.queryForObject("SELECT c.code FROM posts p JOIN categories c ON c.id=p.category_id WHERE p.id=?", String.class, postId);
-        Timestamp expireAt = PostValidityPolicy.expireAt(categoryCode);
-        int updated = jdbc.update("""
-                UPDATE posts SET status='PUBLISHED',published_at=CURRENT_TIMESTAMP,refresh_at=CURRENT_TIMESTAMP,
-                       expire_at=?,published_revision_id=?,pending_revision_id=NULL
-                WHERE id=? AND status='PENDING'
-                """, expireAt, revisionId, postId);
+        int updated = publicationService.publishPending(postId, revisionId);
         if (updated == 0) return false;
         jdbc.update("UPDATE post_revisions SET review_status='APPROVED',review_reason=? WHERE id=?",
                 "低风险自动审核通过", revisionId);

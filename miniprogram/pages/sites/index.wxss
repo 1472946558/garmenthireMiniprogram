@@ -1,7 +1,0 @@
-.sites-page { padding: 28rpx; }
-.title { margin-bottom: 18rpx; color: #101828; font-size: 38rpx; font-weight: 700; }
-.site-group { margin-top: 24rpx; }
-.group-title { display: block; margin-bottom: 14rpx; color: #101828; font-size: 29rpx; font-weight: 700; }
-.site-grid { display: flex; flex-wrap: wrap; gap: 12rpx; }
-.site-row { margin: 0; flex: 0 0 23%; width: 23%; height: 58rpx; line-height: 58rpx; border-radius: 10rpx; background: #f2f4f7; color: #374151; font-size: 25rpx; }
-.site-row::after { border: 0; }

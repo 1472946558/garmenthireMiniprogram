@@ -1,0 +1,20 @@
+{
+  "name": "garment-recruit",
+  "private": true,
+  "description": "衣衣服装圈微信小程序与后端仓库",
+  "scripts": {
+    "typecheck:miniprogram": "tsc -p tsconfig.json --noEmit",
+    "lint:miniprogram": "eslint \"miniprogram/**/*.ts\"",
+    "verify:miniprogram": "npm run typecheck:miniprogram && npm run lint:miniprogram"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "10.17.0",
+    "miniprogram-api-typings": "^5.3.2",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.76.0"
+  },
+  "engines": {
+    "node": "^20.19.0 || ^22.13.0 || >=24"
+  }
+}

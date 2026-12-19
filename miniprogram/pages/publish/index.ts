@@ -3,10 +3,12 @@ import { ensureLogin } from '../../services/session'
 import { PUBLISH_CATEGORY_META, PUBLISH_CATEGORY_ORDER, PublishCategoryCode } from './form-config'
 import { DEFAULT_SITE_ID, DEFAULT_SITE_NAME } from '../../config/site'
 import { buildSiteGroups, canHaveThirdLevel, findSite, SiteGroup } from '../../services/sites'
+import { parseExtraData } from '../../services/post-display'
+import { DEFAULT_CATEGORY_CODE, TITLE_INPUT_CATEGORIES } from '../../config/category'
 
 Page({
   data: {
-    categoryId: '', categoryCode: 'RECRUIT' as PublishCategoryCode, categoryName: '招工', formTitle: '发布招工', feeLabel: '免费',
+    categoryId: '', categoryCode: DEFAULT_CATEGORY_CODE as PublishCategoryCode, categoryName: '招工', formTitle: '发布招工', feeLabel: '免费',
     categories: [] as Category[], categoryMeta: PUBLISH_CATEGORY_META, businessFields: [] as Array<CategoryField & { value: string; optionIndex: number }>,
     siteId: DEFAULT_SITE_ID, siteName: DEFAULT_SITE_NAME, parentSiteId: DEFAULT_SITE_ID, siteGroups: [] as SiteGroup[],
     subSiteId: '', subSiteName: '', subSites: [] as Site[],
@@ -39,15 +41,13 @@ Page({
     Promise.all([api.postDetail(postId), api.categories(), api.sites()])
       .then(([post, categories, sites]) => {
         const ordered = PUBLISH_CATEGORY_ORDER.map(code => categories.find(item => item.code === code)).filter(Boolean) as Category[]
-        const code = (post.categoryCode || 'RECRUIT') as PublishCategoryCode
-        const category = ordered.find(item => item.code === code) || ordered[0]
+        const code = (post.categoryCode || DEFAULT_CATEGORY_CODE) as PublishCategoryCode
         const postSite = sites.find(site => String(site.id) === String(post.siteId))
         const parent = postSite?.level === 3 ? sites.find(site => String(site.id) === String(postSite.parentId)) : postSite
         const siteGroups = buildSiteGroups(sites)
         const parentId = parent ? String(parent.id) : String(post.siteId)
         const hasThird = canHaveThirdLevel(parent)
-        let extra: Record<string, any> = {}
-        try { extra = post.extraData ? JSON.parse(post.extraData) : {} } catch (_) { extra = {} }
+        const extra = parseExtraData(post.extraData)
         const selectedIds = Array.isArray(extra.filterOptionIds) ? extra.filterOptionIds.map(String) : []
         const selectedNames = Array.isArray(extra.filterOptionNames) ? extra.filterOptionNames.map(String) : []
         const contactName = post.contactName === '未填写' ? '' : (post.contactName || '')
@@ -84,7 +84,7 @@ Page({
     api.categories().then(categories => {
       const ordered = PUBLISH_CATEGORY_ORDER.map(code => categories.find(item => item.code === code)).filter(Boolean) as Category[]
       const requested = categoryCode as PublishCategoryCode
-      const requestedCode = PUBLISH_CATEGORY_ORDER.includes(requested) ? requested : ordered.find(item => String(item.id) === String(categoryId))?.code as PublishCategoryCode || 'RECRUIT'
+      const requestedCode = PUBLISH_CATEGORY_ORDER.includes(requested) ? requested : ordered.find(item => String(item.id) === String(categoryId))?.code as PublishCategoryCode || DEFAULT_CATEGORY_CODE
       const category = ordered.find(item => item.code === requestedCode) || ordered[0]
       if (!category) return
       const code = category.code as PublishCategoryCode
@@ -236,14 +236,13 @@ Page({
     const index = Number(e.currentTarget.dataset.index); const option = this.data.filterOptions[index]
     if (!option) return
     const id = String(option.id)
-    console.info('[publish] filter tap', { index, id, name: option.name, categoryCode: this.data.categoryCode })
     const selected = this.data.selectedFilterIndex === index
     const singleSelect = this.data.categoryCode === 'OUTSOURCE'
     const ids = singleSelect ? (selected ? [] : [id]) : selected ? this.data.selectedFilterIds.filter(item => item !== id) : [...this.data.selectedFilterIds, id]
     const names = ids.map(item => this.data.filterOptions.find(optionItem => optionItem.id === item)?.name).filter(Boolean) as string[]
     this.setData({ selectedFilterIndex: selected ? -1 : index, selectedFilterIds: ids, selectedFilterNames: names, transferType: this.data.categoryCode === 'RENT_TRANSFER' ? names[0] || '' : this.data.transferType, garmentType: this.data.categoryCode === 'OUTSOURCE' ? names[0] || '' : this.data.garmentType })
   },
-  selectGender(e: WechatMiniprogram.TouchEvent) { const gender = String(e.currentTarget.dataset.value || ''); console.info('[publish] gender tap', gender); this.setData({ gender }) },
+  selectGender(e: WechatMiniprogram.TouchEvent) { const gender = String(e.currentTarget.dataset.value || ''); this.setData({ gender }) },
   chooseImages() {
     if (!ensureLogin() || this.data.uploadingImage) return
     const remain = 6 - this.data.images.length
@@ -299,7 +298,7 @@ Page({
     const resumeName = dynamic.resumeName || ''
     const jobSeeking = dynamic.jobSeeking || ''
     const plain = (this.data.contentFormat === 'RICH' ? this.data.contentText : this.data.content).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
-    const hasTitleInput = code === 'RECRUIT' || code === 'OUTSOURCE'
+    const hasTitleInput = TITLE_INPUT_CATEGORIES.includes(code)
     const autoTitle = plain.slice(0, 30) || '信息'
     const title = code === 'RESUME'
       ? `${resumeName || '求职者'}${jobSeeking ? `｜求${jobSeeking}` : '｜求职信息'}`

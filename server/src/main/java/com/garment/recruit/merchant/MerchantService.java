@@ -3,7 +3,7 @@ package com.garment.recruit.merchant;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.garment.recruit.common.JsonDetails;
 import com.garment.recruit.pin.PinService;
-import com.garment.recruit.post.PostValidityPolicy;
+import com.garment.recruit.post.PostPublicationService;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -16,10 +16,12 @@ import java.util.List;
 @Service
 public class MerchantService {
     private final JdbcTemplate jdbc;
+    private final PostPublicationService publicationService;
     private final PinService pinService;
 
-    public MerchantService(JdbcTemplate jdbc, PinService pinService) {
+    public MerchantService(JdbcTemplate jdbc, PostPublicationService publicationService, PinService pinService) {
         this.jdbc = jdbc;
+        this.publicationService = publicationService;
         this.pinService = pinService;
     }
 
@@ -104,12 +106,7 @@ public class MerchantService {
         Long revision = jdbc.query("SELECT pending_revision_id FROM posts WHERE id=? AND status='PENDING'",
                 rs -> rs.next() ? rs.getLong(1) : null, postId);
         if (revision == null) throw new IllegalArgumentException("没有待审核信息");
-        String categoryCode = jdbc.queryForObject("SELECT c.code FROM posts p JOIN categories c ON c.id=p.category_id WHERE p.id=?", String.class, postId);
-        Timestamp expireAt = PostValidityPolicy.expireAt(categoryCode);
-        jdbc.update("""
-                UPDATE posts SET status='PUBLISHED',published_at=CURRENT_TIMESTAMP,refresh_at=CURRENT_TIMESTAMP,
-                       expire_at=?,published_revision_id=?,pending_revision_id=NULL WHERE id=? AND status='PENDING'
-                """, expireAt, revision, postId);
+        publicationService.publishPending(postId, revision);
         jdbc.update("UPDATE post_revisions SET review_status='APPROVED',review_reason=? WHERE id=?",
                 note == null || note.isBlank() ? "商家审核通过" : note, revision);
         audit(userId, "MERCHANT_APPROVE", postId, "商家审核通过");

@@ -1,6 +1,7 @@
-export type PublishCategoryCode = 'RECRUIT' | 'RENT_TRANSFER' | 'OUTSOURCE' | 'SOURCE' | 'RESUME' | 'PROMOTION'
+import { CATEGORY_ORDER, type CategoryCode } from '../../config/category'
 
-export const PUBLISH_CATEGORY_ORDER: PublishCategoryCode[] = ['RECRUIT', 'OUTSOURCE', 'SOURCE', 'RENT_TRANSFER', 'RESUME', 'PROMOTION']
+export type PublishCategoryCode = CategoryCode
+export const PUBLISH_CATEGORY_ORDER = CATEGORY_ORDER
 
 export const PUBLISH_CATEGORY_META: Record<PublishCategoryCode, { title: string; feeLabel: string }> = {
   RECRUIT: { title: '发布招工', feeLabel: '免费' },
