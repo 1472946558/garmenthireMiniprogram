@@ -117,4 +117,4 @@
 - `npm ci && npm run verify:miniprogram`：PASS（TypeScript 类型检查 + ESLint）。
 - `mvn -f server/pom.xml test`：PASS，51 项，0 失败，0 错误。
 - 微信开发者工具重载项目：PASS，首页渲染正常；`pages/list`、`pages/sites` 移除后无页面注册错误。
-- 新增 `.github/workflows/ci.yml`，把上述小程序检查与后端测试接入 push/PR（本地已验证命令，GitHub 远端执行待首次推送后确认）。
+- 新增 `.github/workflows/ci.yml`，把上述小程序检查与后端测试接入 push/PR；首次 GitHub Actions 运行（run 50482792283）两个任务均通过。
