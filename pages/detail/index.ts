@@ -2,20 +2,32 @@ import { api, CategoryField, PostSummary } from '../../services/api'
 import { ensureLogin, getToken, getUser } from '../../services/session'
 import { parseCertBadges } from '../../services/cert-badges'
 import { MONETIZATION_ENABLED } from '../../config/features'
+import { displayTitleFor, resumeDisplayFor } from '../../services/post-display'
 
 type DetailField = { label: string; value: string }
 
 const FIELD_KEYS: Record<string, Array<{ key: string; label: string }>> = {
   RECRUIT: [{ key: 'jobPosition', label: '招聘职位' }, { key: 'jobCount', label: '招聘人数' }, { key: 'salary', label: '工资待遇' }],
-  RENT_TRANSFER: [{ key: 'transferType', label: '转让类型' }, { key: 'area', label: '面积' }, { key: 'price', label: '价格' }],
-  OUTSOURCE: [{ key: 'garmentType', label: '外发品类' }, { key: 'process', label: '加工工序' }, { key: 'quantity', label: '加工数量' }, { key: 'unitPrice', label: '加工单价' }, { key: 'deliveryDate', label: '交货时间' }],
-  SOURCE: [{ key: 'sourceType', label: '货源品类' }, { key: 'demandQuantity', label: '需求数量' }, { key: 'priceRequirement', label: '价格要求' }],
-  RESUME: [{ key: 'resumeName', label: '姓名' }, { key: 'age', label: '年龄' }, { key: 'gender', label: '性别' }, { key: 'jobSeeking', label: '求职工种' }, { key: 'expectedLocation', label: '期望地点' }, { key: 'experience', label: '工作经验' }],
-  PROMOTION: [{ key: 'merchantName', label: '商家名称' }, { key: 'service', label: '经营服务' }]
+  RENT_TRANSFER: [],
+  OUTSOURCE: [{ key: 'garmentType', label: '外发品类' }, { key: 'quantity', label: '加工数量' }, { key: 'unitPrice', label: '加工单价' }, { key: 'deliveryDate', label: '交货时间' }],
+  SOURCE: [{ key: 'sourceType', label: '货源品类' }],
+  RESUME: [
+    { key: 'resumeName', label: '姓名' }, { key: 'gender', label: '性别' }, { key: 'age', label: '年龄' },
+    { key: 'jobSeeking', label: '意向岗位' }, { key: 'nativePlace', label: '籍贯' }, { key: 'expectedSalary', label: '期望薪资' },
+    { key: 'expectedLocation', label: '期望地点' }, { key: 'experience', label: '工作经验' }
+  ],
+  PROMOTION: []
 }
 
 Page({
-  data: { monetizationEnabled: MONETIZATION_ENABLED, post: {} as PostSummary, postId: '', isOwner: false, currentUserId: '', expireLabel: '', statusLabel: '', isPreview: false, timeLabel: '', certBadgeList: [] as ReturnType<typeof parseCertBadges>, detailFields: [] as DetailField[], images: [] as string[], servicePhone: '17771276945', showWechatModal: false, loading: true, error: '' },
+  data: {
+    monetizationEnabled: MONETIZATION_ENABLED, post: {} as PostSummary, postId: '', isOwner: false, currentUserId: '',
+    expireLabel: '', statusLabel: '', isPreview: false, timeLabel: '', certBadgeList: [] as ReturnType<typeof parseCertBadges>,
+    detailFields: [] as DetailField[], images: [] as string[], showTitle: false, displayTitle: '',
+    resume: { nameLine: '', dateLabel: '', fields: [] } as ReturnType<typeof resumeDisplayFor>,
+    servicePhone: '17771276945', serviceWechatId: 'fuzhuangxinxi', serviceWechatPoster: '/assets/service-wechat-poster.jpg',
+    showWechatModal: false, loading: true, error: ''
+  },
   lastToken: '',
   onLoad(query: { id?: string }) {
     this.lastToken = getToken()
@@ -35,7 +47,8 @@ Page({
     this.setData({ loading: true, error: '' })
     api.postDetail(this.data.postId).then(post => {
       const fieldsPromise = api.categoryFields(String(post.categoryId)).catch(() => [] as CategoryField[])
-      return Promise.all([Promise.resolve(post), api.publicConfig(), fieldsPromise])
+      const configPromise = api.publicConfig().catch(() => null)
+      return Promise.all([Promise.resolve(post), configPromise, fieldsPromise])
     }).then(([post, config, fieldDefs]) => {
       const extra = this.parseExtra(post.extraData)
       const keys = fieldDefs.length
@@ -49,8 +62,17 @@ Page({
       const isPreview = isOwner && status !== 'PUBLISHED'
       const statusLabel = this.statusLabel(status)
       const timeLabel = post.publishedAt ? this.formatDate(post.publishedAt) : (post.createdAt ? this.formatDate(post.createdAt) : '')
+      const displayTitle = displayTitleFor(post.categoryCode, post.title, post.contentText, post.content)
+      const resume = resumeDisplayFor(post)
       if (isPreview) wx.hideShareMenu(); else wx.showShareMenu({ withShareTicket: true })
-      this.setData({ post, isOwner, expireLabel, statusLabel, isPreview, timeLabel, certBadgeList: parseCertBadges(post.certBadges), detailFields: fields, images, loading: false })
+      this.setData({
+        post, isOwner, expireLabel, statusLabel, isPreview, timeLabel,
+        certBadgeList: parseCertBadges(post.certBadges), detailFields: fields, images,
+        showTitle: Boolean(displayTitle), displayTitle, resume,
+        serviceWechatId: config?.serviceWechatId || 'fuzhuangxinxi',
+        serviceWechatPoster: config?.serviceWechatPoster || '/assets/service-wechat-poster.jpg',
+        loading: false
+      })
     }).catch(error => this.setData({ loading: false, error: error?.message || '信息加载失败，点击重试' }))
   },
   parseExtra(raw: string): Record<string, any> { try { return raw ? JSON.parse(raw) : {} } catch (_) { return {} } },
@@ -86,6 +108,12 @@ Page({
   openWechat() { this.setData({ showWechatModal: true }) },
   closeWechat() { this.setData({ showWechatModal: false }) },
   noop() {},
+  openResume() { wx.navigateTo({ url: '/pages/resume/index' }) },
+  copyWechat() {
+    const value = this.data.serviceWechatId
+    if (!value) return
+    wx.setClipboardData({ data: value, success: () => wx.showToast({ title: '微信号已复制', icon: 'success' }) })
+  },
   callService() { wx.makePhoneCall({ phoneNumber: this.data.servicePhone, fail: () => wx.showToast({ title: '拨号已取消', icon: 'none' }) }) },
   retry() { this.load() },
   toggleFavorite() {

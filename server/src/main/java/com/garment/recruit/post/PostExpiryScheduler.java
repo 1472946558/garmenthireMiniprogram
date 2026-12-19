@@ -17,7 +17,7 @@ public class PostExpiryScheduler {
 
     @Scheduled(fixedDelayString = "${app.post-expiry-ms:3600000}")
     public void expireDuePosts() {
-        int expired = jdbc.update("UPDATE posts SET status='EXPIRED' WHERE status='PUBLISHED' AND expire_at IS NOT NULL AND expire_at<=CURRENT_TIMESTAMP");
+        int expired = jdbc.update("UPDATE posts SET status='EXPIRED' WHERE status='PUBLISHED' AND expire_at IS NOT NULL AND expire_at<=CURRENT_TIMESTAMP AND category_id NOT IN (SELECT id FROM categories WHERE code='RECRUIT')");
         if (expired > 0) log.info("已过期下架信息数量: {}", expired);
     }
 }

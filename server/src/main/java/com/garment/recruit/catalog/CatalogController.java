@@ -31,13 +31,14 @@ public class CatalogController {
     @GetMapping("/filter-dictionaries")
     public ApiResponse<List<FilterGroup>> filterDictionaries(@RequestParam String categoryCode) {
         String normalized = categoryCode == null ? "" : categoryCode.trim().toUpperCase();
-        String groupCategory = "RESUME".equals(normalized) ? "RECRUIT" : normalized;
+        // 客户确认：出租/转让不再显示转让类型筛选，简历库不再显示职位筛选。
+        if (List.of("RESUME", "RENT_TRANSFER").contains(normalized)) return ApiResponse.ok(List.of());
         List<FilterGroup> groups = jdbc.query(
                 "SELECT g.id,g.code,g.name,g.sort_order FROM category_filter_groups g JOIN categories c ON c.id=g.category_id WHERE c.code=? AND g.enabled=TRUE AND c.enabled=TRUE ORDER BY g.sort_order,g.id",
                 (rs, n) -> new FilterGroup(rs.getLong("id"), rs.getString("code"), rs.getString("name"), rs.getInt("sort_order"), jdbc.query(
                         "SELECT id,code,name,sort_order,enabled FROM category_filter_options WHERE group_id=? AND enabled=TRUE ORDER BY sort_order,id",
                         (optionRs, optionN) -> new FilterOption(optionRs.getLong("id"), optionRs.getString("code"), optionRs.getString("name"), optionRs.getInt("sort_order"), optionRs.getBoolean("enabled")), rs.getLong("id"))),
-                groupCategory);
+                normalized);
         return ApiResponse.ok(groups);
     }
     @GetMapping("/categories/{id}/filters")

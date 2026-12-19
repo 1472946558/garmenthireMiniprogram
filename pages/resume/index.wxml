@@ -1,0 +1,18 @@
+<import src="../../templates/resume-card.wxml" />
+<view class="resume-page">
+  <view class="resume-page-head">
+    <view>
+      <text class="resume-page-title">求职信息</text>
+      <text class="resume-page-subtitle">{{siteName}} · 简历库</text>
+    </view>
+    <text class="resume-page-count">{{total}} 条</text>
+  </view>
+  <view wx:if="{{loading && posts.length === 0}}" class="state-card">正在加载简历…</view>
+  <view wx:elif="{{error}}" class="state-card error" bindtap="reload">{{error}}，点击重试</view>
+  <view wx:elif="{{posts.length === 0}}" class="state-card">暂时没有求职信息</view>
+  <view wx:else class="resume-list">
+    <block wx:for="{{posts}}" wx:key="id"><template is="resume-card" data="{{item: item}}" /></block>
+    <view class="feed-footer" wx:if="{{loadingMore}}">正在加载更多简历…</view>
+    <view class="feed-footer" wx:elif="{{!hasMore}}">已加载全部简历</view>
+  </view>
+</view>

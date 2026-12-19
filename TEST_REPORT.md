@@ -103,3 +103,11 @@
 - Java 21 Docker Surefire: 12 tests run, 11 passed, 1 skipped (`MySql84FoundationIT` requires Testcontainers/Docker socket); failures 0.
 - WXML regression fix: removed unsupported `.toFixed()` calls from `pages/wallet/index.wxml`; amount labels are formatted in TypeScript before rendering. JSON validation and `git diff --check` passed. DevTools reload was attempted, but the tool window remained on its existing black loading surface, so a new visual screenshot is NOT_RUN.
 - Detail flow: `GET /api/v1/posts/12341?userId=1` returned HTTP 200 from MySQL; missing/offline IDs return HTTP 404. Public config returned `serviceWechatId=yangxianggen` and `assets/service-wechat-qr.jpg`.
+
+## 2026-12-19 客户第二轮联调
+
+- 后端 `mvn test`：51 项通过，0 失败；覆盖招工永久有效、自动审核、商家审核、置顶、商业推广联系人必填、简历地址清理和字段迁移。
+- 本地 MySQL 8.4 + Flyway：V20/V21 应用成功；分类字段、筛选接口和招工到期时间检查通过。
+- 生产 `api.yyfzq.cn`：健康检查 UP，Flyway 已到 V21；招工 `expire_at` 非空 0 条，简历非空地址 0 条；筛选接口已按需求返回空；字段接口已返回新字段。
+- 微信开发者工具（生产接口）：检查首页、简历详情、商业推广详情、求职登记页、简历/推广发布页、发布站点选择器、微信群页和详情客服弹层。
+- 仍需在微信开发者工具重新上传/提审小程序版本，线上才会展示前端改动。

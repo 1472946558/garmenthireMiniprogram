@@ -1,19 +1,21 @@
 import { api, Category, CategoryField, FilterOption, Site } from '../../services/api'
 import { ensureLogin } from '../../services/session'
 import { PUBLISH_CATEGORY_META, PUBLISH_CATEGORY_ORDER, PublishCategoryCode } from './form-config'
+import { DEFAULT_SITE_ID, DEFAULT_SITE_NAME } from '../../config/site'
+import { buildSiteGroups, canHaveThirdLevel, findSite, SiteGroup } from '../../services/sites'
 
 Page({
   data: {
     categoryId: '', categoryCode: 'RECRUIT' as PublishCategoryCode, categoryName: '招工', formTitle: '发布招工', feeLabel: '免费',
     categories: [] as Category[], categoryMeta: PUBLISH_CATEGORY_META, businessFields: [] as Array<CategoryField & { value: string; optionIndex: number }>,
-    siteId: '2', siteName: '海珠区', sites: [] as Site[], siteIndex: 0,
-    subSiteId: '', subSiteName: '', subSites: [] as Site[], subSiteIndex: 0,
-    showSitePicker: false, pickerSiteIndex: 0, pickerSubSites: [] as Site[], pickerSubSiteIndex: 0,
+    siteId: DEFAULT_SITE_ID, siteName: DEFAULT_SITE_NAME, parentSiteId: DEFAULT_SITE_ID, siteGroups: [] as SiteGroup[],
+    subSiteId: '', subSiteName: '', subSites: [] as Site[],
+    showSitePicker: false, pickerSiteId: '', pickerSiteName: '', pickerSubSites: [] as Site[],
     filterOptions: [] as FilterOption[], selectedFilterIndex: -1, selectedFilterIds: [] as string[], selectedFilterNames: [] as string[],
     title: '', content: '', contentText: '', contentFormat: 'PLAIN' as 'PLAIN' | 'RICH', addressText: '', contactName: '', contactPhone: '',
     jobPosition: '', jobCount: '', salary: '', transferType: '', area: '', price: '', garmentType: '', process: '', quantity: '', unitPrice: '', deliveryDate: '',
     sourceType: '', demandQuantity: '', priceRequirement: '', merchantName: '', service: '',
-    resumeName: '', age: '', gender: '', jobSeeking: '', expectedLocation: '', experience: '',
+    resumeName: '', age: '', gender: '', jobSeeking: '', nativePlace: '', expectedSalary: '', expectedLocation: '', experience: '',
     images: [] as string[], videoUrl: '', videoName: '', uploadingImage: false, uploadingVideo: false,
     editPostId: '', submitting: false, error: ''
   },
@@ -39,9 +41,11 @@ Page({
         const ordered = PUBLISH_CATEGORY_ORDER.map(code => categories.find(item => item.code === code)).filter(Boolean) as Category[]
         const code = (post.categoryCode || 'RECRUIT') as PublishCategoryCode
         const category = ordered.find(item => item.code === code) || ordered[0]
-        const levelTwo = sites.filter(site => site.level === 2)
         const postSite = sites.find(site => String(site.id) === String(post.siteId))
         const parent = postSite?.level === 3 ? sites.find(site => String(site.id) === String(postSite.parentId)) : postSite
+        const siteGroups = buildSiteGroups(sites)
+        const parentId = parent ? String(parent.id) : String(post.siteId)
+        const hasThird = canHaveThirdLevel(parent)
         let extra: Record<string, any> = {}
         try { extra = post.extraData ? JSON.parse(post.extraData) : {} } catch (_) { extra = {} }
         const selectedIds = Array.isArray(extra.filterOptionIds) ? extra.filterOptionIds.map(String) : []
@@ -52,9 +56,9 @@ Page({
           categories: ordered,
           categoryId: String(post.categoryId), categoryCode: code, categoryName: post.categoryName,
           formTitle: `编辑${post.categoryName}`, feeLabel: '免费',
-          sites: levelTwo, siteId: parent ? String(parent.id) : String(post.siteId), siteName: parent?.name || post.siteName,
-          subSiteId: postSite?.level === 3 ? String(post.siteId) : '', subSiteName: postSite?.level === 3 ? postSite.name : '',
-          subSites: [], subSiteIndex: 0,
+          siteGroups, siteId: parentId, siteName: parent?.name || post.siteName, parentSiteId: parentId,
+          subSiteId: hasThird && postSite?.level === 3 ? String(post.siteId) : '', subSiteName: hasThird && postSite?.level === 3 ? postSite.name : '',
+          subSites: [],
           title: post.title, content: post.content, contentText: post.contentText || '', contentFormat: post.contentFormat || 'PLAIN',
           addressText: post.addressText || '', contactName, contactPhone: post.contactPhone || '',
           images: post.images || [], videoUrl: post.videoUrl || '', videoName: '',
@@ -65,13 +69,13 @@ Page({
           sourceType: extra.sourceType || '', demandQuantity: extra.demandQuantity || '', priceRequirement: extra.priceRequirement || '',
           merchantName: extra.merchantName || (code === 'PROMOTION' ? contactName : ''), service: extra.service || '',
           resumeName: extra.resumeName || (code === 'RESUME' ? contactName : ''), age: extra.age || '', gender: extra.gender || '',
-          jobSeeking: extra.jobSeeking || '', expectedLocation: extra.expectedLocation || '', experience: extra.experience || '',
+          jobSeeking: extra.jobSeeking || '', nativePlace: extra.nativePlace || '', expectedSalary: extra.expectedSalary || '', expectedLocation: extra.expectedLocation || '', experience: extra.experience || '',
           selectedFilterIds: selectedIds, selectedFilterNames: selectedNames, selectedFilterIndex: -1
         })
         wx.setNavigationBarTitle({ title: `编辑${post.categoryName}` })
         this.loadFields(String(post.categoryId), extra)
         this.loadFilters(code)
-        if (parent) api.siteChildren(String(parent.id)).then(subSites => this.setData({ subSites })).catch(() => {})
+        if (hasThird && parent) api.siteChildren(String(parent.id)).then(subSites => this.setData({ subSites })).catch(() => {})
       })
       .catch((error: any) => this.setData({ error: error?.message || '信息加载失败' }))
   },
@@ -92,37 +96,76 @@ Page({
   },
   loadSites() {
     api.sites().then(sites => {
-      const children = sites.filter(site => site.level === 2)
+      const siteGroups = buildSiteGroups(sites)
       const stored = wx.getStorageSync('selectedSite') as { id?: string; name?: string } | undefined
-      const index = Math.max(0, children.findIndex(site => String(site.id) === String(stored?.id || '2')))
-      const site = children[index]
-      this.setData({ sites: children, siteIndex: index, siteId: String(site?.id || '2'), siteName: site?.name || '海珠区' })
-      if (site) this.loadSubSites(String(site.id))
+      let selected = stored?.id ? findSite(sites, String(stored.id)) : undefined
+      if (selected?.level === 1) selected = undefined
+      if (!selected) selected = findSite(sites, DEFAULT_SITE_ID)
+      if (!selected) selected = sites.find(site => site.level === 2 && site.name === DEFAULT_SITE_NAME)
+      if (!selected) selected = siteGroups[0]?.children[0]
+      const parent = selected?.level === 3 ? findSite(sites, String(selected.parentId || '')) : selected
+      const parentId = parent ? String(parent.id) : DEFAULT_SITE_ID
+      this.setData({
+        siteGroups,
+        siteId: parentId,
+        siteName: parent?.name || DEFAULT_SITE_NAME,
+        parentSiteId: parentId,
+        subSiteId: '',
+        subSiteName: '',
+        subSites: []
+      })
+      if (canHaveThirdLevel(parent)) this.loadSubSites(parentId)
     }).catch(() => this.setData({ error: '站点加载失败，请稍后重试' }))
   },
   loadSubSites(siteId: string) {
-    api.siteChildren(siteId).then(subSites => this.setData({ subSites, subSiteIndex: 0, subSiteId: '', subSiteName: '' })).catch(() => this.setData({ subSites: [], subSiteId: '', subSiteName: '' }))
+    api.siteChildren(siteId).then(subSites => this.setData({ subSites, subSiteId: '', subSiteName: '' })).catch(() => this.setData({ subSites: [], subSiteId: '', subSiteName: '' }))
   },
   openSitePicker() {
-    this.setData({ showSitePicker: true, pickerSiteIndex: this.data.siteIndex, pickerSubSites: this.data.subSites, pickerSubSiteIndex: this.data.subSiteIndex })
+    const parentSiteId = this.data.parentSiteId || this.data.siteId
+    const parent = this.data.siteGroups.flatMap(group => group.children).find(site => String(site.id) === String(parentSiteId))
+    this.setData({
+      showSitePicker: true,
+      pickerSiteId: parentSiteId,
+      pickerSiteName: parent?.name || this.data.siteName,
+      pickerSubSites: canHaveThirdLevel(parent) ? this.data.subSites : []
+    })
   },
   closeSitePicker() { this.setData({ showSitePicker: false }) },
   noop() {},
   selectPickerSite(e: WechatMiniprogram.TouchEvent) {
-    const index = Number(e.currentTarget.dataset.index); const site = this.data.sites[index]
+    const siteId = String(e.currentTarget.dataset.siteId || '')
+    const site = this.data.siteGroups.flatMap(group => group.children).find(item => String(item.id) === siteId)
     if (!site) return
-    this.setData({ pickerSiteIndex: index, pickerSubSites: [], pickerSubSiteIndex: 0 })
-    api.siteChildren(String(site.id)).then(subSites => this.setData({ pickerSubSites: subSites })).catch(() => this.setData({ pickerSubSites: [] }))
+    this.setData({ pickerSiteId: siteId, pickerSiteName: site.name, pickerSubSites: [] })
+    if (canHaveThirdLevel(site)) {
+      api.siteChildren(siteId).then(subSites => this.setData({ pickerSubSites: subSites })).catch(() => this.setData({ pickerSubSites: [] }))
+    }
   },
   selectPickerSubSite(e: WechatMiniprogram.TouchEvent) {
-    const index = Number(e.currentTarget.dataset.index); const subSite = this.data.pickerSubSites[index]; const parent = this.data.sites[this.data.pickerSiteIndex]
-    if (!subSite || !parent) return
-    this.setData({ siteIndex: this.data.pickerSiteIndex, siteId: String(subSite.id), siteName: parent.name, subSites: this.data.pickerSubSites, subSiteIndex: index, subSiteId: String(subSite.id), subSiteName: subSite.name, showSitePicker: false })
+    const subSiteId = String(e.currentTarget.dataset.siteId || '')
+    const subSite = this.data.pickerSubSites.find(item => String(item.id) === subSiteId)
+    if (!subSite) return
+    this.setData({
+      siteId: this.data.pickerSiteId,
+      siteName: this.data.pickerSiteName,
+      parentSiteId: this.data.pickerSiteId,
+      subSites: this.data.pickerSubSites,
+      subSiteId,
+      subSiteName: subSite.name,
+      showSitePicker: false
+    })
   },
   usePickerSiteOnly() {
-    const parent = this.data.sites[this.data.pickerSiteIndex]
-    if (!parent) return
-    this.setData({ siteIndex: this.data.pickerSiteIndex, siteId: String(parent.id), siteName: parent.name, subSites: this.data.pickerSubSites, subSiteIndex: 0, subSiteId: '', subSiteName: '', showSitePicker: false })
+    if (!this.data.pickerSiteId) return
+    this.setData({
+      siteId: this.data.pickerSiteId,
+      siteName: this.data.pickerSiteName,
+      parentSiteId: this.data.pickerSiteId,
+      subSites: this.data.pickerSubSites,
+      subSiteId: '',
+      subSiteName: '',
+      showSitePicker: false
+    })
   },
   loadFields(categoryId: string, values: Record<string, any> = {}) {
     api.categoryFields(categoryId).then(fields => {
@@ -149,7 +192,7 @@ Page({
     })
   },
   loadFilters(categoryCode: string) {
-    const needsDictionary = ['RENT_TRANSFER', 'OUTSOURCE'].includes(categoryCode)
+    const needsDictionary = categoryCode === 'OUTSOURCE'
     if (!needsDictionary) return this.setData({ filterOptions: [], selectedFilterIndex: -1, selectedFilterIds: [], selectedFilterNames: [] })
     api.filterDictionaries(categoryCode).then(groups => this.setData({ filterOptions: groups.flatMap(group => group.options), selectedFilterIndex: -1, selectedFilterIds: [], selectedFilterNames: [] })).catch(() => this.setData({ filterOptions: [], selectedFilterIndex: -1, error: '业务字典加载失败，请稍后重试' }))
   },
@@ -195,7 +238,7 @@ Page({
     const id = String(option.id)
     console.info('[publish] filter tap', { index, id, name: option.name, categoryCode: this.data.categoryCode })
     const selected = this.data.selectedFilterIndex === index
-    const singleSelect = ['RENT_TRANSFER', 'OUTSOURCE'].includes(this.data.categoryCode)
+    const singleSelect = this.data.categoryCode === 'OUTSOURCE'
     const ids = singleSelect ? (selected ? [] : [id]) : selected ? this.data.selectedFilterIds.filter(item => item !== id) : [...this.data.selectedFilterIds, id]
     const names = ids.map(item => this.data.filterOptions.find(optionItem => optionItem.id === item)?.name).filter(Boolean) as string[]
     this.setData({ selectedFilterIndex: selected ? -1 : index, selectedFilterIds: ids, selectedFilterNames: names, transferType: this.data.categoryCode === 'RENT_TRANSFER' ? names[0] || '' : this.data.transferType, garmentType: this.data.categoryCode === 'OUTSOURCE' ? names[0] || '' : this.data.garmentType })
@@ -256,8 +299,12 @@ Page({
     const resumeName = dynamic.resumeName || ''
     const jobSeeking = dynamic.jobSeeking || ''
     const plain = (this.data.contentFormat === 'RICH' ? this.data.contentText : this.data.content).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
-    const title = code === 'RESUME' ? `${resumeName || '求职者'}${jobSeeking ? `｜求${jobSeeking}` : '｜求职信息'}` : (this.data.title.trim() || plain.slice(0, 30) || '信息')
-    const contactName = code === 'RESUME' ? resumeName : code === 'PROMOTION' ? (dynamic.merchantName || '') : this.data.contactName.trim()
+    const hasTitleInput = code === 'RECRUIT' || code === 'OUTSOURCE'
+    const autoTitle = plain.slice(0, 30) || '信息'
+    const title = code === 'RESUME'
+      ? `${resumeName || '求职者'}${jobSeeking ? `｜求${jobSeeking}` : '｜求职信息'}`
+      : (hasTitleInput ? (this.data.title.trim() || autoTitle) : autoTitle)
+    const contactName = code === 'RESUME' ? resumeName : this.data.contactName.trim()
     const extraData = {
       ...dynamic,
       schemaVersion: 'T02-A', categoryCode: code, subSiteId: this.data.subSiteId || null, subSiteName: this.data.subSiteName || null,
@@ -272,12 +319,13 @@ Page({
     const value = this.valueForSubmit()
     const bodyText = this.data.contentFormat === 'RICH' ? this.data.contentText : this.data.content
     const missingField = this.data.businessFields.find(field => field.required && !String(field.value || '').trim())
-    if (!this.data.categoryId || !bodyText.trim() || missingField) {
-      this.setData({ error: missingField ? `请填写${missingField.label}` : '请填写正文' })
+    const missingContact = this.data.categoryCode === 'PROMOTION' && !value.contactName.trim()
+    if (!this.data.categoryId || !bodyText.trim() || missingField || missingContact) {
+      this.setData({ error: missingField ? `请填写${missingField.label}` : missingContact ? '请填写联系人' : '请填写正文' })
       return
     }
     this.setData({ submitting: true, error: '' })
-    const payload = { siteId: Number(this.data.subSiteId || this.data.siteId), categoryId: Number(this.data.categoryId), title: value.title.trim(), content: this.data.content.trim(), contentFormat: this.data.contentFormat, addressText: this.data.addressText.trim(), contactName: value.contactName || '', contactPhone: this.data.contactPhone.trim(), imagesJson: JSON.stringify(this.data.categoryCode === 'RESUME' ? [] : this.data.images), videoUrl: this.data.categoryCode === 'RESUME' ? '' : this.data.videoUrl, extraData: value.extraData }
+    const payload = { siteId: Number(this.data.subSiteId || this.data.siteId), categoryId: Number(this.data.categoryId), title: value.title.trim(), content: this.data.content.trim(), contentFormat: this.data.contentFormat, addressText: this.data.categoryCode === 'RESUME' ? '' : this.data.addressText.trim(), contactName: value.contactName || '', contactPhone: this.data.contactPhone.trim(), imagesJson: JSON.stringify(this.data.categoryCode === 'RESUME' ? [] : this.data.images), videoUrl: this.data.categoryCode === 'RESUME' ? '' : this.data.videoUrl, extraData: value.extraData }
     const request = this.data.editPostId ? api.updatePost(this.data.editPostId, payload) : api.createPost(payload)
     request
       .then(result => wx.showModal({

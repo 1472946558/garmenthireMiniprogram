@@ -90,6 +90,7 @@ class AdminFlowTest {
                         .content("{\"approved\":true,\"note\":\"申诉通过\"}"))
                 .andExpect(status().isOk());
         mvc.perform(get("/api/v1/posts/" + postId)).andExpect(status().isOk());
+        assertNull(jdbc.queryForObject("SELECT expire_at FROM posts WHERE id=?", java.sql.Timestamp.class, postId));
     }
 
     @Test

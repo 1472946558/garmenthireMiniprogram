@@ -1,8 +1,9 @@
 import { api, MyPost } from '../../services/api'
 import { ensureLogin, getToken } from '../../services/session'
 import { MONETIZATION_ENABLED } from '../../config/features'
+import { titleIsDuplicate } from '../../services/post-display'
 
-type MyPostItem = MyPost & { statusLabel: string; expireLabel: string; pinLabel: string; contentPreview: string }
+type MyPostItem = MyPost & { statusLabel: string; expireLabel: string; pinLabel: string; contentPreview: string; showTitle: boolean; displayTitle: string }
 
 Page({
   data: { monetizationEnabled: MONETIZATION_ENABLED, posts: [] as MyPostItem[], loading: true, error: '' },
@@ -17,12 +18,16 @@ Page({
       .catch((error: any) => this.setData({ loading: false, error: error?.message || '发布记录加载失败' }))
   },
   decorate(post: MyPost): MyPostItem {
+    const contentPreview = (post.contentText || '').replace(/<[^>]+>/g, '').slice(0, 80)
+    const duplicate = titleIsDuplicate(post.title, post.contentText || '')
     return {
       ...post,
       statusLabel: this.statusLabel(post.status),
       expireLabel: this.formatDate(post.expireAt || ''),
       pinLabel: post.pinEndAt ? `置顶至 ${this.formatDate(post.pinEndAt)}` : '',
-      contentPreview: (post.contentText || '').replace(/<[^>]+>/g, '').slice(0, 80)
+      contentPreview,
+      showTitle: !duplicate,
+      displayTitle: duplicate ? '' : post.title
     }
   },
   statusLabel(status: string) {

@@ -1,0 +1,10 @@
+.resume-card { margin-bottom: 18rpx; padding: 26rpx; border: 1rpx solid #e5eaf2; border-radius: 18rpx; background: #fff; box-shadow: 0 8rpx 24rpx rgba(16, 24, 40, .04); }
+.resume-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16rpx; }
+.resume-name-wrap { display: flex; flex: 1; min-width: 0; align-items: center; gap: 10rpx; }
+.resume-name { color: #111827; font-size: 32rpx; font-weight: 700; line-height: 1.4; }
+.resume-pin { flex-shrink: 0; padding: 4rpx 10rpx; border-radius: 8rpx; background: #fff4df; color: #d98200; font-size: 21rpx; line-height: 1.4; }
+.resume-date { flex-shrink: 0; color: #98a2b3; font-size: 23rpx; line-height: 1.5; white-space: nowrap; }
+.resume-fields { display: flex; flex-wrap: wrap; margin-top: 16rpx; }
+.resume-field { display: flex; flex: 0 0 50%; min-width: 0; box-sizing: border-box; padding: 8rpx 10rpx 8rpx 0; font-size: 26rpx; line-height: 1.5; }
+.resume-field-label { flex: 0 0 150rpx; color: #8a8f98; font-size: 24rpx; white-space: nowrap; }
+.resume-field-value { flex: 1; min-width: 0; color: #1d2939; word-break: break-all; }

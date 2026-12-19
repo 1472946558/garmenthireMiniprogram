@@ -1,9 +1,11 @@
 package com.garment.recruit.admin;
 
+import com.garment.recruit.post.PostValidityPolicy;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.Timestamp;
 import java.util.List;
 import java.util.Map;
 
@@ -47,8 +49,10 @@ public class AdminAppealService {
         Long revisionId = jdbc.query("SELECT id FROM post_revisions WHERE post_id=? ORDER BY id DESC LIMIT 1",
                 rs -> rs.next() ? rs.getLong(1) : null, appeal.postId());
         if (approved) {
-            jdbc.update("UPDATE posts SET status='PUBLISHED',published_at=CURRENT_TIMESTAMP,refresh_at=CURRENT_TIMESTAMP,published_revision_id=COALESCE(?,published_revision_id),pending_revision_id=NULL WHERE id=?",
-                    revisionId, appeal.postId());
+            String categoryCode = jdbc.queryForObject("SELECT c.code FROM posts p JOIN categories c ON c.id=p.category_id WHERE p.id=?", String.class, appeal.postId());
+            Timestamp expireAt = PostValidityPolicy.expireAt(categoryCode);
+            jdbc.update("UPDATE posts SET status='PUBLISHED',published_at=CURRENT_TIMESTAMP,refresh_at=CURRENT_TIMESTAMP,expire_at=?,published_revision_id=COALESCE(?,published_revision_id),pending_revision_id=NULL WHERE id=?",
+                    expireAt, revisionId, appeal.postId());
             if (revisionId != null) {
                 jdbc.update("UPDATE post_revisions SET review_status='APPROVED',review_reason=? WHERE id=?", result, revisionId);
             }

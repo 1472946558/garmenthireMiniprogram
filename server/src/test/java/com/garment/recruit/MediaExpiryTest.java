@@ -47,7 +47,7 @@ class MediaExpiryTest {
                 .andReturn();
         String imageUrl = json(upload).path("data").path("url").asText();
 
-        long postId = createPost(token, "MEDIA-" + System.nanoTime(),
+        long postId = createPost(token, 2, "MEDIA-" + System.nanoTime(),
                 "[" + "\"" + imageUrl + "\"]", "PLAIN", "带图片的正常信息");
         Timestamp expireAt = jdbc.queryForObject("SELECT expire_at FROM posts WHERE id=?", Timestamp.class, postId);
         assertNotNull(expireAt);
@@ -68,7 +68,7 @@ class MediaExpiryTest {
     @Test
     void richTextIsSanitizedAndPlainTextIsProvided() throws Exception {
         String token = userLogin("dev:media-rich-user");
-        long postId = createPost(token, "RICH-" + System.nanoTime(), "[]", "RICH",
+        long postId = createPost(token, 2, "RICH-" + System.nanoTime(), "[]", "RICH",
                 "<p>Hello <strong>world</strong><script>alert(1)</script></p>");
         String content = jdbc.queryForObject("SELECT content FROM posts WHERE id=?", String.class, postId);
         assertFalse(content.contains("<script>"));
@@ -88,7 +88,7 @@ class MediaExpiryTest {
     @Test
     void expiredPostIsHiddenAndCanBeRenewed() throws Exception {
         String token = userLogin("dev:media-expire-user");
-        long postId = createPost(token, "EXPIRE-" + System.nanoTime(), "[]", "PLAIN", "即将过期的信息");
+        long postId = createPost(token, 2, "EXPIRE-" + System.nanoTime(), "[]", "PLAIN", "即将过期的信息");
         String admin = adminLogin();
         mvc.perform(post("/api/v1/admin/reviews/" + postId + "/approve")
                         .header("Authorization", "Bearer " + admin)
@@ -116,11 +116,34 @@ class MediaExpiryTest {
         mvc.perform(get("/api/v1/posts/" + postId)).andExpect(status().isOk());
     }
 
-    private long createPost(String token, String title, String imagesJson, String contentFormat, String content) throws Exception {
+    @Test
+    void recruitPostIsPermanentAndSchedulerCannotExpireIt() throws Exception {
+        String token = userLogin("dev:media-permanent-user");
+        long postId = createPost(token, 1, "PERMANENT-" + System.nanoTime(), "[]", "PLAIN", "长期有效的招工信息");
+        String admin = adminLogin();
+        mvc.perform(post("/api/v1/admin/reviews/" + postId + "/approve")
+                        .header("Authorization", "Bearer " + admin)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isOk());
+        Timestamp expireAt = jdbc.queryForObject("SELECT expire_at FROM posts WHERE id=?", Timestamp.class, postId);
+        assertNull(expireAt);
+        mvc.perform(get("/api/v1/posts/" + postId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.expireAt").value(org.hamcrest.Matchers.nullValue()));
+
+        // Simulate legacy data and ensure the scheduler itself also refuses to expire recruitment.
+        jdbc.update("UPDATE posts SET expire_at=? WHERE id=?", Timestamp.from(Instant.now().minusSeconds(10)), postId);
+        expiryScheduler.expireDuePosts();
+        assertEquals("PUBLISHED", jdbc.queryForObject("SELECT status FROM posts WHERE id=?", String.class, postId));
+        jdbc.update("UPDATE posts SET expire_at=NULL WHERE id=?", postId);
+    }
+
+    private long createPost(String token, long categoryId, String title, String imagesJson, String contentFormat, String content) throws Exception {
         String body = """
-                {"siteId":2,"categoryId":1,"title":"%s","content":"%s","contentFormat":"%s","imagesJson":"%s",
+                {"siteId":2,"categoryId":%d,"title":"%s","content":"%s","contentFormat":"%s","imagesJson":"%s",
                  "contactName":"媒体测试","contactPhone":"13800138000","addressText":"测试地址","extraData":"{}"}
-                """.formatted(title, content.replace("\"", "\\\""), contentFormat, imagesJson.replace("\"", "\\\""));
+                """.formatted(categoryId, title, content.replace("\"", "\\\""), contentFormat, imagesJson.replace("\"", "\\\""));
         MvcResult result = mvc.perform(post("/api/v1/posts")
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)

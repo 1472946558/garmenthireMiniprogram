@@ -1,5 +1,6 @@
 package com.garment.recruit.admin;
 
+import com.garment.recruit.post.PostValidityPolicy;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -92,11 +93,13 @@ public class AdminReviewService {
         if ("RISKY".equals(security)) throw new IllegalArgumentException("微信内容安全检测未通过，不能通过审核");
         Long revisionId = pendingRevision(postId);
         if (revisionId == null) throw new IllegalArgumentException("没有待审核版本");
+        String categoryCode = jdbc.queryForObject("SELECT c.code FROM posts p JOIN categories c ON c.id=p.category_id WHERE p.id=?", String.class, postId);
+        Timestamp expireAt = PostValidityPolicy.expireAt(categoryCode);
         int updated = jdbc.update("""
                 UPDATE posts SET status='PUBLISHED',published_at=CURRENT_TIMESTAMP,refresh_at=CURRENT_TIMESTAMP,
-                       published_revision_id=?,pending_revision_id=NULL
+                       expire_at=?,published_revision_id=?,pending_revision_id=NULL
                 WHERE id=? AND status='PENDING'
-                """, revisionId, postId);
+                """, expireAt, revisionId, postId);
         if (updated == 0) throw new IllegalArgumentException("信息状态已变化，请刷新后重试");
         jdbc.update("UPDATE post_revisions SET review_status='APPROVED',review_reason=? WHERE id=?", note == null ? "" : note, revisionId);
         insertReview(postId, revisionId, adminId, "APPROVE", null, note);

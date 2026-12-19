@@ -6,7 +6,7 @@
   <view wx:else class="post-list">
     <view wx:for="{{posts}}" wx:key="id" class="post-card">
       <view class="post-top">
-        <text class="post-title">{{item.title}}</text>
+        <text wx:if="{{item.showTitle}}" class="post-title">{{item.displayTitle}}</text>
         <text class="post-status {{item.status}}">{{item.statusLabel}}</text>
       </view>
       <view class="post-meta">{{item.categoryName}} · {{item.siteName}}</view>

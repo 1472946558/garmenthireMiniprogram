@@ -2,9 +2,12 @@ import { api, Category, FilterGroup, FilterOption, PostSummary, Site } from '../
 import { ensureLogin, getToken, getUser } from '../../services/session'
 import { parseCertBadges } from '../../services/cert-badges'
 import { MONETIZATION_ENABLED } from '../../config/features'
+import { DEFAULT_SITE_NAME } from '../../config/site'
+import { buildSiteGroups, canHaveThirdLevel, SiteGroup } from '../../services/sites'
+import { decoratePost, PostDisplay } from '../../services/post-display'
 
 Page({
-  data: { monetizationEnabled: MONETIZATION_ENABLED, siteName: '海珠区', siteId: '', tempSiteId: '', activeSubSiteId: '', keyword: '', currentUserId: '', categories: [] as Category[], categoryTop: [] as Category[], categoryBottom: [] as Category[], siteGroups: [] as Array<{ id: string; name: string; children: Site[] }>, siteChildren: [] as Site[], showSitePicker: false, sitesLoading: false, sitesError: '', activeCategory: '', activeCategoryId: '', activeCategoryName: '首页', filterGroups: [] as FilterGroup[], filterOptions: [] as FilterOption[], visibleFilterOptions: [] as FilterOption[], activeFilterOptionId: '', filterExpanded: false, filterLoading: false, filterError: '', posts: [] as (PostSummary & { timeLabel: string; certBadgeList: ReturnType<typeof parseCertBadges> })[], total: 0, page: 1, hasMore: true, loading: false, loadingMore: false, error: '' },
+  data: { monetizationEnabled: MONETIZATION_ENABLED, siteName: DEFAULT_SITE_NAME, siteId: '', tempSiteId: '', activeSubSiteId: '', keyword: '', currentUserId: '', categories: [] as Category[], categoryTop: [] as Category[], categoryBottom: [] as Category[], siteGroups: [] as SiteGroup[], siteChildren: [] as Site[], showSitePicker: false, sitesLoading: false, sitesError: '', activeCategory: '', activeCategoryId: '', activeCategoryName: '首页', feedTitle: '附近信息', filterGroups: [] as FilterGroup[], filterOptions: [] as FilterOption[], visibleFilterOptions: [] as FilterOption[], activeFilterOptionId: '', filterExpanded: false, filterLoading: false, filterError: '', posts: [] as (PostSummary & PostDisplay & { timeLabel: string; certBadgeList: ReturnType<typeof parseCertBadges> })[], total: 0, page: 1, hasMore: true, loading: false, loadingMore: false, error: '' },
   requestSeq: 0,
   lastToken: '',
   autoRefreshTimer: 0 as any,
@@ -41,14 +44,15 @@ Page({
   },
   onPullDownRefresh() { this.resetAndLoad().finally(() => wx.stopPullDownRefresh()) },
   onReachBottom() { if (this.data.hasMore) this.loadPosts(false) },
-  syncSite() { const app = getApp<IAppOption>(); this.setData({ siteId: app.globalData.selectedSiteId, siteName: app.globalData.selectedSiteName || '海珠区' }) },
+  syncSite() { const app = getApp<IAppOption>(); this.setData({ siteId: app.globalData.selectedSiteId, siteName: app.globalData.selectedSiteName || DEFAULT_SITE_NAME }) },
   loadCategories() { api.categories().then(categories => { const order = ['RECRUIT', 'OUTSOURCE', 'SOURCE', 'RENT_TRANSFER', 'RESUME', 'PROMOTION']; const sorted = order.map(code => categories.find(item => item.code === code)).filter(Boolean) as Category[]; this.setData({ categories: sorted, categoryTop: sorted.filter(item => ['RECRUIT', 'OUTSOURCE'].includes(item.code)), categoryBottom: sorted.filter(item => ['SOURCE', 'RENT_TRANSFER', 'RESUME', 'PROMOTION'].includes(item.code)) }) }).catch(() => this.setData({ error: '分类加载失败' })) },
   loadSites() {
     this.setData({ sitesLoading: true, sitesError: '' })
     return api.sites().then(sites => {
-      const roots = sites.filter(site => site.level === 1)
-      const siteGroups = roots.map(root => ({ id: String(root.id), name: root.name, children: sites.filter(site => site.parentId === root.id && site.level === 2) }))
-      this.setData({ siteGroups, siteChildren: sites.filter(site => String(site.parentId || '') === this.data.siteId && site.level === 3), sitesLoading: false })
+      const siteGroups = buildSiteGroups(sites)
+      const selected = sites.find(site => String(site.id) === String(this.data.siteId))
+      const siteChildren = canHaveThirdLevel(selected) ? sites.filter(site => String(site.parentId || '') === this.data.siteId && site.level === 3) : []
+      this.setData({ siteGroups, siteChildren, sitesLoading: false })
     }).catch(() => this.setData({ sitesLoading: false, sitesError: '站点加载失败，请检查后端服务后重试' }))
   },
   resetAndLoad() { this.requestSeq += 1; this.setData({ page: 1, posts: [], total: 0, hasMore: true, error: '', loading: false, loadingMore: false }); return this.loadPosts(true) },
@@ -61,7 +65,7 @@ Page({
       if (seq !== this.requestSeq) return
       const current = reset ? [] : this.data.posts
       const known = new Set(current.map(item => String(item.id)))
-      const incoming = result.list.filter(item => !known.has(String(item.id))).map(item => ({ ...item, timeLabel: this.formatTime(item.publishedAt || item.createdAt), certBadgeList: parseCertBadges(item.certBadges) }))
+      const incoming = result.list.filter(item => !known.has(String(item.id))).map(item => ({ ...decoratePost(item), timeLabel: this.formatTime(item.publishedAt || item.createdAt), certBadgeList: parseCertBadges(item.certBadges) }))
       const posts = [...current, ...incoming]
       this.setData({ posts, total: result.total, page: page + 1, hasMore: result.hasMore && incoming.length > 0 })
     }).catch(() => { if (seq === this.requestSeq) this.setData({ error: '信息加载失败' }) }).finally(() => { if (seq === this.requestSeq) this.setData(reset ? { loading: false } : { loadingMore: false }) })
@@ -69,7 +73,7 @@ Page({
   onKeywordInput(e: WechatMiniprogram.Input) { this.setData({ keyword: e.detail.value }) },
   search() { this.resetAndLoad() },
   loadFilters(categoryCode = this.data.activeCategory) {
-    if (!categoryCode || categoryCode === 'RECRUIT') { this.setData({ filterGroups: [], filterOptions: [], visibleFilterOptions: [], filterError: '' }); return Promise.resolve() }
+    if (!categoryCode || ['RECRUIT', 'RENT_TRANSFER', 'RESUME'].includes(categoryCode)) { this.setData({ filterGroups: [], filterOptions: [], visibleFilterOptions: [], filterError: '' }); return Promise.resolve() }
     this.setData({ filterLoading: true, filterError: '', activeFilterOptionId: '', filterExpanded: false })
     return api.filterDictionaries(categoryCode).then(groups => {
       const options = groups.flatMap(group => group.options)
@@ -77,7 +81,7 @@ Page({
     }).catch(() => this.setData({ filterLoading: false, filterError: '筛选项加载失败，请点击重试' }))
   },
   retryFilters() { this.loadFilters() },
-  selectCategory(e: WechatMiniprogram.TouchEvent) { const code = String(e.currentTarget.dataset.code || ''); const category = this.data.categories.find(item => item.code === code); this.setData({ activeCategory: code, activeCategoryId: category?.id || '', activeCategoryName: category?.name || '首页', activeFilterOptionId: '', filterExpanded: false }); this.loadFilters(code); this.resetAndLoad() },
+  selectCategory(e: WechatMiniprogram.TouchEvent) { const code = String(e.currentTarget.dataset.code || ''); const category = this.data.categories.find(item => item.code === code); this.setData({ activeCategory: code, activeCategoryId: category?.id || '', activeCategoryName: category?.name || '首页', feedTitle: code === 'RESUME' ? '求职信息' : '附近信息', activeFilterOptionId: '', filterExpanded: false }); this.loadFilters(code); this.resetAndLoad() },
   expandFilters() { this.setData({ filterExpanded: true, visibleFilterOptions: this.data.filterOptions }) },
   selectFilter(e: WechatMiniprogram.TouchEvent) { const id = String(e.currentTarget.dataset.filterId || ''); this.setData({ activeFilterOptionId: this.data.activeFilterOptionId === id ? '' : id }); this.resetAndLoad() },
   selectSubSite(e: WechatMiniprogram.TouchEvent) { const id = String(e.currentTarget.dataset.siteId || ''); this.setData({ activeSubSiteId: this.data.activeSubSiteId === id ? '' : id }); this.resetAndLoad() },

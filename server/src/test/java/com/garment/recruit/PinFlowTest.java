@@ -60,6 +60,7 @@ class PinFlowTest {
         assertEquals(1, jdbc.queryForObject("SELECT COUNT(*) FROM pin_entitlements WHERE order_id=? AND status='ACTIVE'", Integer.class, orderId));
         Timestamp newTime = jdbc.queryForObject("SELECT published_at FROM posts WHERE id=?", Timestamp.class, postId);
         assertTrue(newTime.after(oldTime));
+        assertNull(jdbc.queryForObject("SELECT expire_at FROM posts WHERE id=?", Timestamp.class, postId));
 
         mvc.perform(get("/api/v1/posts/" + postId))
                 .andExpect(status().isOk())

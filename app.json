@@ -4,6 +4,7 @@
     "pages/sites/index",
     "pages/list/index",
     "pages/detail/index",
+    "pages/resume/index",
     "pages/publish-type/index",
     "pages/publish/index",
     "pages/wallet/index",
@@ -44,7 +45,7 @@
       },
       {
         "pagePath": "pages/wechat/index",
-        "text": "客服电话",
+        "text": "微信群",
         "iconPath": "assets/tabbar/wechat-normal.png",
         "selectedIconPath": "assets/tabbar/wechat-active.png"
       },

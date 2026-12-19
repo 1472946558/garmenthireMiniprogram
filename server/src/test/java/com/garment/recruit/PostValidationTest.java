@@ -16,6 +16,7 @@ import java.util.List;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
 @AutoConfigureMockMvc
@@ -26,18 +27,58 @@ class PostValidationTest {
     @Autowired ObjectMapper objectMapper;
 
     @Test
-    void contactFieldsAreOptionalForAllSixCategories() throws Exception {
+    void promotionContactIsRequiredWhileOtherContactFieldsRemainOptional() throws Exception {
         String token = login();
-        List<Long> categoryIds = jdbc.query("SELECT id FROM categories WHERE enabled=TRUE ORDER BY id", (rs, row) -> rs.getLong(1));
+        List<Long> categoryIds = jdbc.query("SELECT c.id FROM categories c WHERE c.enabled=TRUE ORDER BY c.id", (rs, row) -> rs.getLong(1));
         for (Long categoryId : categoryIds) {
+            boolean promotion = "PROMOTION".equals(jdbc.queryForObject("SELECT code FROM categories WHERE id=?", String.class, categoryId));
             mvc.perform(post("/api/v1/posts")
                             .header("Authorization", "Bearer " + token)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("""
                                     {"siteId":2,"categoryId":%d,"content":"只有正文，没有标题、联系人、电话和地址","extraData":"{}"}
                                     """.formatted(categoryId)))
-                    .andExpect(status().isOk());
+                    .andExpect(status().is(promotion ? 400 : 200));
+            if (promotion) {
+                mvc.perform(post("/api/v1/posts")
+                                .header("Authorization", "Bearer " + token)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("""
+                                        {"siteId":2,"categoryId":%d,"content":"商业推广正文","contactName":"推广联系人","extraData":"{}"}
+                                        """.formatted(categoryId)))
+                        .andExpect(status().isOk());
+            }
         }
+    }
+
+    @Test
+    void resumeAddressIsDiscardedAndPromotionContactIsStored() throws Exception {
+        String token = login();
+        long resumeCategory = jdbc.queryForObject("SELECT id FROM categories WHERE code='RESUME'", Long.class);
+        long promotionCategory = jdbc.queryForObject("SELECT id FROM categories WHERE code='PROMOTION'", Long.class);
+        MvcResult resume = mvc.perform(post("/api/v1/posts")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"siteId":2,"categoryId":%d,"content":"个人介绍","contactName":"求职者","addressText":"不应保存的地址","extraData":"{}"}
+                                """.formatted(resumeCategory)))
+                .andExpect(status().isOk()).andReturn();
+        long resumeId = json(resume).path("data").path("postId").asLong();
+        assertEquals("", jdbc.queryForObject("SELECT address_text FROM posts WHERE id=?", String.class, resumeId));
+
+        MvcResult promotion = mvc.perform(post("/api/v1/posts")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"siteId":2,"categoryId":%d,"content":"商业推广正文","contactName":"推广联系人","extraData":"{}"}
+                                """.formatted(promotionCategory)))
+                .andExpect(status().isOk()).andReturn();
+        long promotionId = json(promotion).path("data").path("postId").asLong();
+        assertEquals("推广联系人", jdbc.queryForObject("SELECT contact_name FROM posts WHERE id=?", String.class, promotionId));
+    }
+
+    private JsonNode json(MvcResult result) throws Exception {
+        return objectMapper.readTree(result.getResponse().getContentAsString());
     }
 
     private String login() throws Exception {

@@ -1,10 +1,14 @@
 .wechat-page { min-height: 100vh; padding: 34rpx 28rpx; box-sizing: border-box; background: #f6f8fc; }
-.wechat-hero { padding: 34rpx 24rpx 38rpx; border-radius: 22rpx; background: linear-gradient(135deg, #eaffee, #f5fff7); text-align: center; }
-.wechat-mark { width: 112rpx; height: 112rpx; margin: 0 auto 20rpx; border-radius: 50%; background: #16c65b; color: #fff; font-size: 46rpx; line-height: 112rpx; font-weight: 700; }
-.hero-title { display: block; color: #101828; font-size: 38rpx; font-weight: 700; }
-.hero-subtitle { display: block; margin-top: 10rpx; color: #667085; font-size: 25rpx; }
+.wechat-hero { display: flex; align-items: center; gap: 20rpx; padding: 24rpx; border-radius: 22rpx; background: linear-gradient(135deg, #eaffee, #f5fff7); }
+.wechat-mark { flex: 0 0 88rpx; width: 88rpx; height: 88rpx; border-radius: 50%; background: #16c65b; color: #fff; font-size: 36rpx; line-height: 88rpx; text-align: center; font-weight: 700; }
+.wechat-hero-copy { flex: 1; min-width: 0; }
+.hero-title { display: block; color: #101828; font-size: 34rpx; font-weight: 700; }
+.hero-subtitle { display: block; margin-top: 6rpx; color: #667085; font-size: 23rpx; }
 .wechat-card { margin-top: 22rpx; padding: 28rpx 26rpx; border-radius: 20rpx; background: #fff; box-shadow: 0 8rpx 24rpx rgba(16, 24, 40, .05); }
+.wechat-poster { display: block; width: 100%; max-width: 400rpx; margin: 0 auto; border-radius: 14rpx; }
+.poster-tip { display: block; margin: 14rpx 0; color: #7b8493; font-size: 23rpx; text-align: center; }
 .card-label { display: block; color: #667085; font-size: 25rpx; }
+.card-label.id-label { margin-top: 24rpx; }
 .wechat-row { display: flex; align-items: center; justify-content: space-between; margin-top: 18rpx; }
 .wechat-id { color: #101828; font-size: 34rpx; font-weight: 700; }
 .copy-button { min-width: 116rpx; padding: 12rpx 22rpx; border-radius: 999rpx; background: #1745ed; color: #fff; font-size: 25rpx; line-height: 1.4; }
@@ -13,7 +17,3 @@
 .card-tip, .note-text { display: block; color: #667085; font-size: 25rpx; line-height: 1.7; }
 .service-note { margin-top: 22rpx; padding: 26rpx; border-radius: 20rpx; background: #fff; }
 .note-title { display: block; margin-bottom: 10rpx; color: #101828; font-size: 29rpx; font-weight: 700; }
-
-.wechat-poster { display: block; width: 100%; max-width: 520rpx; margin: 0 auto; border-radius: 14rpx; }
-.poster-tip { display: block; margin: 14rpx 0; color: #7b8493; font-size: 23rpx; text-align: center; }
-.save-poster { margin-top: 18rpx; height: 68rpx; line-height: 68rpx; border-radius: 12rpx; background: #fff0f5; color: #ff005c; font-size: 25rpx; }

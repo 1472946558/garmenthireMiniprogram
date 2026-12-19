@@ -1,11 +1,12 @@
 import { API_BASE_URL } from './config/api'
 import type { AuthUser } from './services/session'
+import { DEFAULT_SITE_ID, DEFAULT_SITE_NAME } from './config/site'
 
 App<IAppOption>({
   globalData: {
     apiBaseUrl: API_BASE_URL,
-    selectedSiteId: '2',
-    selectedSiteName: '海珠区',
+    selectedSiteId: DEFAULT_SITE_ID,
+    selectedSiteName: DEFAULT_SITE_NAME,
     token: '',
     user: null as AuthUser | null
   },

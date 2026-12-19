@@ -1,1 +1,9 @@
-<view class="sites-page"><view class="title">选择所在站点</view><view wx:for="{{sites}}" wx:key="id" class="site-row" data-site="{{item}}" bindtap="select">{{item.name}}<text>›</text></view></view>
+<view class="sites-page">
+  <view class="title">选择所在站点</view>
+  <view wx:for="{{siteGroups}}" wx:key="id" class="site-group">
+    <text class="group-title">{{item.name}}</text>
+    <view class="site-grid">
+      <button wx:for="{{item.children}}" wx:key="id" class="site-row" data-site="{{item}}" bindtap="select">{{item.name}}</button>
+    </view>
+  </view>
+</view>

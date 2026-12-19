@@ -44,3 +44,12 @@
 - Added production migration `V4__wallet_recharge.sql` and H2 `V5__wallet_recharge.sql`.
 - Added `wallets`, `wallet_recharge_orders`, `wallet_transactions`, and `wallet_payment_notifications`.
 - Recharge success is idempotent by order status and notification ID.
+
+## V20/V21 客户第二轮需求（2026-12-19）
+
+- 生产与 H2 同步新增 `V20__resume_and_promotion_fields.sql`：
+  - 简历库字段改名/排序，新增 `nativePlace`（籍贯）、`expectedSalary`（期望薪资）。
+  - 商业推广停用 `merchantName`、`service`；裁片外发停用 `process`。
+  - 清空简历历史详细地址。
+- 生产与 H2 同步新增 `V21__recruit_permanent_posts.sql`：清空存量招工 `expire_at`，招工后续不再设置有效期。
+- 业务代码新增 `PostValidityPolicy`，统一按分类计算有效期；生产已应用 V20/V21。

@@ -2,6 +2,7 @@ package com.garment.recruit.pin;
 
 import com.garment.recruit.common.DbKeys;
 import com.garment.recruit.common.JsonDetails;
+import com.garment.recruit.post.PostValidityPolicy;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -211,11 +212,17 @@ public class PinService {
             return ps;
         }, keyHolder);
         long id = DbKeys.requireId(keyHolder);
-        Timestamp currentExpire = jdbc.query("SELECT expire_at FROM posts WHERE id=?",
-                rs -> rs.next() ? rs.getTimestamp(1) : null, postId);
-        Timestamp endTimestamp = Timestamp.from(end);
-        Timestamp expireAt = currentExpire == null || currentExpire.before(endTimestamp) ? endTimestamp : currentExpire;
-        jdbc.update("UPDATE posts SET published_at=CURRENT_TIMESTAMP,refresh_at=CURRENT_TIMESTAMP,expire_at=? WHERE id=? AND status='PUBLISHED'", expireAt, postId);
+        String categoryCode = jdbc.queryForObject("SELECT c.code FROM posts p JOIN categories c ON c.id=p.category_id WHERE p.id=?", String.class, postId);
+        if (PostValidityPolicy.isPermanent(categoryCode)) {
+            // 招工没有有效期：置顶只刷新排序时间，不能重新写入有效期。
+            jdbc.update("UPDATE posts SET published_at=CURRENT_TIMESTAMP,refresh_at=CURRENT_TIMESTAMP WHERE id=? AND status='PUBLISHED'", postId);
+        } else {
+            Timestamp currentExpire = jdbc.query("SELECT expire_at FROM posts WHERE id=?",
+                    rs -> rs.next() ? rs.getTimestamp(1) : null, postId);
+            Timestamp endTimestamp = Timestamp.from(end);
+            Timestamp expireAt = currentExpire == null || currentExpire.before(endTimestamp) ? endTimestamp : currentExpire;
+            jdbc.update("UPDATE posts SET published_at=CURRENT_TIMESTAMP,refresh_at=CURRENT_TIMESTAMP,expire_at=? WHERE id=? AND status='PUBLISHED'", expireAt, postId);
+        }
         jdbc.update("INSERT INTO audit_logs(actor_id,action,target_type,target_id,detail,created_at) VALUES (?,?,?,?,?,CURRENT_TIMESTAMP)", adminId == null ? 1 : adminId, type.equals("FREE") ? "PIN_FREE_GRANT" : "PIN_PAID_GRANT", "POST", postId, JsonDetails.of("days", days));
         return id;
     }

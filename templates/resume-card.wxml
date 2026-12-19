@@ -1,0 +1,17 @@
+<template name="resume-card">
+  <view class="resume-card" data-id="{{item.id}}" bindtap="openPost">
+    <view class="resume-head">
+      <view class="resume-name-wrap">
+        <text class="resume-name">{{item.resume.nameLine}}</text>
+        <text wx:if="{{item.isPinned}}" class="resume-pin">置顶</text>
+      </view>
+      <text class="resume-date">发布日期：{{item.resume.dateLabel}}</text>
+    </view>
+    <view class="resume-fields">
+      <view wx:for="{{item.resume.fields}}" wx:key="label" class="resume-field">
+        <text class="resume-field-label">{{item.label}}：</text>
+        <text class="resume-field-value">{{item.value}}</text>
+      </view>
+    </view>
+  </view>
+</template>

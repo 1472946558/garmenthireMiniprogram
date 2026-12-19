@@ -3,6 +3,7 @@ package com.garment.recruit.merchant;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.garment.recruit.common.JsonDetails;
 import com.garment.recruit.pin.PinService;
+import com.garment.recruit.post.PostValidityPolicy;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -10,8 +11,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.sql.Timestamp;
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 @Service
@@ -105,7 +104,8 @@ public class MerchantService {
         Long revision = jdbc.query("SELECT pending_revision_id FROM posts WHERE id=? AND status='PENDING'",
                 rs -> rs.next() ? rs.getLong(1) : null, postId);
         if (revision == null) throw new IllegalArgumentException("没有待审核信息");
-        Timestamp expireAt = Timestamp.from(Instant.now().plus(30, ChronoUnit.DAYS));
+        String categoryCode = jdbc.queryForObject("SELECT c.code FROM posts p JOIN categories c ON c.id=p.category_id WHERE p.id=?", String.class, postId);
+        Timestamp expireAt = PostValidityPolicy.expireAt(categoryCode);
         jdbc.update("""
                 UPDATE posts SET status='PUBLISHED',published_at=CURRENT_TIMESTAMP,refresh_at=CURRENT_TIMESTAMP,
                        expire_at=?,published_revision_id=?,pending_revision_id=NULL WHERE id=? AND status='PENDING'

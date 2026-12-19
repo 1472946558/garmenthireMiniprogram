@@ -22,8 +22,15 @@ INSERT INTO posts(user_id,category_id,site_id,title,content,extra_data,contact_n
 SELECT u.id, MOD(n.n,6)+1, s.id,
        CONCAT('开发测试-',s.name,'-',LPAD(n.n+1,2,'0')),
        CONCAT('用于微信开发者工具真实 MySQL 验收的测试信息，站点：',s.name,'，序号：',n.n+1),
-       JSON_OBJECT('seed','FIX-01.3','site',s.name,'sequence',n.n+1),
-       '开发测试联系人', CONCAT('1380000',LPAD(s.id,2,'0'),LPAD(n.n,2,'0')), CONCAT(s.name,'开发测试地址'),
+       CASE WHEN MOD(n.n,6)+1=5 THEN JSON_OBJECT(
+           'seed','FIX-01.3','site',s.name,'sequence',n.n+1,
+           'resumeName',CONCAT('测试求职者',n.n+1),'gender',IF(MOD(n.n,2)=0,'男','女'),
+           'age',CAST(20+n.n AS CHAR),'jobSeeking','平车','nativePlace','广东省广州市',
+           'expectedSalary','8000-10000','expectedLocation',s.name,'experience','3年',
+           'categoryCode','RESUME','schemaVersion','T02-A','filterOptionIds',JSON_ARRAY(),'filterOptionNames',JSON_ARRAY())
+       ELSE JSON_OBJECT('seed','FIX-01.3','site',s.name,'sequence',n.n+1) END,
+       '开发测试联系人', CONCAT('1380000',LPAD(s.id,2,'0'),LPAD(n.n,2,'0')),
+       CASE WHEN MOD(n.n,6)+1=5 THEN NULL ELSE CONCAT(s.name,'开发测试地址') END,
        'PUBLISHED',FALSE,DATE_SUB(UTC_TIMESTAMP(3), INTERVAL n.n MINUTE),DATE_SUB(UTC_TIMESTAMP(3), INTERVAL n.n MINUTE)
 FROM users u JOIN sites s ON s.level IN (2,3) AND s.enabled=TRUE CROSS JOIN fix01_numbers n
 WHERE u.openid='dev-user';

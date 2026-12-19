@@ -60,7 +60,8 @@ public class PostAutoApproveService {
                 """, Integer.class, userId, title.trim(), content.trim(), dayAgo, postId);
         if (duplicate != null && duplicate > 0) return false;
 
-        Timestamp expireAt = Timestamp.from(Instant.now().plus(30, ChronoUnit.DAYS));
+        String categoryCode = jdbc.queryForObject("SELECT c.code FROM posts p JOIN categories c ON c.id=p.category_id WHERE p.id=?", String.class, postId);
+        Timestamp expireAt = PostValidityPolicy.expireAt(categoryCode);
         int updated = jdbc.update("""
                 UPDATE posts SET status='PUBLISHED',published_at=CURRENT_TIMESTAMP,refresh_at=CURRENT_TIMESTAMP,
                        expire_at=?,published_revision_id=?,pending_revision_id=NULL

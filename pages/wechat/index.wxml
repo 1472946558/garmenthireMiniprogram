@@ -1,22 +1,32 @@
 <view class="wechat-page">
   <view class="wechat-hero">
-    <view class="wechat-mark">客</view>
-    <text class="hero-title">联系客服</text>
-    <text class="hero-subtitle">客服电话：17771276945</text>
+    <view class="wechat-mark">群</view>
+    <view class="wechat-hero-copy">
+      <text class="hero-title">微信群</text>
+      <text class="hero-subtitle">扫码加入微信群，添加客服微信</text>
+    </view>
   </view>
 
   <view class="wechat-card">
+    <image class="wechat-poster" src="{{poster}}" mode="widthFix" show-menu-by-longpress="true"></image>
+    <text class="poster-tip">长按识别二维码，添加客服微信</text>
+    <view class="divider"></view>
     <text class="card-label">客服电话</text>
     <view class="wechat-row">
       <text class="wechat-id">{{phone}}</text>
       <button class="copy-button" bindtap="callPhone">拨打</button>
+    </view>
+    <text class="card-label id-label">微信号</text>
+    <view class="wechat-row">
+      <text class="wechat-id">{{wechatId}}</text>
+      <button class="copy-button" bindtap="copyWechat">复制</button>
     </view>
     <view class="divider"></view>
     <text class="card-tip">可咨询发布信息、站点选择、审核进度及加群问题。</text>
   </view>
 
   <view class="service-note">
-    <text class="note-title">联系客服</text>
-    <text class="note-text">拨打后请说明您的站点和需要咨询的问题，客服会尽快处理。</text>
+    <text class="note-title">微信群</text>
+    <text class="note-text">扫码加入微信群后，可按群内提示添加客服微信。</text>
   </view>
 </view>

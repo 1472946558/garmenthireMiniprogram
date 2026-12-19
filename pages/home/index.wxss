@@ -1,3 +1,4 @@
+@import "../../styles/resume-card.wxss";
 .page-shell { min-height: 100vh; background: #f7f7f7; }
 .hero { padding: 24rpx 24rpx 28rpx; background: linear-gradient(135deg, #fff0f5 0%, #fff7f0 100%); }
 .topline { display: flex; align-items: center; justify-content: flex-start; height: 58rpx; }

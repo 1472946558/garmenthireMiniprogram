@@ -17,8 +17,6 @@ import org.springframework.web.bind.annotation.*;
 import java.sql.PreparedStatement;
 import java.sql.Statement;
 import java.sql.Timestamp;
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 @RestController
@@ -58,7 +56,8 @@ public class PostMutationController {
         requireEnabled("SELECT COUNT(*) FROM categories WHERE id=? AND enabled=TRUE", request.categoryId(), "分类不存在或已停用");
         String categoryCode = jdbc.queryForObject("SELECT code FROM categories WHERE id=?", String.class, request.categoryId());
         String contactName = request.contactName() == null ? "" : request.contactName().trim();
-        String addressText = request.addressText() == null ? "" : request.addressText().trim();
+        String addressText = "RESUME".equals(categoryCode) ? "" : (request.addressText() == null ? "" : request.addressText().trim());
+        requireContactForPromotion(categoryCode, contactName);
         categoryFieldService.validateValues(request.categoryId(), request.extraData());
         ContentSafetyService.SafetyResult safety = contentSafetyService.check(title, content);
         if (!safety.passed()) throw new IllegalArgumentException(safety.message());
@@ -68,7 +67,7 @@ public class PostMutationController {
         String imagesJson = "RESUME".equals(categoryCode) ? "[]" : normalizeImages(request.imagesJson());
         String videoUrl = "RESUME".equals(categoryCode) ? null : normalizeVideoUrl(request.videoUrl());
         requireEnabled("SELECT COUNT(*) FROM sites WHERE id=? AND enabled=TRUE", request.siteId(), "站点不存在或已停用");
-        Timestamp expireAt = Timestamp.from(Instant.now().plus(30, ChronoUnit.DAYS));
+        Timestamp expireAt = PostValidityPolicy.expireAt(categoryCode);
         KeyHolder keyHolder = new GeneratedKeyHolder();
         jdbc.update(connection -> {
             PreparedStatement ps = connection.prepareStatement("""
@@ -125,7 +124,8 @@ public class PostMutationController {
         requireEnabled("SELECT COUNT(*) FROM sites WHERE id=? AND enabled=TRUE", request.siteId(), "站点不存在或已停用");
         String categoryCode = jdbc.queryForObject("SELECT code FROM categories WHERE id=?", String.class, request.categoryId());
         String contactName = request.contactName() == null ? "" : request.contactName().trim();
-        String addressText = request.addressText() == null ? "" : request.addressText().trim();
+        String addressText = "RESUME".equals(categoryCode) ? "" : (request.addressText() == null ? "" : request.addressText().trim());
+        requireContactForPromotion(categoryCode, contactName);
         categoryFieldService.validateValues(request.categoryId(), request.extraData());
         ContentSafetyService.SafetyResult safety = contentSafetyService.check(title, content);
         if (!safety.passed()) throw new IllegalArgumentException(safety.message());
@@ -192,7 +192,8 @@ public class PostMutationController {
         Long pendingRevision = jdbc.queryForObject("SELECT pending_revision_id FROM posts WHERE id=?", Long.class, id);
         if (pendingRevision == null) throw new IllegalArgumentException("没有待审核版本");
         if (Boolean.TRUE.equals(request.approved())) {
-            Timestamp expireAt = Timestamp.from(Instant.now().plus(30, ChronoUnit.DAYS));
+            String categoryCode = jdbc.queryForObject("SELECT c.code FROM post_revisions pr JOIN categories c ON c.id=pr.category_id WHERE pr.id=?", String.class, pendingRevision);
+            Timestamp expireAt = PostValidityPolicy.expireAt(categoryCode);
             jdbc.update("""
                     UPDATE posts SET status='PUBLISHED',published_at=CURRENT_TIMESTAMP,refresh_at=CURRENT_TIMESTAMP,
                            expire_at=?,published_revision_id=?,pending_revision_id=NULL
@@ -254,6 +255,12 @@ public class PostMutationController {
             throw new IllegalArgumentException("视频地址不合法");
         }
         return value;
+    }
+
+    private static void requireContactForPromotion(String categoryCode, String contactName) {
+        if ("PROMOTION".equals(categoryCode) && (contactName == null || contactName.isBlank())) {
+            throw new IllegalArgumentException("请填写联系人");
+        }
     }
 
     private long actorId() {

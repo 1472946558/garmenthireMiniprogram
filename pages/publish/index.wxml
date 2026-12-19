@@ -3,7 +3,7 @@
     <view class="form-card">
       <view class="field-row site-entry" bindtap="openSitePicker"><text class="label">发布站点</text><text class="value">{{siteName}}<text wx:if="{{subSiteName}}"> / {{subSiteName}}</text></text><text class="site-arrow">›</text></view>
 
-      <view wx:if="{{categoryCode !== 'RESUME' && categoryCode !== 'RENT_TRANSFER' && categoryCode !== 'SOURCE'}}" class="business-section">
+      <view wx:if="{{categoryCode !== 'RESUME' && categoryCode !== 'RENT_TRANSFER' && categoryCode !== 'SOURCE' && categoryCode !== 'PROMOTION'}}" class="business-section">
         <text class="section-label">标题</text>
         <input class="input first" value="{{title}}" data-field="title" bindinput="onInput" maxlength="60" placeholder="标题（选填）" />
       </view>
@@ -47,9 +47,12 @@
         </view>
         <view wx:else class="media-add video-add" bindtap="chooseVideo">{{uploadingVideo ? '上传中…' : '+ 视频'}}</view>
       </view>
-      <input class="input" value="{{addressText}}" data-field="addressText" bindinput="onInput" placeholder="详细地址" />
+      <input wx:if="{{categoryCode !== 'RESUME'}}" class="input" value="{{addressText}}" data-field="addressText" bindinput="onInput" placeholder="详细地址" />
       <input class="input" value="{{contactPhone}}" data-field="contactPhone" bindinput="onInput" type="number" placeholder="联系电话（选填）" />
-      <view wx:if="{{categoryCode !== 'RESUME' && categoryCode !== 'PROMOTION'}}" class="contact-name"><input class="input" value="{{contactName}}" data-field="contactName" bindinput="onInput" placeholder="联系人（选填）" /></view>
+      <view wx:if="{{categoryCode !== 'RESUME'}}" class="contact-name">
+        <text wx:if="{{categoryCode === 'PROMOTION'}}" class="section-label">联系人 *</text>
+        <input class="input" value="{{contactName}}" data-field="contactName" bindinput="onInput" placeholder="{{categoryCode === 'PROMOTION' ? '请输入联系人' : '联系人（选填）'}}" />
+      </view>
     </view>
     <text wx:if="{{error}}" class="error">{{error}}</text>
     <button class="submit" loading="{{submitting}}" bindtap="submit">{{editPostId ? '保存修改' : '提交审核'}}</button>
@@ -59,11 +62,15 @@
       <view class="site-picker-header"><text>选择发布站点</text><text class="site-close" bindtap="closeSitePicker">×</text></view>
       <view class="site-columns">
         <scroll-view class="site-level-two" scroll-y>
-          <view wx:for="{{sites}}" wx:key="id" class="site-option {{pickerSiteIndex === index ? 'active' : ''}}" data-index="{{index}}" bindtap="selectPickerSite">{{item.name}}</view>
+          <view wx:for="{{siteGroups}}" wx:key="id" class="site-group">
+            <text class="site-group-title">{{item.name}}</text>
+            <view wx:for="{{item.children}}" wx:key="id" class="site-option {{pickerSiteId === item.id ? 'active' : ''}}" data-site-id="{{item.id}}" bindtap="selectPickerSite">{{item.name}}</view>
+          </view>
         </scroll-view>
         <scroll-view class="site-level-three" scroll-y>
-          <view wx:if="{{!pickerSubSites.length}}" class="site-empty">暂无下级区域</view>
-          <view wx:for="{{pickerSubSites}}" wx:key="id" class="site-option sub" data-index="{{index}}" bindtap="selectPickerSubSite">{{item.name}}</view>
+          <text class="site-third-title">{{pickerSiteName}}</text>
+          <view wx:if="{{!pickerSubSites.length}}" class="site-empty">该站点暂无下级区域</view>
+          <view wx:for="{{pickerSubSites}}" wx:key="id" class="site-option sub {{pickerSiteId === siteId && subSiteId === item.id ? 'active' : ''}}" data-site-id="{{item.id}}" bindtap="selectPickerSubSite">{{item.name}}</view>
         </scroll-view>
       </view>
       <button class="site-confirm" bindtap="usePickerSiteOnly">仅使用当前站点</button>

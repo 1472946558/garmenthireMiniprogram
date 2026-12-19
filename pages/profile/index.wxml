@@ -17,7 +17,7 @@
   <view class="menu" bindtap="openPhoneBind">绑定/更换手机号<text>›</text></view>
   <view class="menu" bindtap="openAgreement" data-type="user">用户服务协议<text>›</text></view>
   <view class="menu" bindtap="openAgreement" data-type="privacy">隐私政策<text>›</text></view>
-  <view class="menu" bindtap="openService">联系客服<text>›</text></view>
+  <view class="menu" bindtap="openService">微信群<text>›</text></view>
   <view wx:if="{{loggedIn}}" class="menu danger" bindtap="logout">退出登录<text>›</text></view>
 
   <button wx:if="{{!loggedIn}}" class="login-button" bindtap="login">登录</button>

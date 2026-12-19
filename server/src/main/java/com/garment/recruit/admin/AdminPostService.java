@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.garment.recruit.common.DbKeys;
 import com.garment.recruit.common.JsonDetails;
+import com.garment.recruit.post.PostValidityPolicy;
 import com.garment.recruit.post.RichTextSanitizer;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
@@ -15,8 +16,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.sql.PreparedStatement;
 import java.sql.Statement;
 import java.sql.Timestamp;
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 @Service
@@ -38,7 +37,7 @@ public class AdminPostService {
     public long create(AdminPostRequest request, long adminId) {
         Normalized normalized = normalize(request);
         long platformUserId = platformUserId();
-        Timestamp expireAt = Timestamp.from(Instant.now().plus(30, ChronoUnit.DAYS));
+        Timestamp expireAt = PostValidityPolicy.expireAt(normalized.categoryCode());
         KeyHolder keyHolder = new GeneratedKeyHolder();
         jdbc.update(connection -> {
             PreparedStatement ps = connection.prepareStatement("""
@@ -67,7 +66,7 @@ public class AdminPostService {
         if (exists == null || exists == 0) throw new IllegalArgumentException("信息不存在或已删除");
         long platformUserId = platformUserId();
         long revisionId = insertRevision(postId, platformUserId, normalized, "管理员编辑");
-        Timestamp expireAt = Timestamp.from(Instant.now().plus(30, ChronoUnit.DAYS));
+        Timestamp expireAt = PostValidityPolicy.expireAt(normalized.categoryCode());
         jdbc.update("""
                 UPDATE posts SET category_id=?,site_id=?,title=?,content=?,extra_data=?,contact_name=?,contact_phone=?,address_text=?,
                        images_json=?,video_url=?,content_format=?,status='PUBLISHED',security_status='ADMIN',
@@ -157,11 +156,13 @@ public class AdminPostService {
         Integer siteExists = jdbc.queryForObject("SELECT COUNT(*) FROM sites WHERE id=? AND enabled=TRUE", Integer.class, request.siteId());
         if (siteExists == null || siteExists == 0) throw new IllegalArgumentException("站点不存在或已停用");
         String contactName = request.contactName() == null ? "" : request.contactName().trim();
+        if ("PROMOTION".equals(categoryCode) && contactName.isBlank()) throw new IllegalArgumentException("请填写联系人");
+        boolean resume = "RESUME".equals(categoryCode);
         String address = request.addressText() == null ? "" : request.addressText().trim();
+        if (resume) address = "";
         String extraData = request.extraData() == null || request.extraData().isBlank() ? "{}" : request.extraData();
         try { objectMapper.readTree(extraData); } catch (Exception e) { throw new IllegalArgumentException("扩展数据必须是 JSON"); }
         categoryFieldService.validateValues(request.categoryId(), extraData);
-        boolean resume = "RESUME".equals(categoryCode);
         return new Normalized(request.categoryId(), request.siteId(), categoryCode, title, content, format,
                 contactName, phone, address, resume ? "[]" : normalizeImages(request.imagesJson()), resume ? null : emptyToNull(request.videoUrl()), extraData);
     }

@@ -1,5 +1,13 @@
 # API 更新说明
 
+> **2026-12-19 接口口径更新**
+>
+> - `GET /api/v1/filter-dictionaries?categoryCode=RESUME|RENT_TRANSFER` 返回空数组；首页和发布页不再显示这两类筛选。
+> - 简历库 `extraData` 新增 `nativePlace`、`expectedSalary`；简历帖子的 `addressText` 保存为空，公开详情不展示地址。
+> - 商业推广创建/编辑必须传 `contactName`，后端会校验；`merchantName`、`service` 字段已停用。
+> - 招工发布、审核通过、后台发布、置顶和自动审核均返回 `expireAt = null`；其他分类仍为审核通过后 30 天。
+> - `GET /api/v1/config/public` 继续返回 `serviceWechatId=fuzhuangxinxi` 和客服二维码资源路径。
+
 ## FIX-01 生产环境边界
 
 生产 profile 要求 `MYSQL_URL`、`MYSQL_USERNAME`、`MYSQL_PASSWORD` 外部注入，不提供默认数据库密码；Flyway 只加载 `db/migration/production`。未认证的审核、下架、免费置顶和支付通知接口默认返回 `403`，生产不会启用测试支付适配器。
