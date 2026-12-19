@@ -118,3 +118,9 @@
 - `mvn -f server/pom.xml test`：PASS，51 项，0 失败，0 错误。
 - 微信开发者工具重载项目：PASS，首页渲染正常；`pages/list`、`pages/sites` 移除后无页面注册错误。
 - 新增 `.github/workflows/ci.yml`，把上述小程序检查与后端测试接入 push/PR；首次 GitHub Actions 运行（run 50482792283）两个任务均通过。
+
+## 2026-12-19 求职登记入口修正
+
+- `npm run verify:miniprogram`：PASS。
+- 微信开发者工具：直接打开 `/pages/publish/index?categoryCode=RESUME`，确认导航标题为「求职信息」、页面为发布表单；恢复 `app.ts` 后首页正常。
+- 详情页入口：卡片副标题「发布求职信息」，点击进入 RESUME 发布表单；首页「简历库」分类继续提供简历浏览。

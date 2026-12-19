@@ -31,7 +31,7 @@ types/       全局 TypeScript 类型声明
 - `services/api.ts`：统一请求、错误类型、鉴权和上传。
 - `services/post-display.ts`：标题去重、求职模板展示、相对时间、extraData 解析。
 
-新增页面必须注册到 `app.json`。`pages/list` 与 `pages/sites` 已被首页统一站点/分类筛选和简历页取代，如以后需要兼容外部旧链接，应单独增加兼容跳转页，不再复制一套列表实现。
+新增页面必须注册到 `app.json`。`pages/list`、`pages/sites` 已被首页统一站点/分类筛选取代；`pages/resume` 已被「发布求职信息」表单和首页「简历库」分类取代。如以后需要兼容外部旧链接，应单独增加兼容跳转页，不再复制一套列表实现。
 
 ## 3. 后端分层
 

@@ -2,7 +2,6 @@
   "pages": [
     "pages/home/index",
     "pages/detail/index",
-    "pages/resume/index",
     "pages/publish-type/index",
     "pages/publish/index",
     "pages/wallet/index",

@@ -1,5 +1,15 @@
 # PROJECT_STATUS
 
+## P0-27 求职登记入口修正（2026-12-19）
+
+状态：`CODE_COMPLETE / VERIFIED`
+
+- 详情页「求职登记」不再打开简历列表，改为直接进入 `pages/publish/index?categoryCode=RESUME` 发布求职信息。
+- 卡片副标题改为「发布求职信息」；发布页 RESUME 分类的导航标题显示「求职信息」，不再显示容易误解的「简历库」。
+- 移除仅由该入口使用的 `pages/resume`；简历浏览仍通过首页「简历库」分类完成。
+- `npm run verify:miniprogram` 通过；微信开发者工具直接打开 RESUME 发布表单验证通过，首页恢复正常。
+
+
 ## P0-26 工程化与架构整理（2026-12-19）
 
 状态：`CODE_COMPLETE / VERIFIED`

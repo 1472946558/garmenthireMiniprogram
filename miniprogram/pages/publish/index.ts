@@ -89,7 +89,7 @@ Page({
       if (!category) return
       const code = category.code as PublishCategoryCode
       this.setData({ categories: ordered, categoryId: String(category.id), categoryCode: code, categoryName: category.name, formTitle: PUBLISH_CATEGORY_META[code].title, feeLabel: '免费' })
-      wx.setNavigationBarTitle({ title: category.name })
+      wx.setNavigationBarTitle({ title: PUBLISH_CATEGORY_META[code].title.replace(/^发布/, '') })
       this.loadFields(String(category.id))
       this.loadFilters(category.code)
     }).catch(() => this.setData({ error: '分类加载失败，请稍后重试' }))

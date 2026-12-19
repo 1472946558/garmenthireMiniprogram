@@ -108,7 +108,7 @@ Page({
   openWechat() { this.setData({ showWechatModal: true }) },
   closeWechat() { this.setData({ showWechatModal: false }) },
   noop() {},
-  openResume() { wx.navigateTo({ url: '/pages/resume/index' }) },
+  openResumePublish() { wx.navigateTo({ url: '/pages/publish/index?categoryCode=RESUME' }) },
   copyWechat() {
     const value = this.data.serviceWechatId
     if (!value) return

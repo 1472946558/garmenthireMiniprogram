@@ -36,9 +36,9 @@
         <view class="quick-entry-copy"><text class="quick-entry-title">微信群</text><text class="quick-entry-desc">扫码添加客服微信</text></view>
         <text class="quick-entry-arrow">›</text>
       </view>
-      <view class="quick-entry resume-entry" bindtap="openResume">
+      <view class="quick-entry resume-entry" bindtap="openResumePublish">
         <view class="quick-entry-mark">求</view>
-        <view class="quick-entry-copy"><text class="quick-entry-title">求职登记</text><text class="quick-entry-desc">查看简历库</text></view>
+        <view class="quick-entry-copy"><text class="quick-entry-title">求职登记</text><text class="quick-entry-desc">发布求职信息</text></view>
         <text class="quick-entry-arrow">›</text>
       </view>
     </view>
